@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 — 2026-11-30
+
+- **uQbit's page in uQ Settings loads again.** In 0.7.0 the list of settings the page may change had grown past the length uQ accepts for one rule (533 characters, limit 512), so uQ refused the whole page. The same list is now written shorter.
+- CI checks the page with uQ's own `uqctl integrations check`, so this is caught before a release, and the page tests use uQ's pinned page test kit (`uq-pagetest` 1.0.0).
+
 ## 0.7.0 — 2026-11-30
 
 A Settings dialog in the window, categories, virus scanning and tracker lists by name.
