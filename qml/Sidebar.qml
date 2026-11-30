@@ -11,6 +11,7 @@ Rectangle {
     signal addFiles()
     signal addLink()
     signal privacyRequested()
+    signal settingsRequested()
     /// "torrents" or "search": which one the main area shows.
     property string view: "torrents"
     signal viewRequested(string view)
@@ -113,45 +114,17 @@ Rectangle {
             color: Qt.alpha(Theme.border, 0.5)
         }
 
-        AbstractButton {
-            id: searchButton
-            readonly property bool current: side.view === "search"
-            Layout.fillWidth: true
-            implicitHeight: 36
-            hoverEnabled: true
-            focusPolicy: Qt.TabFocus
-            Accessible.name: qsTr("Search")
+        NavButton {
+            current: side.view === "search"
+            iconName: "search"
+            text: qsTr("Search")
+            busy: App.searchState === "running"
             onClicked: side.viewRequested("search")
-            background: Rectangle {
-                radius: Theme.radius
-                color: searchButton.current ? Qt.alpha(Theme.accent, 0.16) : searchButton.hovered ? Qt.alpha(Theme.text, 0.06) : "transparent"
-                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                border.color: searchButton.visualFocus ? Theme.accent : "transparent"
-            }
-            contentItem: RowLayout {
-                spacing: 10
-                Impl.IconImage {
-                    Layout.leftMargin: 8
-                    source: "qrc:/qt/qml/Uqbit/icons/search.svg"
-                    sourceSize: Qt.size(18, 18)
-                    color: searchButton.current ? Theme.accent : Theme.textMuted
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Search")
-                    color: searchButton.current ? Theme.text : Theme.textMuted
-                    font.family: Theme.fontUi
-                    font.pointSize: Theme.bodySize
-                    font.weight: searchButton.current ? Font.DemiBold : Font.Normal
-                }
-                BusyIndicator {
-                    Layout.rightMargin: 6
-                    implicitWidth: 18
-                    implicitHeight: 18
-                    running: App.searchState === "running"
-                    visible: running
-                }
-            }
+        }
+        NavButton {
+            iconName: "settings"
+            text: qsTr("Settings")
+            onClicked: side.settingsRequested()
         }
 
         Item { Layout.fillHeight: true }

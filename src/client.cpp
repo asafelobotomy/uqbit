@@ -167,19 +167,44 @@ void Client::maindata(qint64 rid, Done done)
     get(QStringLiteral("sync/maindata"), q, std::move(done));
 }
 
-void Client::add(const QStringList &urls, const QList<Upload> &files, const QString &folder,
-                 bool start, Done done)
+void Client::add(const QStringList &urls, const QList<Upload> &files, const AddOptions &how, Done done)
 {
     QUrlQuery form;
     if (!urls.isEmpty())
         form.addQueryItem(QStringLiteral("urls"), urls.join('\n'));
-    if (!folder.isEmpty())
-        form.addQueryItem(QStringLiteral("savepath"), folder);
+    if (!how.autoManage && !how.folder.isEmpty())
+        form.addQueryItem(QStringLiteral("savepath"), how.folder);
+    form.addQueryItem(QStringLiteral("autoTMM"), how.autoManage ? "true" : "false");
+    if (!how.category.isEmpty())
+        form.addQueryItem(QStringLiteral("category"), how.category);
     // "stopped" in qBittorrent 5, "paused" before it.
-    form.addQueryItem(QStringLiteral("stopped"), start ? "false" : "true");
-    form.addQueryItem(QStringLiteral("paused"), start ? "false" : "true");
+    form.addQueryItem(QStringLiteral("stopped"), how.start ? "false" : "true");
+    form.addQueryItem(QStringLiteral("paused"), how.start ? "false" : "true");
     send(QStringLiteral("POST"), QStringLiteral("torrents/add"), form, files, std::move(done),
          false);
+}
+
+void Client::setCategory(const QStringList &hashes, const QString &category, Done done)
+{
+    post(QStringLiteral("torrents/setCategory"),
+         {{"hashes", hashes.join('|')}, {"category", category}}, std::move(done));
+}
+
+void Client::saveCategory(const QString &name, const QString &folder, Done done)
+{
+    const QUrlQuery form{{"category", name}, {"savePath", folder}};
+    // 409 from createCategory: it exists already, so this changes its folder.
+    post(QStringLiteral("torrents/createCategory"), form, [=, this](const Reply &r) {
+        if (r.status == 409)
+            post(QStringLiteral("torrents/editCategory"), form, done);
+        else
+            done(r);
+    });
+}
+
+void Client::removeCategory(const QString &name, Done done)
+{
+    post(QStringLiteral("torrents/removeCategories"), {{"categories", name}}, std::move(done));
 }
 
 void Client::startStop(const QStringList &hashes, bool start, Done done)
@@ -243,6 +268,8 @@ void Client::download(const QUrl &url, qint64 limit, Done done)
         m_web->setTransferTimeout(60000);
         m_web->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     }
+    // The system's proxy (http_proxy / https_proxy), when there is one.
+    m_web->setProxy(QNetworkProxyFactory::systemProxyForQuery(QNetworkProxyQuery(url)).value(0));
     QNetworkRequest req(url);
     req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("uQbit/" UQBIT_VERSION));
     QNetworkReply *r = m_web->get(req);
@@ -367,8 +394,17 @@ QJsonObject preferencesFor(const Config &config, const QString &self)
         // Folders the engine watches for .torrent files; 1 = save to the default folder. The
         // list replaces the engine's, so an empty one stops watching.
         {"scan_dirs", watch.isEmpty() ? QJsonObject{} : QJsonObject{{watch, 1}}},
-        {"autorun_enabled", config.boolean("notify_finished")},
-        {"autorun_program", QStringLiteral("\"%1\" notify-finished \"%N\" \"%F\"").arg(quoted)},
+        // When a download finishes the engine runs `uqbit finished`: the scan, then the
+        // notification (cli_scan.cpp).
+        {"autorun_enabled", config.boolean("notify_finished") || config.boolean("scan_downloads")},
+        {"autorun_program", QStringLiteral("\"%1\" finished \"%N\" \"%F\" \"%K\"").arg(quoted)},
+        // Automatic torrent management: the category decides the folder, and a torrent moves
+        // when its category changes. A change of the download folder or of a category's
+        // folder moves nothing (those torrents go back to a folder of their own).
+        {"auto_tmm_enabled", config.boolean("auto_management")},
+        {"torrent_changed_tmm_enabled", true},
+        {"save_path_changed_tmm_enabled", false},
+        {"category_changed_tmm_enabled", false},
         {"encryption", encryptionMode(config)},
         {"anonymous_mode", config.boolean("anonymous_mode")},
         {"ip_filter_enabled", !list.isEmpty()},
@@ -381,7 +417,7 @@ QJsonObject preferencesFor(const Config &config, const QString &self)
     // Tracker lists: what uQbit merged from them last (trackers.cpp keeps it fresh).
     const QStringList trackers = trackerListUrls(config).isEmpty() ? QStringList() : storedTrackers();
     prefs.insert("add_trackers_enabled", !trackers.isEmpty());
-    prefs.insert("add_trackers", trackers.join('\n'));
+    prefs.insert("add_trackers", trackerTiers(trackers));
     return prefs;
 }
 

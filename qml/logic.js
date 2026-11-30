@@ -217,3 +217,35 @@ var categories = [
     { id: "music", label: "Music" }, { id: "games", label: "Games" }, { id: "anime", label: "Anime" },
     { id: "software", label: "Software" }, { id: "books", label: "Books" }, { id: "pictures", label: "Pictures" },
 ];
+
+/// The categories a picker offers: the engine's ([{name}]), the ones uQbit can work out and
+/// the current one, without repeats, engine's first.
+function categoryChoices(categories, guessable, current) {
+    const out = (categories || []).map(c => c.name);
+    for (const g of (guessable || []).concat(current ? [current] : []))
+        if (out.indexOf(g) < 0)
+            out.push(g);
+    return out;
+}
+
+/// How a scan record ({verdict, text}) shows: {tone: "success"|"error"|"warning"|"muted", text}.
+function scanSaid(rec) {
+    if (!rec || !rec.verdict)
+        return { tone: "muted", text: "" };
+    const tone = rec.verdict === "clean" ? "success" : rec.verdict === "threat" ? "error"
+               : rec.verdict === "error" ? "warning" : "muted";
+    return { tone: tone, text: rec.text || "" };
+}
+
+/// What the Trackers tab says under its lists, from App.trackers.
+function trackersLine(t, when) {
+    if (!t)
+        return "";
+    if (t.updating)
+        return "Downloading the lists…";
+    if (t.error)
+        return t.error;
+    if (!t.count)
+        return (t.sources || []).some(s => s.on) ? "The lists haven't been downloaded yet." : "No list is on: torrents keep only their own trackers.";
+    return t.count + (t.count === 1 ? " tracker" : " trackers") + (when ? ", updated " + when : "") + ". They refresh every day.";
+}

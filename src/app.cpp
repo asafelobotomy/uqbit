@@ -53,6 +53,15 @@ App::App(const QStringList &initial, QObject *parent) : QObject(parent), m_initi
     };
     connect(&m_configWatch, &QFileSystemWatcher::fileChanged, this, reload);
     connect(&m_configWatch, &QFileSystemWatcher::directoryChanged, this, reload);
+    // What the scans said (and the tracker list): files in the state folder, replaced on save.
+    QDir().mkpath(stateDir());
+    m_stateWatch.addPath(stateDir());
+    connect(&m_stateWatch, &QFileSystemWatcher::directoryChanged, this, [this] {
+        loadScans();
+        emit trackersChanged();
+    });
+    loadScans();
+    findScanner();
 
     m_poll.setInterval(1000);
     connect(&m_poll, &QTimer::timeout, this, &App::poll);
@@ -133,7 +142,10 @@ void App::poll()
         m_polling = false;
         if (r.ok()) {
             const bool first = m_status != "ready";
-            m_rid = m_torrents.apply(QJsonDocument::fromJson(r.body).object());
+            const QJsonObject data = QJsonDocument::fromJson(r.body).object();
+            m_rid = m_torrents.apply(data);
+            applyCategories(data);
+            categorizeArrived();
             if (first) {
                 m_tries = 0;
                 setStatus("ready", QString());

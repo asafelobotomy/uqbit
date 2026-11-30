@@ -221,5 +221,30 @@ function trackersLine(result) {
         return "Not downloaded yet.";
     const when = t.updated ? String(t.updated).slice(0, 10) : "";
     return t.count + " trackers from " + t.lists.length + (t.lists.length === 1 ? " list" : " lists")
-           + " are added to new public torrents" + (when ? "; updated " + when : "") + ", refreshed daily.";
+           + (t.existing === false ? " are added to new public torrents" : " are kept on your public torrents")
+           + (when ? "; updated " + when : "") + ", refreshed daily.";
+}
+
+/// The named tracker lists from `uqbit status` ([{id, title, about, on}]); [] before it answers.
+function trackerSources(result) {
+    const t = result && result.output && result.output.trackers;
+    return (t && t.sources) || [];
+}
+
+/// The `tracker_sources` value with one list turned on or off, in the lists' own order.
+function toggleTrackerSource(sources, id, on) {
+    return (sources || []).filter(s => s.id === id ? on : s.on).map(s => s.id).join(" ");
+}
+
+/// What the Virus scan card says, from `uqbit status`' scan object.
+function scanLine(result) {
+    const s = result && result.output && result.output.scan;
+    if (!s)
+        return "";
+    if (!s.scanner)
+        return "No virus scanner is installed. Install oysterAV (or ClamAV) and finished downloads are scanned.";
+    const by = "Scanned by " + s.scanner_title + (s.scanner === "clamav" ? " (oysterAV isn't installed)" : "") + ". ";
+    if (s.threats > 0)
+        return by + (s.threats === 1 ? "1 download has a threat: uQbit's window says which." : s.threats + " downloads have a threat: uQbit's window says which.");
+    return by + (s.scanned > 0 ? s.scanned + " scanned, no threats." : "Nothing scanned yet.");
 }

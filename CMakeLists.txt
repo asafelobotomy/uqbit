@@ -29,9 +29,12 @@ add_library(uqbit_core STATIC
     src/uqdiag.cpp src/uqdiag.h
     src/privacy.cpp src/privacy.h
     src/autostart.cpp src/autostart.h
-    src/trackers.cpp src/trackers.h
+    src/trackers.cpp src/trackers.h src/trackersync.cpp src/trackersources.h
+    src/categories.cpp src/categories.h
+    src/scan.cpp src/scan.h
     src/plugins.cpp src/plugins.h
     src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_trackers.cpp src/cli_plugins.cpp
+    src/cli_add.cpp src/cli_scan.cpp
 )
 target_include_directories(uqbit_core PUBLIC src)
 target_compile_definitions(uqbit_core PUBLIC UQBIT_VERSION="${PROJECT_VERSION}")
@@ -40,7 +43,7 @@ target_link_libraries(uqbit_core PUBLIC Qt6::Core Qt6::Network Qt6::DBus ZLIB::Z
 qt_add_executable(uqbit
     src/main.cpp
     src/app.cpp src/app.h
-    src/adding.cpp src/protect.cpp src/search.cpp
+    src/adding.cpp src/protect.cpp src/search.cpp src/manage.cpp
     src/single.cpp src/single.h
     src/tray.cpp src/tray.h
 )
@@ -71,6 +74,15 @@ qt_add_qml_module(uqbit
         qml/PrivacySheet.qml
         qml/ThemedSwitch.qml
         qml/ThemedCheck.qml
+        qml/ThemedField.qml
+        qml/NavButton.qml
+        qml/SettingRow.qml
+        qml/CategoryPicker.qml
+        qml/SettingsDialog.qml
+        qml/SettingsDownloads.qml
+        qml/SettingsCategories.qml
+        qml/SettingsScan.qml
+        qml/SettingsTrackers.qml
         qml/logic.js
     RESOURCES
         icons/uqbit.svg icons/add.svg icons/link.svg icons/open.svg icons/close.svg
@@ -78,6 +90,7 @@ qt_add_qml_module(uqbit
         icons/down.svg icons/up.svg icons/all.svg icons/check.svg icons/seed.svg
         icons/stop.svg icons/error.svg icons/search.svg icons/refresh.svg icons/file.svg
         icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg
+        icons/settings.svg icons/tag.svg icons/chevron.svg
 )
 
 target_link_libraries(uqbit PRIVATE uqbit_core Qt6::Gui Qt6::Widgets Qt6::Quick Qt6::QuickControls2)
@@ -106,4 +119,7 @@ if(UQBIT_TESTS)
     add_executable(tst_privacy tests/core/tst_privacy.cpp)
     target_link_libraries(tst_privacy PRIVATE uqbit_core Qt6::Test)
     add_test(NAME privacy COMMAND tst_privacy)
+    add_executable(tst_manage tests/core/tst_manage.cpp)
+    target_link_libraries(tst_manage PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME manage COMMAND tst_manage)
 endif()

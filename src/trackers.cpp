@@ -2,6 +2,7 @@
 
 #include "client.h"
 #include "config.h"
+#include "trackersources.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -24,6 +25,9 @@ constexpr qsizetype kMaxList = 2 << 20;
 QStringList trackerListUrls(const Config &config)
 {
     QStringList out;
+    for (const QString &id : config.text("tracker_sources").split(' ', Qt::SkipEmptyParts))
+        if (const TrackerSource *s = findTrackerSource(id); s && !out.contains(QLatin1String(s->url)))
+            out << QString::fromLatin1(s->url);
     for (const QString &u : config.text("tracker_lists").split(' ', Qt::SkipEmptyParts))
         if (u.startsWith(QLatin1String("https://")) && !out.contains(u))
             out << u;
@@ -47,6 +51,8 @@ QStringList parseTrackers(const QByteArray &list)
     }
     return out;
 }
+
+QString trackerTiers(const QStringList &trackers) { return trackers.join(QStringLiteral("\n\n")); }
 
 QString trackersPath() { return stateDir() + QStringLiteral("/trackers.txt"); }
 
@@ -76,6 +82,8 @@ void updateTrackerLists(Client *client, const Config &config, bool apply,
                         std::function<void(const QString &, int)> done)
 {
     const QStringList urls = trackerListUrls(config);
+    const QStringList before = storedTrackers();
+    const bool existing = config.boolean("trackers_existing");
     if (urls.isEmpty()) {
         // No lists: stop adding the old ones.
         QFile::remove(trackersPath());
@@ -84,7 +92,12 @@ void updateTrackerLists(Client *client, const Config &config, bool apply,
             return;
         }
         client->setPreferences({{"add_trackers_enabled", false}, {"add_trackers", QString()}},
-                               [done](const Reply &r) { done(r.ok() ? QString() : r.error, 0); });
+                               [=](const Reply &r) {
+            if (!r.ok() || !existing)
+                done(r.ok() ? QString() : r.error, 0);
+            else
+                syncTorrentTrackers(client, before, {}, [done](const QString &e, int) { done(e, 0); });
+        });
         return;
     }
     struct State {
@@ -96,7 +109,7 @@ void updateTrackerLists(Client *client, const Config &config, bool apply,
     auto st = std::make_shared<State>();
     st->left = urls.size();
     for (const QString &u : urls)
-        client->download(QUrl(u), kMaxList, [client, st, u, apply, done](const Reply &r) {
+        client->download(QUrl(u), kMaxList, [=](const Reply &r) {
             if (r.ok()) {
                 const QStringList got = parseTrackers(r.body);
                 if (got.isEmpty())
@@ -127,11 +140,17 @@ void updateTrackerLists(Client *client, const Config &config, bool apply,
                 return;
             }
             client->setPreferences({{"add_trackers_enabled", true},
-                                    {"add_trackers", st->merged.join('\n')},
+                                    {"add_trackers", trackerTiers(st->merged)},
                                     {"add_trackers_from_url_enabled", false}},
-                                   [done, error, count](const Reply &r) {
-                                       done(r.ok() ? error : r.error, count);
-                                   });
+                                   [=](const Reply &r) {
+                if (!r.ok() || !existing) {
+                    done(r.ok() ? error : r.error, count);
+                    return;
+                }
+                syncTorrentTrackers(client, before, st->merged, [=](const QString &e, int) {
+                    done(e.isEmpty() ? error : e, count);
+                });
+            });
         });
 }
 

@@ -1,9 +1,10 @@
-// `uqbit trackers status|update`: the tracker lists added to new public torrents.
+// `uqbit trackers status|update|sync`: the tracker lists public torrents are kept in sync with.
 #include "cli_util.h"
 #include "client.h"
 #include "config.h"
 #include "engine.h"
 #include "trackers.h"
+#include "trackersources.h"
 
 #include <QDateTime>
 #include <QFileInfo>
@@ -17,7 +18,16 @@ QJsonObject trackersJson(const Config &cfg)
     const QStringList urls = trackerListUrls(cfg);
     const QFileInfo f(trackersPath());
     const int count = urls.isEmpty() ? 0 : int(storedTrackers().size());
+    const QStringList on = cfg.text("tracker_sources").split(' ', Qt::SkipEmptyParts);
+    QJsonArray sources;
+    for (const TrackerSource &s : trackerSources())
+        sources.append(QJsonObject{{"id", QString::fromLatin1(s.id)},
+                                   {"title", QString::fromLatin1(s.title)},
+                                   {"about", QString::fromLatin1(s.about)},
+                                   {"on", on.contains(QLatin1String(s.id))}});
     return {{"lists", QJsonArray::fromStringList(urls)},
+            {"sources", sources},
+            {"existing", cfg.boolean("trackers_existing")},
             {"count", count},
             {"updated", urls.isEmpty() || !f.exists()
                             ? QJsonValue(QJsonValue::Null)
@@ -71,7 +81,30 @@ int cmdTrackers(const QStringList &args, bool asJson, QTextStream &out, QTextStr
         }
         return 0;
     }
-    return fail(err, "usage: uqbit trackers status|update", 2);
+    // The torrents in the engine brought in line with the list as it is (no download).
+    if (sub == "sync" && args.size() == 2) {
+        Client c(cfg.number("webui_port"), webPassword());
+        if (engineVersion(c, 1500).isEmpty())
+            return fail(err, "the torrent engine isn't running");
+        QString error;
+        int changed = 0;
+        const QStringList now = trackerListUrls(cfg).isEmpty() ? QStringList() : storedTrackers();
+        c.wait([&](Client::Done d) {
+            syncTorrentTrackers(&c, {}, now, [&, d](const QString &e, int n) {
+                error = e;
+                changed = n;
+                d({200, {}, {}});
+            });
+        }, 120000);
+        if (!error.isEmpty())
+            return fail(err, error);
+        if (asJson)
+            json(out, {{"changed", changed}, {"count", int(now.size())}});
+        else
+            out << changed << " torrent(s) given the list's trackers\n";
+        return 0;
+    }
+    return fail(err, "usage: uqbit trackers status|update|sync", 2);
 }
 
 } // namespace uqbit

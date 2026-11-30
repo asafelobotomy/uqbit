@@ -31,39 +31,6 @@ Popup {
         border.color: Theme.border
     }
 
-    component SettingRow: RowLayout {
-        id: r
-        property string title
-        property string detail
-        default property alias control: holder.data
-        Layout.fillWidth: true
-        spacing: 12
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 2
-            Label {
-                text: r.title
-                color: Theme.text
-                font.family: Theme.fontUi
-                font.pointSize: Theme.bodySize
-            }
-            Label {
-                Layout.fillWidth: true
-                text: r.detail
-                visible: text !== ""
-                wrapMode: Text.Wrap
-                color: Theme.textMuted
-                font.family: Theme.fontUi
-                font.pointSize: Theme.smallSize
-            }
-        }
-        Item {
-            id: holder
-            implicitWidth: childrenRect.width
-            implicitHeight: childrenRect.height
-        }
-    }
-
     ColumnLayout {
         anchors.fill: parent
         spacing: 14

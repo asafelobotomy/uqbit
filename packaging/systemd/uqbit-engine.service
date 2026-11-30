@@ -7,6 +7,8 @@
 # uQbit lists those in the drop-in uqbit-engine.service.d/folders.conf (in
 # ~/.config/systemd/user) and keeps it up to date; without it the engine can write nowhere
 # in your home, so start the engine through uQbit (`uqbit engine start`), not systemctl alone.
+# The virus scan of a finished download runs outside this sandbox: `uqbit finished` hands it
+# to a transient user unit (systemd-run --user), because the scanner keeps its own records.
 [Unit]
 Description=uQbit torrent engine (qBittorrent-nox)
 Documentation=https://github.com/asafelobotomy/uqbit

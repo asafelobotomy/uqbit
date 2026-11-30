@@ -95,7 +95,7 @@ SettingsPage {
             page.workingKey = "";
             if (r.error)
                 note(key, Logic.failure(r));
-            if (["start_on_login", "launch_on_login", "tracker_lists", "vpn_only", "vpn_interface", "download_folder", "incomplete_folder", "watch_folder"].indexOf(key) >= 0)
+            if (["start_on_login", "launch_on_login", "tracker_lists", "tracker_sources", "trackers_existing", "scan_downloads", "vpn_only", "vpn_interface", "download_folder", "incomplete_folder", "watch_folder"].indexOf(key) >= 0)
                 readEngine();
         };
         if (value === "")
@@ -214,6 +214,24 @@ SettingsPage {
                 onChosen: v => page.setKey("start_added", Logic.boolArg(v))
             }
             SwitchRow {
+                settingId: "auto_category"
+                label: "Category from the torrent itself"
+                help: "uQbit looks at a new torrent's files (or a magnet link's name) and files it under Films, TV, Music, Books, Games, Software or Pictures."
+                highlight: page.highlight
+                value: page.value("auto_category") === true
+                enabled: page.ready
+                onChosen: v => page.setKey("auto_category", Logic.boolArg(v))
+            }
+            SwitchRow {
+                settingId: "auto_management"
+                label: "Automatic torrent management"
+                help: "The category decides the folder: a torrent saves to its category's folder (a folder named after it inside the download folder, unless the category has its own) and moves there when its category changes. Categories are managed in uQbit's Settings."
+                highlight: page.highlight
+                value: page.value("auto_management") === true
+                enabled: page.ready
+                onChosen: v => page.setKey("auto_management", Logic.boolArg(v))
+            }
+            SwitchRow {
                 settingId: "notify_finished"
                 label: "Notify me when a download finishes"
                 highlight: page.highlight
@@ -222,6 +240,8 @@ SettingsPage {
                 onChosen: v => page.setKey("notify_finished", Logic.boolArg(v))
             }
         }
+
+        ScanCard { page: page }
 
         SettingsCard {
             title: "Search"

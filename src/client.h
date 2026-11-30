@@ -28,6 +28,16 @@ struct Upload {
     QByteArray data;
 };
 
+/// How torrents/add saves what it adds.
+struct AddOptions {
+    QString folder;       // "" = the engine's default
+    bool start = true;
+    QString category;     // "" = none; the engine makes it when it doesn't exist yet
+    /// Automatic torrent management: the category (or the default folder) decides where the
+    /// files go, and `folder` is not sent.
+    bool autoManage = false;
+};
+
 class Client : public QObject {
     Q_OBJECT
 public:
@@ -47,9 +57,14 @@ public:
     // ---- the calls uQbit makes
     void version(Done done);
     void maindata(qint64 rid, Done done);
-    /// Magnet links / URLs and .torrent files, saved to `folder` ("" = the engine's default).
-    void add(const QStringList &urls, const QList<Upload> &files, const QString &folder,
-             bool start, Done done);
+    /// Magnet links / URLs and .torrent files.
+    void add(const QStringList &urls, const QList<Upload> &files, const AddOptions &how, Done done);
+    /// A torrent's category ("" takes it out of its category).
+    void setCategory(const QStringList &hashes, const QString &category, Done done);
+    /// Makes a category, or changes its folder when it exists ("" = a folder named after it
+    /// inside the download folder).
+    void saveCategory(const QString &name, const QString &folder, Done done);
+    void removeCategory(const QString &name, Done done);
     /// "start" / "stop" (qBittorrent 5) with a fallback to "resume" / "pause" (4.x).
     void startStop(const QStringList &hashes, bool start, Done done);
     void remove(const QStringList &hashes, bool deleteFiles, Done done);

@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include "trackersources.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -9,6 +11,16 @@
 #include <QSaveFile>
 
 namespace uqbit {
+
+/// Any of the named tracker sources, space-separated.
+static QString sourcesPattern()
+{
+    QStringList ids;
+    for (const TrackerSource &s : trackerSources())
+        ids << QString::fromLatin1(s.id);
+    const QString one = "(" + ids.join('|') + ")";
+    return "^(" + one + "( " + one + "){0," + QString::number(ids.size() - 1) + "})?$";
+}
 
 const QList<Key> &keys()
 {
@@ -20,6 +32,15 @@ const QList<Key> &keys()
          "Show the torrent and its folder before adding it."},
         {"start_added", "bool", true, {}, {}, 0, 0,
          "Start downloading a torrent as soon as it is added."},
+        {"auto_management", "bool", false, {}, {}, 0, 0,
+         "Automatic torrent management: a torrent saves to its category's folder (one named after the category inside the download folder, unless the category has a folder of its own) and moves there when its category changes."},
+        {"auto_category", "bool", true, {}, {}, 0, 0,
+         "Give a new torrent a category worked out from the torrent itself: its files (films, music, books…) or, for a magnet link, its name."},
+        {"scan_downloads", "bool", true, {}, {}, 0, 0,
+         "Scan each finished download for viruses with oysterAV, or with ClamAV when oysterAV isn't installed."},
+        {"when_threat", "choice", QStringLiteral("stop"),
+         {QStringLiteral("stop"), QStringLiteral("warn")}, {}, 0, 0,
+         "When a scan finds a threat: stop the torrent so it isn't shared on (stop), or only say so (warn). uQbit never deletes or moves the files."},
         {"notify_finished", "bool", true, {}, {}, 0, 0,
          "Show a notification when a download finishes."},
         {"keep_running", "bool", true, {}, {}, 0, 0,
@@ -60,9 +81,13 @@ const QList<Key> &keys()
         {"when_seeded", "choice", QStringLiteral("stop"),
          {QStringLiteral("stop"), QStringLiteral("remove")}, {}, 0, 0,
          "What happens when a torrent reaches seed_ratio or seed_time: stop it, or remove it from the list (its files stay)."},
+        {"tracker_sources", "text", QStringLiteral("ngosang-best"), {}, sourcesPattern(), 0, 0,
+         "The public tracker lists to keep in sync, by name, separated by spaces (empty: none): ngosang-best, ngosang-all, ngosang-https, ngosang-ip, xiu2-best, xiu2-all, newtrackon-stable, adysec-best. Refreshed daily."},
+        {"trackers_existing", "bool", true, {}, {}, 0, 0,
+         "Keep the torrents already in the list in sync with the tracker lists too, not only new ones. Private torrents are never touched."},
         {"tracker_lists", "text", QString(), {},
          QStringLiteral("^(https://[^\\s\\x00-\\x1f]{1,500}( https://[^\\s\\x00-\\x1f]{1,500}){0,9})?$"), 0, 0,
-         "Lists of public trackers to add to new public torrents: up to 10 https:// links, separated by spaces (empty: none). Refreshed daily."},
+         "More tracker lists, by link: up to 10 https:// links, separated by spaces (empty: none). Refreshed daily."},
         {"import_plugins", "bool", true, {}, {}, 0, 0,
          "Use the search plugins in qBittorrent's plugin folder too (what qBittorrent or qbit-plugin-dl installed there)."},
         {"webui_port", "int", 17845, {}, {}, 1024, 65535,

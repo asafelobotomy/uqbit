@@ -25,6 +25,9 @@ Popup {
 
     readonly property var items: App.pending
     readonly property int good: items.filter(i => i.ok).length
+    /// Automatic torrent management files these by category, unless another folder is picked.
+    readonly property bool managed: App.settings.auto_management === true
+                                    && folder.text.trim() === App.prettyFolder(App.downloadFolder())
 
     background: Rectangle {
         color: Theme.surface
@@ -99,6 +102,12 @@ Popup {
                             font.pointSize: Theme.smallSize
                         }
                     }
+                    CategoryPicker {
+                        visible: modelData.ok
+                        implicitWidth: 140
+                        category: modelData.category || ""
+                        onPicked: c => App.setPendingCategory(index, c)
+                    }
                     IconButton {
                         size: 30
                         iconName: "close"
@@ -110,7 +119,7 @@ Popup {
         }
 
         Label {
-            text: qsTr("Save in")
+            text: sheet.managed ? qsTr("Save in (each category gets a folder of its own inside it)") : qsTr("Save in")
             color: Theme.textMuted
             font.family: Theme.fontUi
             font.pointSize: Theme.smallSize
