@@ -1,6 +1,7 @@
+// uq-pagetest 1.0.0
 // Test stand-in for uQ Settings' SettingRow: a label on the left, the row's controls on the
 // right. `highlight` equal to `settingId` makes it flash in Settings; here it only sets
-// `flashing`.
+// `flashing`. `help` is a "?" tooltip after the label in Settings; here it is only kept.
 import QtQuick
 import QtQuick.Layouts
 
