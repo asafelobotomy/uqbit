@@ -1,5 +1,6 @@
 #include "cli.h"
 #include "autostart.h"
+#include "scan.h"
 #include "trackers.h"
 #include "cli_util.h"
 #include "client.h"
@@ -27,7 +28,7 @@ static const char *kUsage =
     "\n"
     "Usage:\n"
     "  uqbit [MAGNET|FILE.torrent|URL]...  open the window (and add these)\n"
-    "  uqbit add [--folder DIR] [--stopped] MAGNET|FILE|URL...\n"
+    "  uqbit add [--folder DIR] [--category NAME] [--stopped] MAGNET|FILE|URL...\n"
     "                                      add torrents without the window\n"
     "  uqbit list [--json]                 the torrents, newest first\n"
     "  uqbit status [--json]               speeds, counts and whether the VPN protects them\n"
@@ -35,8 +36,10 @@ static const char *kUsage =
     "  uqbit show                          open the window\n"
     "  uqbit blocklist status|update [--json]\n"
     "                                      the peer blocklist; update downloads it now\n"
-    "  uqbit trackers status|update [--json]\n"
-    "                                      the tracker lists (tracker_lists) added to new torrents\n"
+    "  uqbit trackers status|update|sync [--json]\n"
+    "                                      the tracker lists kept in sync (tracker_sources)\n"
+    "  uqbit scan status [--json]          the virus scanner and what it found\n"
+    "  uqbit scan --all | ID...            scan finished downloads now (oysterAV, else ClamAV)\n"
     "  uqbit plugins status|import [--json]\n"
     "                                      search plugins brought in from qBittorrent's folder\n"
     "  uqbit engine status [--json]        is the torrent engine (qbittorrent-nox) running?\n"
@@ -58,6 +61,7 @@ bool isCliCommand(const QStringList &argsIn)
     static const QStringList cmds = {"config",    "default",   "engine",    "add",
                                      "list",      "status",    "pause-all", "resume-all",
                                      "show",      "blocklist", "trackers",  "plugins", "notify-finished",
+                                     "scan",      "finished",  "finished-run",
                                      "--version", "-V",        "--help",    "-h"};
     return cmds.contains(args.first());
 }
@@ -184,7 +188,8 @@ static int cmdConfig(const QStringList &args, bool asJson, QTextStream &out, QTe
             }
         }
         // New lists: fetch them now (they refresh daily after that).
-        if (key == "tracker_lists" && !trackerListUrls(cfg).isEmpty()) {
+        static const QStringList trackerKeys{"tracker_lists", "tracker_sources", "trackers_existing"};
+        if (trackerKeys.contains(key)) {
             const QString te = refreshTrackers(cfg);
             if (!te.isEmpty())
                 err << "uqbit: " << te << '\n';
@@ -279,64 +284,6 @@ static int cmdEngine(const QStringList &args, bool asJson, QTextStream &out, QTe
     return fail(err, "usage: uqbit engine status|start|stop|run", 2);
 }
 
-static int cmdAdd(QStringList args, QTextStream &out, QTextStream &err)
-{
-    Config cfg;
-    args.removeFirst();
-    QString folder = expandHome(cfg.text("download_folder"));
-    bool start = cfg.boolean("start_added");
-    if (args.removeAll("--stopped") > 0)
-        start = false;
-    const int f = int(args.indexOf("--folder"));
-    if (f >= 0) {
-        if (f + 1 >= args.size())
-            return fail(err, "--folder needs a folder", 2);
-        folder = expandHome(args.at(f + 1));
-        args.remove(f, 2);
-    }
-    args.removeAll("--");
-    if (args.isEmpty())
-        return fail(err, "usage: uqbit add [--folder DIR] [--stopped] MAGNET|FILE|URL...", 2);
-    QStringList urls;
-    QList<Upload> files;
-    for (const QString &a : args) {
-        if (isTorrentLink(a)) {
-            urls.append(a.trimmed());
-            continue;
-        }
-        const QString path = a.startsWith("file://") ? QUrl(a).toLocalFile() : a;
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly) || file.size() > 64 * 1024 * 1024)
-            return fail(err, QStringLiteral("can't read %1").arg(a));
-        const QByteArray data = file.readAll();
-        if (!describeTorrent(data).value("ok").toBool())
-            return fail(err, QStringLiteral("%1 isn't a torrent file").arg(a));
-        files.append({QFileInfo(path).fileName(), data});
-    }
-    Client c(cfg.number("webui_port"), webPassword());
-    const QString e = ensureEngine(c);
-    if (!e.isEmpty())
-        return fail(err, e);
-    // The sandboxed engine writes only where it was allowed to: a new folder restarts it.
-    if (!folderAllowed(cfg, folder) && engineUnitActive()) {
-        allowFolder(cfg, folder);
-        QString se = updateSandbox(cfg);
-        if (se.isEmpty())
-            se = restartEngineUnit();
-        if (se.isEmpty())
-            se = ensureEngine(c);
-        if (!se.isEmpty())
-            return fail(err, se);
-    }
-    const Reply r = c.wait([&](Client::Done d) { c.add(urls, files, folder, start, d); });
-    if (!r.ok())
-        return fail(err, r.error);
-    if (r.body.trimmed().startsWith("Fails"))
-        return fail(err, "the engine didn't take it (already added, or not a torrent)");
-    out << "added " << (urls.size() + files.size()) << " to " << folder << '\n';
-    return 0;
-}
-
 static int cmdList(bool asJson, QTextStream &out, QTextStream &err)
 {
     Config cfg;
@@ -352,12 +299,17 @@ static int cmdList(bool asJson, QTextStream &out, QTextStream &err)
     const QJsonArray list = QJsonDocument::fromJson(r.body).array();
     if (asJson) {
         QJsonArray slim;
+        const QJsonObject scans = scanRecords();
         for (const QJsonValue &v : list) {
             const QJsonObject t = v.toObject();
             slim.append(QJsonObject{{"hash", t.value("hash")}, {"name", t.value("name")},
                                     {"state", t.value("state")}, {"progress", t.value("progress")},
                                     {"size", t.value("size")}, {"dlspeed", t.value("dlspeed")},
-                                    {"upspeed", t.value("upspeed")}});
+                                    {"upspeed", t.value("upspeed")},
+                                    {"category", t.value("category")},
+                                    {"save_path", t.value("save_path")},
+                                    {"scan", scans.value(t.value("hash").toString()).toObject()
+                                                 .value("verdict").toString()}});
         }
         json(out, {{"running", true}, {"torrents", slim}});
         return 0;
@@ -407,6 +359,11 @@ int runCli(const QStringList &argsIn, QTextStream &out, QTextStream &err)
         return cmdTrackers(args, asJson, out, err);
     if (cmd == "plugins")
         return cmdPlugins(args, asJson, out, err);
+    if (cmd == "scan")
+        return cmdScan(args, asJson, out, err);
+    if ((cmd == "finished" || cmd == "finished-run") && args.size() >= 2)
+        return cmdFinished(args, err);
+    // What engines set up before 0.7.0 still run until the settings reach them.
     if (cmd == "notify-finished" && args.size() >= 2) {
         notifyFinished(args.at(1), args.value(2));
         return 0;

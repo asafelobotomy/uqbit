@@ -82,6 +82,7 @@ ApplicationWindow {
                 }
             }
             onPrivacyRequested: privacySheet.open()
+            onSettingsRequested: settingsDialog.open()
         }
 
         SearchView {
@@ -256,6 +257,11 @@ ApplicationWindow {
         MenuItem { text: qsTr("Copy magnet link"); onTriggered: App.copyMagnet(App.selected) }
         MenuItem { text: qsTr("Check the files again"); onTriggered: App.recheck(App.selected) }
         MenuItem { text: qsTr("Ask for more peers"); onTriggered: App.reannounce(App.selected) }
+        MenuItem {
+            text: qsTr("Scan for viruses")
+            enabled: (App.scanner.kind || "") !== ""
+            onTriggered: App.scanTorrent(App.selected)
+        }
         MenuSeparator {}
         MenuItem { text: qsTr("Remove…"); onTriggered: removeDialog.ask(App.selected, win.selectedName()) }
     }
@@ -273,6 +279,7 @@ ApplicationWindow {
     LinkDialog { id: linkDialog }
     PluginsSheet { id: pluginsSheet }
     PrivacySheet { id: privacySheet }
+    SettingsDialog { id: settingsDialog }
 
     FileDialog {
         id: fileDialog
@@ -345,5 +352,6 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+2"]; onActivated: { App.torrents.filter = "downloading"; win.view = "torrents"; } }
     Shortcut { sequences: ["Ctrl+3"]; onActivated: { App.torrents.filter = "seeding"; win.view = "torrents"; } }
     Shortcut { sequences: ["Ctrl+4"]; onActivated: { App.torrents.filter = "finished"; win.view = "torrents"; } }
+    Shortcut { sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
 }

@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.7.0" date="2026-11-30">
+      <description><p>A Settings dialog, categories worked out from the torrent itself, automatic torrent management, virus scanning of finished downloads with oysterAV (or ClamAV), and tracker lists kept in sync from named sources.</p></description>
+    </release>
     <release version="0.6.1" date="2026-11-23">
       <description><p>Follows uQ's Reduce motion, and uses uQ's shared theme base.</p></description>
     </release>

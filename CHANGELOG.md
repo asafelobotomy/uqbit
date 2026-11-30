@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+A Settings dialog in the window, categories, virus scanning and tracker lists by name.
+
+- **Settings in the window** (the Settings row on the left, or Ctrl+,): four tabs, Downloads,
+  Categories, Virus scan and Trackers. Folders, limits, the queue and startup stay on uQ
+  Settings' Torrents page, which has the new switches too.
+- **Categories, from the torrent itself.** uQbit looks at a new torrent's files (what most of
+  its bytes are) or, for a magnet link, its name, and files it under Films, TV, Music, Books,
+  Games, Software or Pictures (`auto_category`, on by default). A magnet link with nothing to
+  go by gets its category once its files are known. The add sheet shows each torrent's
+  category and lets you pick another; a torrent's panel changes it later; the list shows it.
+  The Categories tab adds and removes categories, each with a folder of its own if you like.
+  `uqbit add --category NAME`.
+- **Automatic torrent management** (`auto_management`, off by default): the category decides
+  the folder. A torrent saves to its category's folder (`~/Downloads/Films` and so on, unless
+  the category has its own) and moves there when its category changes. Picking another folder
+  in the add sheet keeps that torrent out of it.
+- **Finished downloads are scanned for viruses** (`scan_downloads`, on by default) with
+  oysterAV (`oyst-cli scan`), or with ClamAV when oysterAV isn't installed (clamdscan when its
+  daemon answers, else clamscan). The engine runs `uqbit finished` when a download completes,
+  so it works with the window closed; the scan runs outside the engine's sandbox, as a
+  transient user unit. uQbit only looks: it never deletes or moves a file. A threat raises a
+  notification that stays, marks the torrent "Threat found" and, with `when_threat` = stop
+  (the default), stops it so it isn't shared on. A torrent's panel shows what its scan said
+  and scans it again. `uqbit scan status`, `uqbit scan --all`, `uqbit scan ID...` (exit 1 on a
+  threat, 3 when something couldn't be checked); `uqbit status --json` has a `scan` object.
+- **Tracker lists by name, kept in sync.** `tracker_sources` picks from eight public lists:
+  ngosang's best (on by default), all, HTTPS-only and by-address lists, XIU2's
+  TrackersListCollection (best, all), newTrackon's stable list and adysec's best. Links to
+  other lists still go in `tracker_lists`. The lists refresh daily, and now reach the torrents
+  already in the list too (`trackers_existing`, on by default): a public torrent gets the
+  trackers it lacks and loses the ones a list has dropped, unless that tracker is working for
+  it. Private torrents are never touched. Each tracker now goes in a tier of its own, so a
+  torrent announces to all of them and not only to the first that answers. `uqbit trackers
+  sync` brings the torrents in line without a download.
+- Downloads of lists go through the system's proxy (`https_proxy`) when there is one.
+- `uqbit list --json` has each torrent's `category`, `save_path` and `scan`.
+
 ## 0.6.1 — 2026-11-23
 
 - **uQbit follows uQ's Reduce motion** and takes its look from uQ's shared theme base. `qml/Theme.qml` is now `UqThemeBase` (vendored unchanged from uQ's `native/uq-consts`, uq-consts 1.0.0), so its colours, corners, type scale and speeds are the same as uQ's other apps. Headings are 1.5× the body size (was 1.6×) and small text is 1 pt smaller than the body (was 1.5 pt).

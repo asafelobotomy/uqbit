@@ -27,10 +27,16 @@ Item {
                             { key: "launch_on_login", value: false }, { key: "start_in_tray", value: false },
                             { key: "close_to_tray", value: true }, { key: "minimize_to_tray", value: false },
                             { key: "tracker_lists", value: "https://ngosang.github.io/trackerslist/trackers_best.txt" },
-                            { key: "import_plugins", value: true }] } },
+                            { key: "import_plugins", value: true }, { key: "auto_management", value: false },
+                            { key: "auto_category", value: true }, { key: "scan_downloads", value: true },
+                            { key: "when_threat", value: "stop" }, { key: "tracker_sources", value: "ngosang-best" },
+                            { key: "trackers_existing", value: true }] } },
                 status: { code: 0, output: { engine: "running", vpn: { required: false, interface: null, up: false, bound: false },
                           protected: false, blocklist: { on: true, path: "/x/blocklist.p2p", updated: "2026-11-21T23:18:47Z" },
-                          trackers: { lists: ["https://ngosang.github.io/trackerslist/trackers_best.txt"], count: 20, updated: "2026-11-22T00:42:10Z" } } },
+                          scan: { enabled: true, scanner: "oysterav", scanner_title: "oysterAV", scanned: 3, threats: 0 },
+                          trackers: { lists: ["https://ngosang.github.io/trackerslist/trackers_best.txt"], count: 20, updated: "2026-11-22T00:42:10Z", existing: true,
+                                      sources: [{ id: "ngosang-best", title: "ngosang: best", about: "The 20 best.", on: true },
+                                                { id: "xiu2-best", title: "XIU2: best", about: "XIU2's picks.", on: false }] } } },
                 "trackers-update": { code: 0, output: { count: 20 } },
                 "blocklist-update": { code: 0, output: { on: true } },
                 "default-status": { code: 0, output: { desktop_id: "io.github.asafelobotomy.uqbit.desktop",
@@ -156,7 +162,7 @@ Item {
 
         function test_tracker_lists() {
             openTab("Transfers");
-            tryVerify(() => label("20 trackers from 1 list are added to new public torrents; updated 2026-11-22, refreshed daily.") !== null);
+            tryVerify(() => label("20 trackers from 1 list are kept on your public torrents; updated 2026-11-22, refreshed daily.") !== null);
             const field = find(loader.item, i => i.objectName === "tracker-list-field");
             const add = find(loader.item, i => i.objectName === "tracker-list-add");
             field.text = "http://plain.example/list.txt";
@@ -171,6 +177,24 @@ Item {
             button("Remove").clicked();
             tryVerify(() => fake.calls.some(c => c[1] === "config-reset"));
             compare(fake.calls.find(c => c[1] === "config-reset")[2], ["tracker_lists"]);
+        }
+
+        function test_tracker_sources_and_scan() {
+            openTab("Transfers");
+            const source = title => find(loader.item, i => i.settingId === "tracker_sources" && i.label === title);
+            tryVerify(() => source("XIU2: best") !== null);
+            compare(source("ngosang: best").value, true);
+            source("XIU2: best").chosen(true);
+            tryVerify(() => fake.calls.some(c => c[1] === "config-set"));
+            compare(fake.calls.find(c => c[1] === "config-set")[2], ["tracker_sources", "ngosang-best xiu2-best"]);
+            openTab("General");
+            tryVerify(() => label("Scanned by oysterAV. 3 scanned, no threats.") !== null);
+            tryCompare(row("when_threat"), "value", true);
+            fake.calls = [];
+            tryVerify(() => loader.item.workingKey === "");
+            row("when_threat").chosen(false);
+            tryVerify(() => fake.calls.some(c => c[1] === "config-set"));
+            compare(fake.calls.find(c => c[1] === "config-set")[2], ["when_threat", "warn"]);
         }
 
         function test_blocklist_update() {

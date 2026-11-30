@@ -1,5 +1,5 @@
-// The Trackers card of uQbit's uQ Settings page: links to public tracker lists (any of up to
-// 10) whose trackers are added to new public torrents, so they find more peers.
+// The Trackers card of uQbit's uQ Settings page: the named public tracker lists, links to
+// others (up to 10), and whether the torrents already in the list are kept in sync too.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -11,7 +11,33 @@ SettingsCard {
     property var page
     title: "Tracker lists"
     iconName: "network-server"
-    help: "uQbit downloads these lists every day and adds their trackers to new public torrents. Private torrents keep only their own trackers."
+    help: "uQbit downloads these lists every day and gives their trackers to your public torrents, so they find more peers. Private torrents keep only their own trackers."
+
+    readonly property var sources: Logic.trackerSources(card.page.status)
+
+    Repeater {
+        model: card.sources
+        delegate: SwitchRow {
+            required property var modelData
+            Layout.fillWidth: true
+            settingId: "tracker_sources"
+            label: modelData.title
+            help: modelData.about
+            highlight: card.page.highlight
+            value: modelData.on === true
+            enabled: card.page.ready
+            onChosen: v => card.page.setKey("tracker_sources", Logic.toggleTrackerSource(card.sources, modelData.id, v))
+        }
+    }
+    SwitchRow {
+        settingId: "trackers_existing"
+        label: "Sync the torrents already in the list"
+        help: "They get the lists' trackers too, and lose the ones a list has dropped (unless that tracker is working for them)."
+        highlight: card.page.highlight
+        value: card.page.value("trackers_existing") === true
+        enabled: card.page.ready
+        onChosen: v => card.page.setKey("trackers_existing", Logic.boolArg(v))
+    }
 
     readonly property string value: card.page.value("tracker_lists") || ""
     readonly property var typed: Logic.addTrackerList(card.value, field.text)
@@ -33,7 +59,7 @@ SettingsCard {
     }
     SettingRow {
         settingId: "tracker_lists"
-        label: Logic.trackerUrls(card.value).length === 0 ? "Add a list" : "Add another list"
+        label: "Add a list by its link"
         highlight: card.page.highlight
         QQC2.TextField {
             id: field
@@ -63,7 +89,7 @@ SettingsCard {
         }
         QQC2.Button {
             text: "Update now"
-            visible: Logic.trackerUrls(card.value).length > 0
+            visible: Logic.trackerUrls(card.value).length > 0 || card.sources.some(s => s.on)
             enabled: card.page.workingKey === ""
             onClicked: card.page.action("trackers-update", "tracker_lists")
         }

@@ -1,5 +1,6 @@
 // The "add" side of App: links and files in, the add sheet, and sending them to the engine.
 #include "app.h"
+#include "categories.h"
 #include "torrentfile.h"
 
 #include <QClipboard>
@@ -50,6 +51,9 @@ void App::openInputs(const QStringList &inputs)
                 item.insert("files", t.value("files").toArray().toVariantList());
             }
         }
+        if (item.value("ok").toBool() && m_config.boolean("auto_category"))
+            item.insert("category", guessCategory(item.value("name").toString(),
+                                                  QJsonArray::fromVariantList(item.value("files").toList())));
         m_pending.append(item);
     }
     emit pendingChanged();
@@ -92,42 +96,7 @@ void App::addPending(const QString &folderIn, bool start)
                                                                    : expandHome(folderIn);
     if (folder.isEmpty())
         folder = downloadFolder();
-    QStringList urls;
-    QList<Upload> files;
-    for (const QVariant &v : std::as_const(m_pending)) {
-        const QVariantMap item = v.toMap();
-        if (!item.value("ok").toBool())
-            continue;
-        if (item.value("kind") == "file") {
-            QFile f(item.value("input").toString());
-            if (f.open(QIODevice::ReadOnly))
-                files.append({QFileInfo(f.fileName()).fileName(), f.readAll()});
-        } else {
-            urls.append(item.value("input").toString());
-        }
-    }
-    const int n = int(urls.size() + files.size());
-    m_pending.clear();
-    emit pendingChanged();
-    if (n == 0)
-        return;
-    auto send = [this, urls, files, folder, start, n] {
-        if (!m_client)
-            return;
-        m_client->add(urls, files, folder, start, [this, n, folder](const Reply &r) {
-            if (!r.ok())
-                emit notice(tr("Couldn't add: %1").arg(r.error));
-            else if (r.body.trimmed().startsWith("Fails"))
-                emit notice(tr("Already added, or not a torrent"));
-            else
-                emit notice(n == 1 ? tr("Added to %1").arg(prettyFolder(folder))
-                                   : tr("Added %1 torrents to %2").arg(n).arg(prettyFolder(folder)));
-            poll();
-        });
-    };
-    // The sandboxed engine writes only where it was allowed to: a new folder restarts it.
-    if (!makeWritable(folder, send))
-        send();
+    sendPending(folder, start);
 }
 
 void App::dropPending(int index)

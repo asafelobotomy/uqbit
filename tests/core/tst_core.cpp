@@ -155,6 +155,7 @@ private slots:
         c.set("download_limit", "100");
         c.set("seed_ratio", "2");
         c.set("notify_finished", "false");
+        c.set("scan_downloads", "false");
         const QJsonObject p = preferencesFor(c, "/usr/bin/uqbit");
         QCOMPARE(p.value("dl_limit").toInt(), 102400);
         QCOMPARE(p.value("up_limit").toInt(), 0);
@@ -162,7 +163,7 @@ private slots:
         QCOMPARE(p.value("max_ratio").toDouble(), 2.0);
         QCOMPARE(p.value("autorun_enabled").toBool(), false);
         QCOMPARE(p.value("autorun_program").toString(),
-                 QString("\"/usr/bin/uqbit\" notify-finished \"%N\" \"%F\""));
+                 QString("\"/usr/bin/uqbit\" finished \"%N\" \"%F\" \"%K\""));
         QVERIFY(p.value("save_path").toString().endsWith("/Downloads"));
         // Defaults: qBittorrent's own queue, no temp folder, nothing watched.
         QCOMPARE(p.value("queueing_enabled").toBool(), true);
@@ -186,6 +187,9 @@ private slots:
         QCOMPARE(t, (QStringList{"udp://tracker.example.org:1337/announce",
                                  "https://t.example.net/announce", "wss://w.example.com/announce"}));
         Config c(m_dir.filePath("trackers.json"));
+        // ngosang's best list is on from the start; these lines are about the links.
+        QCOMPARE(trackerListUrls(c).size(), 1);
+        QCOMPARE(c.set("tracker_sources", ""), QString());
         QCOMPARE(trackerListUrls(c), QStringList());
         QVERIFY(!c.set("tracker_lists", "http://plain.example/list.txt").isEmpty());
         QVERIFY(!c.set("tracker_lists", "https://a.example/x\nhttps://b.example/y").isEmpty());
@@ -201,7 +205,7 @@ private slots:
         QCOMPARE(storedTrackers(), t);
         p = preferencesFor(c, "/usr/bin/uqbit");
         QCOMPARE(p.value("add_trackers_enabled").toBool(), true);
-        QCOMPARE(p.value("add_trackers").toString(), t.join('\n'));
+        QCOMPARE(p.value("add_trackers").toString(), t.join("\n\n"));
         // Lists turned off: the stored ones stop being added.
         c.reset("tracker_lists");
         QCOMPARE(preferencesFor(c, "/usr/bin/uqbit").value("add_trackers_enabled").toBool(), false);

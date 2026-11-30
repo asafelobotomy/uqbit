@@ -20,6 +20,8 @@ AbstractButton {
     required property double eta
     required property real ratio
     required property int index
+    required property string category
+    readonly property bool threat: (App.scans[hash] || {}).verdict === "threat"
     readonly property bool current: App.selected === hash
     readonly property string tone: Logic.stateTone(group, state)
     readonly property color toneColor: tone === "error" ? Theme.error : tone === "success" ? Theme.success
@@ -63,6 +65,36 @@ AbstractButton {
                     font.family: Theme.fontUi
                     font.pointSize: Theme.bodySize
                     font.weight: Font.DemiBold
+                }
+                Rectangle {
+                    visible: row.threat
+                    implicitWidth: threatLabel.implicitWidth + 16
+                    implicitHeight: threatLabel.implicitHeight + 6
+                    radius: height / 2
+                    color: Qt.alpha(Theme.error, 0.15)
+                    Label {
+                        id: threatLabel
+                        anchors.centerIn: parent
+                        text: qsTr("Threat found")
+                        color: Theme.error
+                        font.family: Theme.fontUi
+                        font.pointSize: Theme.smallSize
+                    }
+                }
+                Rectangle {
+                    visible: row.category !== ""
+                    implicitWidth: categoryLabel.implicitWidth + 16
+                    implicitHeight: categoryLabel.implicitHeight + 6
+                    radius: height / 2
+                    color: Qt.alpha(Theme.text, 0.07)
+                    Label {
+                        id: categoryLabel
+                        anchors.centerIn: parent
+                        text: row.category
+                        color: Theme.textMuted
+                        font.family: Theme.fontUi
+                        font.pointSize: Theme.smallSize
+                    }
                 }
                 Rectangle {
                     implicitWidth: stateLabel.implicitWidth + 16

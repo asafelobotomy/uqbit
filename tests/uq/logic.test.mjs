@@ -40,7 +40,8 @@ test("manifest: the key pattern names every page setting, and only real ones", (
 test("manifest: the value pattern takes what the page sends and nothing that starts with -", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const value = new RegExp(set.args[1].pattern);
-  for (const ok of ["true", "false", "0", "1000000", "~/Downloads", "/data/My Torrents"])
+  for (const ok of ["true", "false", "0", "1000000", "~/Downloads", "/data/My Torrents", "warn", "stop",
+                    "ngosang-best", "ngosang-best xiu2-all newtrackon-stable adysec-best"])
     assert.ok(value.test(ok), ok);
   for (const bad of ["-rf", "en;rm", "relative/dir", "~/a\nb", "12345678"])
     assert.ok(!value.test(bad), bad);
@@ -151,5 +152,22 @@ test("tracker lists", () => {
   assert.equal(L.removeTrackerList(best, best), "");
   assert.match(L.trackersLine(null), /^No lists/);
   assert.equal(L.trackersLine({ output: { trackers: { lists: [best, "https://x"], count: 57, updated: "2026-11-22T00:42:10Z" } } }),
-    "57 trackers from 2 lists are added to new public torrents; updated 2026-11-22, refreshed daily.");
+    "57 trackers from 2 lists are kept on your public torrents; updated 2026-11-22, refreshed daily.");
+  assert.match(L.trackersLine({ output: { trackers: { lists: [best], count: 20, existing: false } } }), /are added to new public torrents, refreshed daily/);
+  const sources = [{ id: "ngosang-best", on: true }, { id: "ngosang-all", on: false }, { id: "xiu2-best", on: true }];
+  assert.deepEqual(L.trackerSources({ output: { trackers: { sources } } }), sources);
+  assert.deepEqual(L.trackerSources(null), []);
+  assert.equal(L.toggleTrackerSource(sources, "ngosang-all", true), "ngosang-best ngosang-all xiu2-best");
+  assert.equal(L.toggleTrackerSource(sources, "ngosang-best", false), "xiu2-best");
+  assert.equal(L.toggleTrackerSource([{ id: "xiu2-best", on: true }], "xiu2-best", false), "");
+});
+
+test("the virus scan line", () => {
+  const line = (scan) => L.scanLine({ output: { scan } });
+  assert.equal(L.scanLine(null), "");
+  assert.match(line({ scanner: "", scanner_title: "" }), /^No virus scanner is installed/);
+  assert.equal(line({ scanner: "oysterav", scanner_title: "oysterAV", scanned: 0, threats: 0 }), "Scanned by oysterAV. Nothing scanned yet.");
+  assert.equal(line({ scanner: "clamav", scanner_title: "ClamAV", scanned: 4, threats: 0 }), "Scanned by ClamAV (oysterAV isn't installed). 4 scanned, no threats.");
+  assert.match(line({ scanner: "oysterav", scanner_title: "oysterAV", scanned: 4, threats: 1 }), /1 download has a threat/);
+  assert.match(line({ scanner: "oysterav", scanner_title: "oysterAV", scanned: 4, threats: 2 }), /2 downloads have a threat/);
 });

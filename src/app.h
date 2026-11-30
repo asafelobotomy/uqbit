@@ -59,6 +59,16 @@ class App : public QObject {
     Q_PROPERTY(bool pluginsBusy READ pluginsBusy NOTIFY pluginsChanged)
     /// qBittorrent's own plugins that aren't installed: [{name, title, url, about}].
     Q_PROPERTY(QVariantList officialPlugins READ officialPlugins NOTIFY pluginsChanged)
+    /// The engine's categories, by name: [{name, folder}] ("" = a folder named after it).
+    Q_PROPERTY(QVariantList categories READ categories NOTIFY categoriesChanged)
+    /// The categories uQbit can work out from a torrent (auto_category).
+    Q_PROPERTY(QStringList guessable READ guessable CONSTANT)
+    /// What scans finished downloads: {kind: oysterav|clamav|"", title}.
+    Q_PROPERTY(QVariantMap scanner READ scanner NOTIFY scannerChanged)
+    /// What each torrent's scan said, by hash: {verdict, threats, detail, scanner, at, text}.
+    Q_PROPERTY(QVariantMap scans READ scans NOTIFY scansChanged)
+    /// The tracker lists: {sources: [{id, title, about, on}], count, updated, updating, error}.
+    Q_PROPERTY(QVariantMap trackers READ trackers NOTIFY trackersChanged)
 
 public:
     explicit App(const QStringList &initial, QObject *parent = nullptr);
@@ -94,6 +104,11 @@ public:
     QVariantList plugins() const { return m_plugins; }
     bool pluginsBusy() const { return m_pluginsBusy; }
     QVariantList officialPlugins() const;
+    QVariantList categories() const { return m_categories; }
+    QStringList guessable() const;
+    QVariantMap scanner() const { return m_scanner; }
+    QVariantMap scans() const { return m_scans; }
+    QVariantMap trackers() const;
 
     /// Magnet links, torrent URLs and .torrent files (paths or file:// URLs): into the add
     /// sheet, or straight to the engine when "ask before adding" is off.
@@ -121,6 +136,20 @@ public:
     /// Changes one setting (as `uqbit config set` does); returns an error or "".
     Q_INVOKABLE QString setSetting(const QString &key, const QString &value);
     Q_INVOKABLE void updateBlocklist();
+    /// The category of one of the torrents waiting in the add sheet.
+    Q_INVOKABLE void setPendingCategory(int index, const QString &category);
+    /// Makes a category or changes its folder ("" = inside the download folder); "" or why not.
+    Q_INVOKABLE QString saveCategory(const QString &name, const QString &folder);
+    Q_INVOKABLE void removeCategory(const QString &name);
+    Q_INVOKABLE void setCategory(const QStringList &hashes, const QString &category);
+    /// Scans a torrent's files now (`uqbit scan ID`, on its own).
+    Q_INVOKABLE void scanTorrent(const QString &hash);
+    /// Looks again for oysterAV / ClamAV (one of them may have just been installed).
+    Q_INVOKABLE void findScanner();
+    /// Turns one of the named tracker lists on or off.
+    Q_INVOKABLE void setTrackerSource(const QString &id, bool on);
+    /// Downloads the tracker lists now and brings the torrents in line.
+    Q_INVOKABLE void updateTrackers();
 
     Q_INVOKABLE void search(const QString &pattern, const QString &category);
     Q_INVOKABLE void stopSearch();
@@ -146,6 +175,10 @@ signals:
     void trayChanged();
     void searchChanged();
     void pluginsChanged();
+    void categoriesChanged();
+    void scannerChanged();
+    void scansChanged();
+    void trackersChanged();
     /// The add sheet should open (pending has something to show).
     void addRequested();
     /// Something to say for a moment (added, removed, failed...).
@@ -172,6 +205,17 @@ private:
     void pluginCall(const QString &path, const QUrlQuery &form, const QString &okText);
     /// Brings in the plugins in qBittorrent's plugin folder (import_plugins).
     void importQbtPlugins();
+    // manage.cpp
+    void applyCategories(const QJsonObject &maindata);
+    void loadScans();
+    /// Magnet links added with no category: once their files are known, they get one.
+    void categorizeArrived();
+    void sendPending(const QString &folder, bool start);
+    QVariantList m_categories;
+    QVariantMap m_scanner;
+    QVariantMap m_scans;
+    QStringList m_awaitingCategory;
+    QString m_trackersError;
     QTimer m_importTimer;
     bool m_importing = false;
     QTimer m_protectTimer;
@@ -200,6 +244,7 @@ private:
     TorrentModel m_torrents;
     uqtheme::Watcher m_theme{tokensPath()};
     QFileSystemWatcher m_configWatch;
+    QFileSystemWatcher m_stateWatch;
     QTimer m_poll;
     QTimer m_detailsTimer;
     QPointer<QQuickWindow> m_window;

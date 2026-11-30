@@ -1,0 +1,66 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Uqbit
+
+// Settings › Downloads: what happens when a torrent is added, and when it finishes.
+ColumnLayout {
+    id: page
+    signal changed(string key, var value)
+    spacing: 16
+
+    SettingRow {
+        title: qsTr("Ask before adding")
+        detail: qsTr("Show each torrent, its category and its folder first.")
+        ThemedSwitch {
+            checked: App.settings.ask_before_adding === true
+            Accessible.name: qsTr("Ask before adding")
+            onToggled: page.changed("ask_before_adding", checked)
+        }
+    }
+    SettingRow {
+        title: qsTr("Start downloading at once")
+        detail: qsTr("Off: a new torrent waits until you start it.")
+        ThemedSwitch {
+            checked: App.settings.start_added === true
+            Accessible.name: qsTr("Start downloading at once")
+            onToggled: page.changed("start_added", checked)
+        }
+    }
+    SettingRow {
+        title: qsTr("Category from the torrent itself")
+        detail: qsTr("uQbit looks at a new torrent's files (or a magnet link's name) and files it under Films, TV, Music, Books, Games, Software or Pictures. You can still pick another when adding.")
+        ThemedSwitch {
+            checked: App.settings.auto_category === true
+            Accessible.name: qsTr("Category from the torrent itself")
+            onToggled: page.changed("auto_category", checked)
+        }
+    }
+    SettingRow {
+        title: qsTr("Automatic torrent management")
+        detail: qsTr("The category decides the folder: a torrent saves to its category's folder (%1/Films and so on, unless the category has a folder of its own) and moves there when you change its category.").arg(App.prettyFolder(App.downloadFolder()))
+        ThemedSwitch {
+            checked: App.settings.auto_management === true
+            Accessible.name: qsTr("Automatic torrent management")
+            onToggled: page.changed("auto_management", checked)
+        }
+    }
+    SettingRow {
+        title: qsTr("Say when a download finishes")
+        detail: qsTr("A desktop notification, even with this window closed.")
+        ThemedSwitch {
+            checked: App.settings.notify_finished === true
+            Accessible.name: qsTr("Say when a download finishes")
+            onToggled: page.changed("notify_finished", checked)
+        }
+    }
+    Label {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        text: qsTr("Folders, speed limits, the queue, seeding and startup are on the Torrents page of uQ Settings.")
+        wrapMode: Text.Wrap
+        color: Theme.textMuted
+        font.family: Theme.fontUi
+        font.pointSize: Theme.smallSize
+    }
+}

@@ -8,5 +8,7 @@
 namespace uqbit {
 
 void notifyFinished(const QString &name, const QString &path);
+/// A scan found something: a critical notification that stays until dismissed.
+void notifyThreat(const QString &name, const QString &what);
 
 } // namespace uqbit

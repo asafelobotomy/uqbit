@@ -23,7 +23,16 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
 - **Keeps seeding after the window closes** (or not: a setting), and can start the engine at
   login through a systemd user service (`uqbit-engine.service`).
 - **Notifies you when a download finishes**, even with the window closed (the engine runs
-  `uqbit notify-finished`).
+  `uqbit finished`).
+- **Scans finished downloads for viruses** with oysterAV, or with ClamAV when oysterAV isn't
+  installed. It only looks: a threat is shown on the torrent and in a notification, and the
+  torrent stops so it isn't shared on; the files stay where they are.
+- **Categories**, worked out from the torrent itself (Films, TV, Music, Books, Games,
+  Software, Pictures) or picked by you, and **automatic torrent management**: the category
+  decides the folder.
+- **Tracker lists kept in sync**: pick from ngosang, XIU2, newTrackon and adysec lists (or add
+  links to others); their trackers are refreshed daily on your public torrents.
+- **Settings** in the window (Ctrl+,): downloads, categories, the virus scan and trackers.
 - **Speed limits and a seeding ratio** that stops a torrent once it has shared enough.
 - **One window**: opening a link while uQbit is open adds it in that window.
 - **Startup and the tray**: opens at login if you like, in the tray if you like; closing or
@@ -92,7 +101,9 @@ uqbit status [--json]                 engine, speeds, counts, VPN and privacy (w
 uqbit pause-all | resume-all
 uqbit show                            open the window
 uqbit blocklist status|update [--json]
-uqbit trackers status|update [--json]  the tracker lists added to new public torrents
+uqbit trackers status|update|sync [--json]  the tracker lists public torrents are kept in sync with
+uqbit scan status [--json]            the virus scanner (oysterAV, else ClamAV) and what it found
+uqbit scan --all | ID...              scan finished downloads now
 uqbit plugins status|import [--json]   search plugins from qBittorrent's plugin folder
 ```
 
@@ -102,8 +113,11 @@ Startup and tray: `launch_on_login`, `start_in_tray`, `close_to_tray`, `minimize
 Folder settings: `incomplete_folder`, `watch_folder` (empty = off), `content_layout`
 (original/subfolder/no_subfolder), `incomplete_extension`, `preallocate`. Queue and seeding:
 `max_active_downloads`, `max_active_uploads`, `max_active_torrents` (0 = no limit), `seed_time`
-(minutes), `when_seeded` (stop/remove). Tracker lists: `tracker_lists` (up to 10 https://
-links, space-separated; refreshed daily, added to new public torrents). `uqbit config show` lists every setting with its help.
+(minutes), `when_seeded` (stop/remove). Tracker lists: `tracker_sources` (named lists,
+space-separated: ngosang-best, ngosang-all, ngosang-https, ngosang-ip, xiu2-best, xiu2-all,
+newtrackon-stable, adysec-best), `tracker_lists` (up to 10 https:// links, space-separated),
+`trackers_existing` (also keep the torrents already added in sync); refreshed daily. Categories:
+`auto_category`, `auto_management`. Virus scan: `scan_downloads`, `when_threat` (stop/warn). `uqbit config show` lists every setting with its help.
 
 Privacy settings: `vpn_only`, `vpn_interface` (empty = find it), `encryption`
 (require/prefer/allow), `anonymous_mode`, `blocklist`, `blocklist_url`.

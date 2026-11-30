@@ -42,7 +42,8 @@ static QJsonObject status(const Config &cfg)
     QJsonObject out{{"encryption", cfg.text("encryption")},
                     {"anonymous_mode", cfg.boolean("anonymous_mode")},
                     {"blocklist", blocklistJson(cfg)},
-                    {"trackers", trackersJson(cfg)}};
+                    {"trackers", trackersJson(cfg)},
+                    {"scan", scanJson(cfg)}};
     auto finish = [&](const QString &engine, const QString &bound, bool known) {
         out.insert("engine", engine);
         const QJsonObject v = vpnJson(vpn, bound, known);

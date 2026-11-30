@@ -6,6 +6,10 @@
 | `src/engine` | the engine's profile, WebUI password (PBKDF2 hash like qBittorrent's), start/stop through systemd or detached |
 | `src/client` | qBittorrent Web API v2 client (logs in by itself; `wait()` for the CLI) |
 | `src/torrents` | `TorrentModel`: merges sync/maindata, filters and searches |
+| `src/categories` | the category worked out from a torrent's files or name (`auto_category`) |
+| `src/scan`, `src/cli_scan` | virus scans: oysterAV (`oyst-cli scan PATH --ndjson`, oysterAV's docs/cli/gui-contract.md), else ClamAV; records in `<state>/scans.json`; `uqbit finished` is what the engine runs on completion |
+| `src/trackers`, `trackersources.h`, `trackersync` | tracker lists: named sources, download and merge, and bringing existing public torrents in line |
+| `src/manage` | the App's side of categories, scans and tracker lists (the Settings dialog) |
 | `src/privacy` | VPN interface detection and state, blocklist download/format/private-range filter |
 | `src/engine` (sandbox) | the systemd drop-in listing the folders the engine may write |
 | `src/app`, `src/single`, `src/protect`, `src/search` | the `App` QML singleton (protect: VPN binding loop; search: search API and plugins); one window per session over D-Bus |
@@ -20,7 +24,7 @@ Rules: the engine's WebUI listens on 127.0.0.1 only and needs the password; neve
 5 renamed pause/resume to stop/start: keep the fallback. Every text the uQ page shows goes
 through `UqLabel`, every widget text through `ctx.UqText`. With `vpn_only` on, the engine must
 stay bound to the VPN or to `uqbit-novpn`, never to all interfaces. Keep the blocklist's private
-range filter (lists block 127/8 and the LAN). Never leave the window hidden with no tray icon to bring it back. Keep files under ~400 lines.
+range filter (lists block 127/8 and the LAN). Never leave the window hidden with no tray icon to bring it back. Scanning only looks: never delete, move or quarantine a file, and never call a download clean unless the scanner said so. Tracker syncing never touches a torrent the engine doesn't say is public. Keep files under ~400 lines.
 
 Verify: `cmake --build build && ctest --test-dir build && node --test 'tests/**/*.test.mjs' &&
 qmltestrunner -import tests/uq/stub -input tests/uq/tst_page.qml && qmltestrunner -input

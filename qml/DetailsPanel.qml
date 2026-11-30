@@ -15,6 +15,7 @@ Rectangle {
     readonly property var files: App.details.files || []
     readonly property var trackers: (App.details.trackers || []).filter(x => !/^\*\* \[/.test(x.url))
     readonly property bool running: Logic.isRunning(t.group)
+    readonly property var scan: Logic.scanSaid(App.scans[App.selected])
 
     function refresh() {
         const m = App.torrents.get(App.selected);
@@ -23,7 +24,7 @@ Rectangle {
             progress: m.progress || 0, size: m.size || 0, ratio: m.ratio || 0,
             uploaded: m.uploaded || 0, downloaded: m.downloaded || 0, seeds: m.num_seeds || 0,
             peers: m.num_leechs || 0, savePath: m.save_path || "", added: m.added_on || 0,
-            magnet: m.magnet_uri || ""
+            magnet: m.magnet_uri || "", category: m.category || ""
         };
     }
 
@@ -153,6 +154,53 @@ Rectangle {
                 Fact { key: qsTr("Peers"); value: qsTr("%1 seeds, %2 others").arg(panel.t.seeds).arg(panel.t.peers) }
                 Fact { key: qsTr("Pieces"); value: panel.props.pieces_num ? qsTr("%1 × %2").arg(panel.props.pieces_num).arg(Logic.bytes(panel.props.piece_size)) : "" }
                 Fact { key: qsTr("Saved in"); value: App.prettyFolder(panel.t.savePath) }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Label {
+                        Layout.preferredWidth: 96
+                        text: qsTr("Category")
+                        color: Theme.textMuted
+                        font.family: Theme.fontUi
+                        font.pointSize: Theme.smallSize
+                    }
+                    CategoryPicker {
+                        Layout.fillWidth: true
+                        implicitHeight: 28
+                        category: panel.t.category || ""
+                        onPicked: c => App.setCategory([App.selected], c)
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    visible: panel.scan.text !== "" || (App.scanner.kind || "") !== ""
+                    Label {
+                        Layout.preferredWidth: 96
+                        Layout.alignment: Qt.AlignTop
+                        text: qsTr("Virus scan")
+                        color: Theme.textMuted
+                        font.family: Theme.fontUi
+                        font.pointSize: Theme.smallSize
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: panel.scan.text !== "" ? panel.scan.text : qsTr("Not scanned yet")
+                        wrapMode: Text.Wrap
+                        color: panel.scan.tone === "error" ? Theme.error : panel.scan.tone === "success" ? Theme.success
+                               : panel.scan.tone === "warning" ? Theme.warning : Theme.textMuted
+                        font.family: Theme.fontUi
+                        font.pointSize: Theme.smallSize
+                    }
+                    IconButton {
+                        size: 28
+                        iconName: "shield"
+                        tip: qsTr("Scan its files now")
+                        visible: (App.scanner.kind || "") !== ""
+                        enabled: (App.scans[App.selected] || {}).verdict !== "scanning"
+                        onClicked: App.scanTorrent(App.selected)
+                    }
+                }
                 Fact { key: qsTr("Added"); value: Logic.date(panel.t.added) }
                 Fact { key: qsTr("Hash"); value: App.selected }
 

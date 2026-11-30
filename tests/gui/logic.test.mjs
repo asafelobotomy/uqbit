@@ -113,3 +113,27 @@ test("search result lines and categories", () => {
   assert.equal(L.categories[0].id, "all");
   assert.ok(L.categories.some((c) => c.id === "tv"));
 });
+
+test("categories a picker offers", () => {
+  assert.deepEqual(L.categoryChoices([{ name: "Linux ISOs" }, { name: "TV" }], ["Films", "TV"], ""), ["Linux ISOs", "TV", "Films"]);
+  assert.deepEqual(L.categoryChoices([], ["Films"], "Old one"), ["Films", "Old one"]);
+  assert.deepEqual(L.categoryChoices(undefined, undefined, ""), []);
+});
+
+test("what a scan said", () => {
+  assert.deepEqual(L.scanSaid(undefined), { tone: "muted", text: "" });
+  assert.deepEqual(L.scanSaid({ verdict: "clean", text: "No threats found (oysterAV)" }), { tone: "success", text: "No threats found (oysterAV)" });
+  assert.equal(L.scanSaid({ verdict: "threat", text: "x" }).tone, "error");
+  assert.equal(L.scanSaid({ verdict: "error", text: "x" }).tone, "warning");
+  assert.equal(L.scanSaid({ verdict: "scanning", text: "x" }).tone, "muted");
+});
+
+test("the tracker lists' line", () => {
+  assert.equal(L.trackersLine(null, ""), "");
+  assert.equal(L.trackersLine({ updating: true, count: 20 }, ""), "Downloading the lists…");
+  assert.equal(L.trackersLine({ error: "couldn't download x", count: 20 }, ""), "couldn't download x");
+  assert.match(L.trackersLine({ count: 0, sources: [{ on: false }] }, ""), /^No list is on/);
+  assert.match(L.trackersLine({ count: 0, sources: [{ on: true }] }, ""), /haven't been downloaded/);
+  assert.equal(L.trackersLine({ count: 20 }, "today"), "20 trackers, updated today. They refresh every day.");
+  assert.equal(L.trackersLine({ count: 1 }, ""), "1 tracker. They refresh every day.");
+});
