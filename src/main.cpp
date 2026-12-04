@@ -1,3 +1,4 @@
+#include "uqwheel.h"
 #include "app.h"
 #include "cli.h"
 #include "single.h"
@@ -37,6 +38,9 @@ int main(int argc, char **argv)
 
     // QApplication, not QGuiApplication: the tray icon's menu is a widget.
     QApplication gui(argc, argv);
+    // The mouse wheel only scrolls: it never changes a drop-down box, slider or number box the
+    // pointer is over (uQ's uq-wheel kit).
+    uqwheel::guardQuick();
     QApplication::setApplicationName(QStringLiteral("uqbit"));
     QApplication::setApplicationDisplayName(QStringLiteral("uQbit"));
     QApplication::setApplicationVersion(QStringLiteral(UQBIT_VERSION));

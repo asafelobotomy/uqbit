@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.7.2" date="2026-12-04">
+      <description><p>The mouse wheel only scrolls: it no longer changes a drop-down box or number box the pointer is over.</p></description>
+    </release>
     <release version="0.7.1" date="2026-11-30">
       <description><p>Fixes uQbit's page in uQ Settings, which uQ refused to load in 0.7.0.</p></description>
     </release>

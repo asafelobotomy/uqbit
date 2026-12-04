@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 — 2026-12-04
+
+- **The mouse wheel only scrolls.** Turning the wheel with the pointer over a drop-down box (the search category, a torrent's category) changed it. The wheel now scrolls the view and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. uQbit's page in uQ Settings gets the same fix with uQ 0.3.65.
+
 ## 0.7.1 — 2026-11-30
 
 - **uQbit's page in uQ Settings loads again.** In 0.7.0 the list of settings the page may change had grown past the length uQ accepts for one rule (533 characters, limit 512), so uQ refused the whole page. The same list is now written shorter.
