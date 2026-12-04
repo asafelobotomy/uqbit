@@ -42,6 +42,7 @@ target_link_libraries(uqbit_core PUBLIC Qt6::Core Qt6::Network Qt6::DBus ZLIB::Z
 
 qt_add_executable(uqbit
     src/main.cpp
+    src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
     src/adding.cpp src/protect.cpp src/search.cpp src/manage.cpp
     src/single.cpp src/single.h
