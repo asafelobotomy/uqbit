@@ -15,11 +15,12 @@ AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     Accessible.name: text
-    background: Rectangle {
+    background: UqPick {
+        id: pick
         radius: Theme.radius
-        color: nav.current ? Qt.alpha(Theme.accent, 0.16) : nav.hovered ? Qt.alpha(Theme.text, 0.06) : "transparent"
-        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-        border.color: nav.visualFocus ? Theme.accent : "transparent"
+        selected: nav.current
+        hovered: nav.hovered
+        focused: nav.visualFocus
     }
     contentItem: RowLayout {
         spacing: 10
@@ -27,12 +28,12 @@ AbstractButton {
             Layout.leftMargin: 8
             source: "qrc:/qt/qml/Uqbit/icons/" + nav.iconName + ".svg"
             sourceSize: Qt.size(18, 18)
-            color: nav.current ? Theme.accent : Theme.textMuted
+            color: pick.inkMuted
         }
         Label {
             Layout.fillWidth: true
             text: nav.text
-            color: nav.current ? Theme.text : Theme.textMuted
+            color: nav.current ? pick.ink : Theme.textMuted
             font.family: Theme.fontUi
             font.pointSize: Theme.bodySize
             font.weight: nav.current ? Font.DemiBold : Font.Normal

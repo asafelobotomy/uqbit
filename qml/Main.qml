@@ -247,23 +247,24 @@ ApplicationWindow {
 
     Menu {
         id: rowMenu
+        delegate: UqMenuItem {}
         readonly property var t: App.torrents.get(App.selected)
         readonly property bool running: Logic.isRunning(t.group)
-        MenuItem {
+        UqMenuItem {
             text: rowMenu.running ? qsTr("Stop") : qsTr("Start")
             onTriggered: App.setRunning([App.selected], !rowMenu.running)
         }
-        MenuItem { text: qsTr("Open folder"); onTriggered: App.openFolder(App.selected) }
-        MenuItem { text: qsTr("Copy magnet link"); onTriggered: App.copyMagnet(App.selected) }
-        MenuItem { text: qsTr("Check the files again"); onTriggered: App.recheck(App.selected) }
-        MenuItem { text: qsTr("Ask for more peers"); onTriggered: App.reannounce(App.selected) }
-        MenuItem {
+        UqMenuItem { text: qsTr("Open folder"); onTriggered: App.openFolder(App.selected) }
+        UqMenuItem { text: qsTr("Copy magnet link"); onTriggered: App.copyMagnet(App.selected) }
+        UqMenuItem { text: qsTr("Check the files again"); onTriggered: App.recheck(App.selected) }
+        UqMenuItem { text: qsTr("Ask for more peers"); onTriggered: App.reannounce(App.selected) }
+        UqMenuItem {
             text: qsTr("Scan for viruses")
             enabled: (App.scanner.kind || "") !== ""
             onTriggered: App.scanTorrent(App.selected)
         }
         MenuSeparator {}
-        MenuItem { text: qsTr("Remove…"); onTriggered: removeDialog.ask(App.selected, win.selectedName()) }
+        UqMenuItem { text: qsTr("Remove…"); onTriggered: removeDialog.ask(App.selected, win.selectedName()) }
     }
 
     Toast {

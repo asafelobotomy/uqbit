@@ -63,7 +63,7 @@ ColumnLayout {
                 }
             }
         }
-        ComboBox {
+        UqCombo {
             id: category
             model: Logic.categories.map(c => c.label)
             font.family: Theme.fontUi
