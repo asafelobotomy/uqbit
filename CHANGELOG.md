@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 — 2026-12-04
+
+- **A choice looks the same as everywhere in uQ.** The view and filter shown in the sidebar, the open tab in Settings and the current entry of a drop-down list are a solid fill in the accent colour with a frame. The entry under the pointer or the keyboard is the same fill and frame seen through, in the right-click menu too (uQ's `UqPick`, from `uq-consts` 1.1.0).
+
 ## 0.7.2 — 2026-12-04
 
 - **The mouse wheel only scrolls.** Turning the wheel with the pointer over a drop-down box (the search category, a torrent's category) changed it. The wheel now scrolls the view and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. uQbit's page in uQ Settings gets the same fix with uQ 0.3.65.

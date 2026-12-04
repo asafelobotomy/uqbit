@@ -81,11 +81,12 @@ Popup {
                         focusPolicy: Qt.TabFocus
                         Accessible.name: modelData.label
                         onClicked: sheet.tab = modelData.id
-                        background: Rectangle {
+                        background: UqPick {
+                            id: pick
                             radius: Theme.radius - 2
-                            color: tabButton.current ? Theme.surface : tabButton.hovered ? Qt.alpha(Theme.text, 0.06) : "transparent"
-                            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                            border.color: tabButton.visualFocus ? Theme.accent : tabButton.current ? Qt.alpha(Theme.border, 0.6) : "transparent"
+                            selected: tabButton.current
+                            hovered: tabButton.hovered
+                            focused: tabButton.visualFocus
                         }
                         contentItem: Item {
                             Row {
@@ -95,12 +96,12 @@ Popup {
                                     anchors.verticalCenter: parent.verticalCenter
                                     source: "qrc:/qt/qml/Uqbit/icons/" + tabButton.modelData.icon + ".svg"
                                     sourceSize: Qt.size(16, 16)
-                                    color: tabButton.current ? Theme.accent : Theme.textMuted
+                                    color: pick.inkMuted
                                 }
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tabButton.modelData.label
-                                    color: tabButton.current ? Theme.text : Theme.textMuted
+                                    color: tabButton.current ? pick.ink : Theme.textMuted
                                     font.family: Theme.fontUi
                                     font.pointSize: Theme.bodySize
                                     font.weight: tabButton.current ? Font.DemiBold : Font.Normal

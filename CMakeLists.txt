@@ -58,6 +58,9 @@ qt_add_qml_module(uqbit
     QML_FILES
         qml/Main.qml
         qml/Theme.qml
+        qml/UqCombo.qml
+        qml/UqMenuItem.qml
+        qml/UqPick.qml
         qml/UqThemeBase.qml
         qml/Sidebar.qml
         qml/TorrentRow.qml

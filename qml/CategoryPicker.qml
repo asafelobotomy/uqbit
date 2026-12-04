@@ -54,12 +54,14 @@ ComboBox {
             text: item.modelData
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
-            color: item.index === 0 ? Theme.textMuted : Theme.text
+            color: item.index === 0 ? pick.inkMuted : pick.ink
             font: box.font
         }
-        background: Rectangle {
+        background: UqPick {
+            id: pick
             radius: Theme.radius - 2
-            color: item.highlighted ? Qt.alpha(Theme.accent, 0.16) : "transparent"
+            selected: box.currentIndex === item.index
+            hovered: item.highlighted
         }
     }
     popup: Popup {

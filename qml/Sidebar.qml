@@ -72,11 +72,12 @@ Rectangle {
                 focusPolicy: Qt.TabFocus
                 Accessible.name: modelData.label
                 onClicked: { App.torrents.filter = modelData.id; side.viewRequested("torrents"); }
-                background: Rectangle {
+                background: UqPick {
+                    id: pick
                     radius: Theme.radius
-                    color: f.current ? Qt.alpha(Theme.accent, 0.16) : f.hovered ? Qt.alpha(Theme.text, 0.06) : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                    border.color: f.visualFocus ? Theme.accent : "transparent"
+                    selected: f.current
+                    hovered: f.hovered
+                    focused: f.visualFocus
                 }
                 contentItem: RowLayout {
                     spacing: 10
@@ -84,12 +85,12 @@ Rectangle {
                         Layout.leftMargin: 8
                         source: "qrc:/qt/qml/Uqbit/icons/" + f.modelData.icon + ".svg"
                         sourceSize: Qt.size(18, 18)
-                        color: f.current ? Theme.accent : Theme.textMuted
+                        color: pick.inkMuted
                     }
                     Label {
                         Layout.fillWidth: true
                         text: f.modelData.label
-                        color: f.current ? Theme.text : Theme.textMuted
+                        color: f.current ? pick.ink : Theme.textMuted
                         font.family: Theme.fontUi
                         font.pointSize: Theme.bodySize
                         font.weight: f.current ? Font.DemiBold : Font.Normal
@@ -98,7 +99,7 @@ Rectangle {
                         Layout.rightMargin: 10
                         visible: f.n > 0
                         text: f.n
-                        color: f.modelData.id === "error" ? Theme.error : Theme.textMuted
+                        color: f.current ? pick.inkMuted : f.modelData.id === "error" ? Theme.error : Theme.textMuted
                         font.family: Theme.fontUi
                         font.pointSize: Theme.smallSize
                     }
