@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **An AppImage for any distribution.** Each release also gets `uqbit-x86_64.AppImage`: built on Arch with every library it loads (Qt, the C library and loader included), so the one file runs on old and new distributions alike. CI builds it on every pull request, then launches it on Ubuntu and checks that it opens a window and follows a uQ theme change. qbittorrent-nox is inside; uQbit runs the AppImage itself again (`$APPIMAGE`) for the engine and for the after-download command, so they still work after the AppImage's own mount is gone.
 - **A Flatpak for other distributions.** Each release gets `uqbit.flatpak`, built on Flathub's KDE runtime (6.11) with qbittorrent-nox 5.3 and libtorrent 2.1 built in, as Flathub's own qBittorrent does. CI builds it on every pull request, installs it and checks that it opens a window and follows a uQ theme change. Virus scans and NetworkManager VPN detection stay with the AUR package. The AUR package stays the way to install on Arch.
 - **Make default works from a Flatpak.** Inside a Flatpak uQbit writes the host's `~/.config/mimeapps.list`, not its own sandbox copy.
 - **uq-theme 1.2.0.** Inside a Flatpak the app reads uQ's theme from the host's `~/.local/state/uq`, not its own sandbox folder.

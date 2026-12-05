@@ -90,3 +90,12 @@ jobs:
     uses: ./.github/workflows/flatpak.yml
     with:
       tag: ${{ github.ref_name }}
+
+  # The AppImage of this release (appimage.yml), built, launch-tested and attached to it.
+  appimage:
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/appimage.yml
+    with:
+      tag: ${{ github.ref_name }}
