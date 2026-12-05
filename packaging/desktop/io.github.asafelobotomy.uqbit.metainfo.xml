@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.8.0" date="2026-12-05">
+      <description><p>Builds for other distributions: a Flatpak (with qBittorrent's engine inside) and an AppImage attached to each release, both launch-tested in CI and following uQ's theme.</p></description>
+    </release>
     <release version="0.7.4" date="2026-12-05">
       <description><p>Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).</p></description>
     </release>
