@@ -81,3 +81,12 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
       artifact: aur
+
+  # The Flatpak of this release (flatpak.yml), built, launch-tested and attached to it.
+  flatpak:
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      tag: ${{ github.ref_name }}

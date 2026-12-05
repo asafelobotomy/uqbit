@@ -16,7 +16,9 @@ QStringList mimeTypes()
 
 QString userMimeappsPath()
 {
-    QString cfg = qEnvironmentVariable("XDG_CONFIG_HOME");
+    // Inside a Flatpak $XDG_CONFIG_HOME is the app's own folder; the desktop reads the host's.
+    QString cfg = qEnvironmentVariable(qEnvironmentVariableIsEmpty("FLATPAK_ID") ? "XDG_CONFIG_HOME"
+                                                                               : "HOST_XDG_CONFIG_HOME");
     if (!QDir::isAbsolutePath(cfg))
         cfg = QDir::homePath() + "/.config";
     return cfg + "/mimeapps.list";

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A Flatpak for other distributions.** Each release gets `uqbit.flatpak`, built on Flathub's KDE runtime (6.11) with qbittorrent-nox 5.3 and libtorrent 2.1 built in, as Flathub's own qBittorrent does. CI builds it on every pull request, installs it and checks that it opens a window and follows a uQ theme change. Virus scans and NetworkManager VPN detection stay with the AUR package. The AUR package stays the way to install on Arch.
+- **Make default works from a Flatpak.** Inside a Flatpak uQbit writes the host's `~/.config/mimeapps.list`, not its own sandbox copy.
+- **uq-theme 1.2.0.** Inside a Flatpak the app reads uQ's theme from the host's `~/.local/state/uq`, not its own sandbox folder.
+
 ## 0.7.4 — 2026-12-05
 
 - Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).

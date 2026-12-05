@@ -152,6 +152,8 @@ Runtime: `qbittorrent-nox` 4.6 or newer (5.x preferred) or `qbittorrent-enhanced
 Search needs `python`; VPN detection uses NetworkManager when it's there. On Arch:
 `paru -S uqbit` (AUR).
 
+On other distributions: each release has `uqbit.flatpak` (Flathub's KDE runtime, with qbittorrent-nox and libtorrent built in). Install it with `flatpak install --user uqbit.flatpak`. The engine runs inside the sandbox, started by uQbit (there is no systemd unit there). Virus scans (oysterAV or ClamAV on the host) and finding the VPN through NetworkManager are not available in the Flatpak; the kill switch still goes by interface name. `packaging/flatpak/` holds the manifest; CI builds it and checks that it opens a window.
+
 ## Licence
 
 GPL-3.0-or-later.
