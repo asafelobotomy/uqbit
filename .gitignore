@@ -4,3 +4,4 @@
 /shots/
 /dist/
 CMakeLists.txt.user
+.flatpak-builder/

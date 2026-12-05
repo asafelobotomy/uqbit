@@ -4,7 +4,7 @@ version = "1.1.0"
 files = ["qml/UqThemeBase.qml", "qml/UqPick.qml"]
 
 [uq-theme]
-version = "1.1.0"
+version = "1.2.0"
 files = ["src/uqtheme.h", "src/uqtheme.cpp"]
 
 [uq-diag]
