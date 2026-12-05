@@ -1,6 +1,7 @@
 // The App's side of categories, virus scans and tracker lists (the Settings dialog), and the
 // sending of what's in the add sheet, each torrent with its category.
 #include "app.h"
+#include "cli_util.h"
 #include "categories.h"
 #include "scan.h"
 #include "trackers.h"
@@ -222,7 +223,7 @@ void App::scanTorrent(const QString &hash)
         emit notice(tr("Install oysterAV or ClamAV to scan downloads"));
         return;
     }
-    if (QProcess::startDetached(QCoreApplication::applicationFilePath(), {QStringLiteral("scan"), hash}))
+    if (QProcess::startDetached(self(), {QStringLiteral("scan"), hash}))
         emit notice(tr("Scanning with %1…").arg(m_scanner.value("title").toString()));
     else
         emit notice(tr("Couldn't start the scan"));

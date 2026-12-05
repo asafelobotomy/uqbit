@@ -77,7 +77,13 @@ int fail(QTextStream &err, const QString &msg, int code)
     return code;
 }
 
-QString self() { return QCoreApplication::applicationFilePath(); }
+// This program as it should be run again: the AppImage itself when uqbit runs from one (its
+// inner path is a mount that goes when it exits), else this binary.
+QString self()
+{
+    const QString appimage = qEnvironmentVariable("APPIMAGE");
+    return appimage.isEmpty() ? QCoreApplication::applicationFilePath() : appimage;
+}
 
 QString engineVersion(Client &c, int timeoutMs)
 {

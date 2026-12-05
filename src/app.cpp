@@ -1,4 +1,5 @@
 #include "app.h"
+#include "cli_util.h"
 #include "defaultapp.h"
 #include "engine.h"
 #include "torrentfile.h"
@@ -172,7 +173,7 @@ void App::poll()
         }
         if (!m_startedEngine && r.status == 0) {
             m_startedEngine = true;
-            const QString e = startEngine(m_config, QCoreApplication::applicationFilePath());
+            const QString e = startEngine(m_config, self());
             if (!e.isEmpty()) {
                 setStatus("error", e);
                 return;
@@ -198,7 +199,7 @@ void App::applyPreferences()
 {
     if (!m_client)
         return;
-    m_client->setPreferences(preferencesFor(m_config, QCoreApplication::applicationFilePath()),
+    m_client->setPreferences(preferencesFor(m_config, self()),
                              [this](const Reply &r) { done(r, tr("Couldn't apply the settings")); });
 }
 

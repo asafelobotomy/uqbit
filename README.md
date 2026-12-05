@@ -154,6 +154,8 @@ Search needs `python`; VPN detection uses NetworkManager when it's there. On Arc
 
 On other distributions: each release has `uqbit.flatpak` (Flathub's KDE runtime, with qbittorrent-nox and libtorrent built in). Install it with `flatpak install --user uqbit.flatpak`. The engine runs inside the sandbox, started by uQbit (there is no systemd unit there). Virus scans (oysterAV or ClamAV on the host) and finding the VPN through NetworkManager are not available in the Flatpak; the kill switch still goes by interface name. `packaging/flatpak/` holds the manifest; CI builds it and checks that it opens a window.
 
+Or the AppImage: each release also has `uqbit-x86_64.AppImage`, one file that runs on any x86_64 distribution (built on Arch with every library it needs, the C library included). Make it executable and run it. It follows uQ's theme too, but it doesn't add itself to the app menu or the file associations; an AppImage manager such as Gear Lever does that. qbittorrent-nox is inside it and uQbit starts it from there; virus scans and VPN detection use what the system has (oysterAV or ClamAV, NetworkManager). `packaging/appimage/` holds the build; CI builds it on Arch and checks that it opens a window on Ubuntu.
+
 ## Licence
 
 GPL-3.0-or-later.
