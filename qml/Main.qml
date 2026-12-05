@@ -186,6 +186,10 @@ ApplicationWindow {
                         text: qsTr("Add magnet link")
                         onClicked: linkDialog.open()
                     }
+                    UqCopy {
+                        objectName: "engineCopy"
+                        copyText: App.status === "error" ? "The torrent engine isn't answering\n" + App.statusText : ""
+                    }
                     PillButton {
                         visible: App.status === "error" || App.status === "missing"
                         primary: true

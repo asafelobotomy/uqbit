@@ -192,6 +192,10 @@ Rectangle {
                         font.family: Theme.fontUi
                         font.pointSize: Theme.smallSize
                     }
+                    UqCopy {
+                        objectName: "scanCopy"
+                        copyText: panel.scan.tone === "error" ? panel.t.name + ": " + panel.scan.text : ""
+                    }
                     IconButton {
                         size: 28
                         iconName: "shield"
@@ -262,11 +266,22 @@ Rectangle {
                             font.family: Theme.fontUi
                             font.pointSize: Theme.smallSize
                         }
-                        Label {
-                            text: Logic.trackerStatus(modelData.status) + (modelData.msg ? " · " + modelData.msg : "")
-                            color: modelData.status === 4 ? Theme.error : Theme.textMuted
-                            font.family: Theme.fontUi
-                            font.pointSize: Theme.smallSize - 0.5
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Label {
+                                Layout.fillWidth: true
+                                text: Logic.trackerStatus(modelData.status) + (modelData.msg ? " · " + modelData.msg : "")
+                                elide: Text.ElideRight
+                                color: modelData.status === 4 ? Theme.error : Theme.textMuted
+                                font.family: Theme.fontUi
+                                font.pointSize: Theme.smallSize - 0.5
+                            }
+                            UqCopy {
+                                objectName: "trackerCopy"
+                                copyText: modelData.status === 4 ? modelData.url + "\n" + Logic.trackerStatus(modelData.status)
+                                    + (modelData.msg ? ": " + modelData.msg : "") : ""
+                            }
                         }
                     }
                 }

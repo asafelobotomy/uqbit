@@ -6,6 +6,10 @@
 - **Make default works from a Flatpak.** Inside a Flatpak uQbit writes the host's `~/.config/mimeapps.list`, not its own sandbox copy.
 - **uq-theme 1.2.0.** Inside a Flatpak the app reads uQ's theme from the host's `~/.local/state/uq`, not its own sandbox folder.
 
+## 0.7.4 — 2026-12-05
+
+- Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).
+
 ## 0.7.3 — 2026-12-04
 
 - **A choice looks the same as everywhere in uQ.** The view and filter shown in the sidebar, the open tab in Settings and the current entry of a drop-down list are a solid fill in the accent colour with a frame. The entry under the pointer or the keyboard is the same fill and frame seen through, in the right-click menu too (uQ's `UqPick`, from `uq-consts` 1.1.0).

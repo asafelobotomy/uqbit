@@ -102,6 +102,10 @@ Popup {
                             font.pointSize: Theme.smallSize
                         }
                     }
+                    UqCopy {
+                        objectName: "itemCopy"
+                        copyText: modelData.ok ? "" : (modelData.name || modelData.input || "") + ": " + modelData.error
+                    }
                     CategoryPicker {
                         visible: modelData.ok
                         implicitWidth: 140

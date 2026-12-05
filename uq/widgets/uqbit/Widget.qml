@@ -175,6 +175,13 @@ Item {
                     wrap: true
                     color: pop.ctx ? pop.ctx.Theme.error : "red"
                 }
+                // "Copy to clipboard" for the problem (uQ 0.3.71+ offers ctx.UqCopy).
+                Loader {
+                    active: root.problem !== "" && !!pop.ctx && !!pop.ctx.UqCopy
+                    visible: active
+                    sourceComponent: pop.ctx ? pop.ctx.UqCopy : null
+                    onLoaded: item.copyText = Qt.binding(function () { return root.problem; })
+                }
                 Row {
                     spacing: 8
                     PillButton {
