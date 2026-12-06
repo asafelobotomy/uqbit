@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 — 2026-12-06
+
+- **Torrents show in hauler.** With hauler 0.6.0 or newer running, every torrent that isn't complete yet appears in hauler's list (and uQ's Downloads island) as "uQbit via qbittorrent", with its progress and speed, until it finishes. Pause and Resume in hauler pause and start the torrent here; Remove in hauler stops it (its files stay) and stops listing it. Torrents that were already complete when uQbit started aren't listed. hauler's "downloads from other apps" setting off, or no hauler, and nothing changes.
+
 ## 0.9.1 — 2026-12-06
 
 - **Its own tray icon.** The tray shows uQbit's mark, a magnet pulling a download in, instead of the plain down arrow that looked like every other download app's (hauler's included). It is drawn in the theme's text colour, so it reads on a light or a dark bar, and redrawn when uQ changes the theme.
