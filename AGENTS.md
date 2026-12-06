@@ -13,8 +13,9 @@
 | `src/privacy` | VPN interface detection and state, blocklist download/format/private-range filter |
 | `src/engine` (sandbox) | the systemd drop-in listing the folders the engine may write |
 | `src/app`, `src/single`, `src/protect`, `src/search` | the `App` QML singleton (protect: VPN binding loop; search: search API and plugins); one window per session over D-Bus |
+| `src/searchadd` | adding a search result through the add sheet: the plugin's nova2dl.py turns a page link into a .torrent (in `<state>/fetch`, sandboxed with systemd-run when the engine unit runs), else search/downloadTorrent |
 | `src/tray` | the tray icon (QSystemTrayIcon → StatusNotifierItem); the window is a QApplication for its menu |
-| `qml/` | the window; pure helpers in `qml/logic.js` (Node-tested) |
+| `qml/` | the window; pure helpers in `qml/logic.js` and `qml/results.js` (search results: sort, sources, badges), Node-tested |
 | `uq/pages/uqbit` | the uQ Settings page (uq_api 2); every command is a `uqbit` subcommand |
 | `uq/widgets/uqbit`, `uqbit-quick` | uQ bar icon and quick tile (uq_api 1), from `uqbit status --json`; `logic.js`/`Caption.qml` are copies, keep them equal |
 | `tests/sandbox/run.sh` | runs the real unit under `systemd --user` (CI job `sandbox`, Ubuntu) |

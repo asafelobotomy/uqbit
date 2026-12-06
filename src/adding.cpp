@@ -9,11 +9,14 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJsonArray>
+#include <QStorageInfo>
 #include <QUrl>
 
 namespace uqbit {
 
-void App::openInputs(const QStringList &inputs)
+void App::openInputs(const QStringList &inputs) { queueInputs(inputs, {}); }
+
+void App::queueInputs(const QStringList &inputs, const QVariantMap &hint)
 {
     for (const QString &raw : inputs) {
         const QString in = raw.trimmed();
@@ -51,6 +54,16 @@ void App::openInputs(const QStringList &inputs)
                 item.insert("files", t.value("files").toArray().toVariantList());
             }
         }
+        if (!hint.isEmpty()) {
+            if (item.value("name").toString().isEmpty() || item.value("kind") == "url")
+                item.insert("name", hint.value("name"));
+            if (!item.contains("size") && hint.value("size").toDouble() > 0) {
+                item.insert("size", hint.value("size"));
+                item.insert("size_guess", true); // what the site said, not the torrent
+            }
+            item.insert("source", hint.value("source"));
+            item.insert("temp", hint.value("temp"));
+        }
         if (item.value("ok").toBool() && m_config.boolean("auto_category"))
             item.insert("category", guessCategory(item.value("name").toString(),
                                                   QJsonArray::fromVariantList(item.value("files").toList())));
@@ -78,6 +91,24 @@ int App::pasteLinks()
 
 QString App::downloadFolder() const { return expandHome(m_config.text("download_folder")); }
 
+QVariantMap App::storage(const QString &folderIn) const
+{
+    QString path = folderIn.trimmed();
+    path = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : expandHome(path);
+    if (path.isEmpty() || !QDir::isAbsolutePath(path))
+        return {{"ok", false}};
+    QDir dir(QDir::cleanPath(path));
+    while (!dir.exists() && !dir.isRoot())
+        dir.setPath(QDir::cleanPath(dir.absolutePath() + "/.."));
+    const QStorageInfo info(dir.absolutePath());
+    if (!info.isValid() || !info.isReady())
+        return {{"ok", false}};
+    return {{"ok", true},
+            {"free", double(info.bytesAvailable())},
+            {"total", double(info.bytesTotal())},
+            {"root", prettyFolder(info.rootPath())}};
+}
+
 QString App::prettyFolder(const QString &folder) const
 {
     QString p = folder.startsWith(QLatin1String("file://")) ? QUrl(folder).toLocalFile() : folder;
@@ -103,12 +134,22 @@ void App::dropPending(int index)
 {
     if (index < 0 || index >= m_pending.size())
         return;
+    forgetTemp(m_pending.at(index));
     m_pending.removeAt(index);
     emit pendingChanged();
 }
 
+void App::forgetTemp(const QVariant &item)
+{
+    const QVariantMap m = item.toMap();
+    if (m.value("temp").toBool() && m.value("kind") == "file")
+        QFile::remove(m.value("input").toString());
+}
+
 void App::clearPending()
 {
+    for (const QVariant &v : std::as_const(m_pending))
+        forgetTemp(v);
     m_pending.clear();
     emit pendingChanged();
 }

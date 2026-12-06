@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.9.0" date="2026-12-06">
+      <description><p>Search results sort by best match, seeds, leechers, size, name or source; a source strip stars the recommended source; badges mark the stand-outs; Add opens the add sheet with the category, folder and free space.</p></description>
+    </release>
     <release version="0.8.0" date="2026-12-05">
       <description><p>Builds for other distributions: a Flatpak (with qBittorrent's engine inside) and an AppImage attached to each release, both launch-tested in CI and following uQ's theme.</p></description>
     </release>

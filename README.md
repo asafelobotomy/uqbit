@@ -38,7 +38,11 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
 - **Startup and the tray**: opens at login if you like, in the tray if you like; closing or
   minimising can hide the window to a tray icon (click to show, menu to pause, resume or quit).
 - **Search** with qBittorrent's search plugins (run by the engine; needs Python 3): results
-  sorted by seeds, added with one click. The Plugins sheet installs the official plugins,
+  sorted by best match, seeds, leechers, size, name or source (either way round, remembered),
+  with dead ones hidden if you like. A strip shows the sources the results came from, stars the
+  recommended one (best seeded, fewest dead) and narrows the list to one; badges mark the best
+  match, the most seeded and the most leeched. Add… opens the add sheet (category, folder, free
+  space), with a site's page turned into its torrent by the plugin that found it. The Plugins sheet installs the official plugins,
   turns them on or off, updates them, removes them, or installs one from an https:// link.
   Plugins in qBittorrent's own plugin folder (`~/.local/share/qBittorrent/nova3/engines`, or
   the Flatpak's), such as the ones qbit-plugin-dl installs, show up in uQbit by themselves

@@ -3,10 +3,14 @@ import QtQuick.Controls
 import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
 import Uqbit
+import QtCore
 import "logic.js" as Logic
+import "results.js" as Results
 
 // Search: qBittorrent's search plugins, run by the engine. Results come in while the plugins
-// work, best seeded first; "Add" goes through the usual add sheet.
+// work. They sort by best match, seeds, leechers, size, name or source; the source strip shows
+// where they came from (the recommended one starred) and narrows the list to one. "Add…" opens
+// the usual add sheet.
 ColumnLayout {
     id: view
     spacing: 12
@@ -14,9 +18,28 @@ ColumnLayout {
 
     function focusField() { field.forceActiveFocus(); }
     function go() {
-        if (field.text.trim() !== "")
-            App.search(field.text, Logic.categories[category.currentIndex].id);
+        if (field.text.trim() === "")
+            return;
+        query = field.text;
+        source = "";
+        App.search(field.text, Logic.categories[category.currentIndex].id);
     }
+
+    /// What was searched for (Best match weighs names by it) and the source picked in the strip.
+    property string query
+    property string source
+    Settings {
+        id: prefs
+        // ~/.config/uqbit/window.conf: how the window was left, not a setting of uQbit's own.
+        location: StandardPaths.writableLocation(StandardPaths.AppConfigLocation) + "/window.conf"
+        category: "search"
+        property string sort: "best"
+        property bool reverse: false
+        property bool hideDead: false
+    }
+    readonly property var sources: Results.sources(App.searchResults)
+    readonly property var rows: Results.view(App.searchResults, {
+        sort: prefs.sort, reverse: prefs.reverse, source: view.source, hideDead: prefs.hideDead, query: view.query })
 
     readonly property int enabledPlugins: App.plugins.filter(p => p.enabled).length
 
@@ -98,11 +121,104 @@ ColumnLayout {
         text: App.searchState === "running"
               ? qsTr("Searching… %1 found so far").arg(App.searchTotal)
               : App.searchTotal === 0 ? qsTr("Nothing found") : App.searchTotal > App.searchResults.length
-                ? qsTr("%1 found, showing the best seeded %2").arg(App.searchTotal).arg(App.searchResults.length)
+                ? qsTr("%1 found, keeping the best seeded %2").arg(App.searchTotal).arg(App.searchResults.length)
                 : qsTr("%1 found").arg(App.searchTotal)
         color: Theme.textMuted
         font.family: Theme.fontUi
         font.pointSize: Theme.smallSize
+    }
+
+    RowLayout {
+        objectName: "sortBar"
+        visible: App.searchResults.length > 0
+        spacing: 8
+        Label {
+            text: qsTr("Sort by")
+            color: Theme.textMuted
+            font.family: Theme.fontUi
+            font.pointSize: Theme.smallSize
+        }
+        UqCombo {
+            id: sortBox
+            objectName: "sortBox"
+            model: Results.sorts.map(s => s.label)
+            currentIndex: Math.max(0, Results.sorts.findIndex(s => s.id === prefs.sort))
+            onActivated: i => prefs.sort = Results.sorts[i].id
+            font.family: Theme.fontUi
+            implicitHeight: 32
+            Layout.preferredWidth: 150
+            background: Rectangle {
+                color: Theme.surface
+                radius: Theme.radius
+                border.color: sortBox.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
+            }
+            contentItem: Label {
+                leftPadding: 12
+                text: sortBox.displayText
+                color: Theme.text
+                font.family: Theme.fontUi
+                font.pointSize: Theme.smallSize
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+        IconButton {
+            objectName: "sortWay"
+            size: 32
+            // Which end comes first: the arrow points the way the values run down the list.
+            readonly property bool desc: Results.sorts.find(s => s.id === prefs.sort).desc !== prefs.reverse
+            iconName: desc ? "down" : "up"
+            tip: prefs.sort === "name" || prefs.sort === "source"
+                 ? (desc ? qsTr("Z to A: click for A to Z") : qsTr("A to Z: click for Z to A"))
+                 : (desc ? qsTr("Highest first: click for lowest first") : qsTr("Lowest first: click for highest first"))
+            onClicked: prefs.reverse = !prefs.reverse
+        }
+        Item { Layout.fillWidth: true }
+        ThemedCheck {
+            objectName: "hideDead"
+            text: qsTr("Hide ones with no seeds")
+            font.pointSize: Theme.smallSize
+            checked: prefs.hideDead
+            onToggled: prefs.hideDead = checked
+        }
+    }
+
+    Flow {
+        objectName: "sourceStrip"
+        Layout.fillWidth: true
+        visible: view.sources.length > 1
+        spacing: 6
+        Repeater {
+            model: [{ id: "", all: true }].concat(view.sources)
+            AbstractButton {
+                id: chip
+                required property var modelData
+                readonly property bool picked: view.source === modelData.id
+                hoverEnabled: true
+                implicitHeight: 28
+                implicitWidth: chipText.implicitWidth + 22
+                Accessible.name: chipText.text
+                onClicked: view.source = modelData.id
+                ToolTip.visible: hovered && !!modelData.recommended
+                ToolTip.text: qsTr("Recommended: the best seeded results and the fewest dead ones")
+                background: Rectangle {
+                    radius: height / 2
+                    color: chip.picked ? Theme.selectFill : chip.hovered ? Theme.hoverFill : Theme.surface
+                    border.color: chip.picked ? Theme.selectFrame : chip.hovered ? Theme.hoverFrame
+                                  : chip.modelData.recommended ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.6)
+                }
+                contentItem: Label {
+                    id: chipText
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: chip.modelData.all ? qsTr("All sources (%1)").arg(App.searchResults.length)
+                          : (chip.modelData.recommended ? "★ " : "") + Results.sourceLine(chip.modelData)
+                    textFormat: Text.PlainText
+                    color: chip.picked ? Theme.selectText : chip.modelData.recommended ? Theme.accent : Theme.text
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize
+                }
+            }
+        }
     }
 
     Item {
@@ -115,75 +231,24 @@ ColumnLayout {
             visible: count > 0
             clip: true
             spacing: 6
-            model: App.searchResults
+            model: view.rows
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
-            delegate: Rectangle {
-                id: row
-                required property var modelData
-                required property int index
-                width: ListView.view.width - 4
-                height: rowLayout.implicitHeight + 18
-                radius: Theme.radius
-                color: hover.hovered ? Qt.alpha(Theme.text, 0.05) : Theme.surface
-                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                border.color: Qt.alpha(Theme.border, 0.5)
-                HoverHandler { id: hover }
-                RowLayout {
-                    id: rowLayout
-                    anchors.fill: parent
-                    anchors.margins: 9
-                    anchors.leftMargin: 14
-                    spacing: 12
-                    Rectangle {
-                        // How healthy: green with seeds, amber with a few, grey with none.
-                        implicitWidth: 8
-                        implicitHeight: 8
-                        radius: 4
-                        color: row.modelData.seeds >= 10 ? Theme.success : row.modelData.seeds > 0 ? Theme.warning : Theme.textMuted
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-                        Label {
-                            Layout.fillWidth: true
-                            text: row.modelData.name
-                            textFormat: Text.PlainText
-                            elide: Text.ElideRight
-                            color: Theme.text
-                            font.family: Theme.fontUi
-                            font.pointSize: Theme.bodySize
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: Logic.resultLine(row.modelData)
-                            textFormat: Text.PlainText
-                            elide: Text.ElideRight
-                            color: Theme.textMuted
-                            font.family: Theme.fontUi
-                            font.pointSize: Theme.smallSize
-                        }
-                    }
-                    IconButton {
-                        size: 32
-                        iconName: "globe"
-                        tip: qsTr("Open its page")
-                        visible: row.modelData.page !== ""
-                        onClicked: App.openPage(row.index)
-                    }
-                    PillButton {
-                        iconName: "add"
-                        text: qsTr("Add")
-                        onClicked: App.addResult(row.index)
-                    }
-                }
-            }
+            delegate: SearchRow {}
+        }
+
+        Label {
+            anchors.centerIn: parent
+            visible: !results.visible && App.searchResults.length > 0
+            text: qsTr("None of these have seeds yet. Untick \"Hide ones with no seeds\" to see them.")
+            color: Theme.textMuted
+            font.family: Theme.fontUi
         }
 
         EmptyState {
             anchors.centerIn: parent
             width: Math.min(parent.width - 40, 460)
-            visible: !results.visible
+            visible: !results.visible && App.searchResults.length === 0
             busy: App.searchState === "running"
             icon: App.searchState === "error" || App.searchState === "unavailable" ? "error" : view.enabledPlugins === 0 ? "plugin" : "search"
             title: App.searchState === "running" ? qsTr("Searching")

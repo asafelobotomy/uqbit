@@ -181,39 +181,6 @@ void App::clearSearch()
     emit searchChanged();
 }
 
-void App::addResult(int index)
-{
-    if (!m_client || index < 0 || index >= m_results.size())
-        return;
-    const QVariantMap r = m_results.at(index).toMap();
-    const QString url = r.value("url").toString();
-    if (url.startsWith("magnet:")) {
-        openInputs({url});
-        return;
-    }
-    if (!url.startsWith("https://") && !url.startsWith("http://")) {
-        emit notice(tr("That result has no link uQbit can open"));
-        return;
-    }
-    // Often a page, not a .torrent: the plugin knows how to get the torrent from it, so the
-    // engine asks the plugin and adds what it gets (to the download folder).
-    QUrlQuery form;
-    form.addQueryItem("torrentUrl", url);
-    form.addQueryItem("pluginName", r.value("engine").toString());
-    m_client->post("search/downloadTorrent", form, [this, url, r](const Reply &rep) {
-        if (rep.status == 404) { // qBittorrent 4: no downloadTorrent; hope it is a .torrent
-            openInputs({url});
-            return;
-        }
-        if (!rep.ok()) {
-            emit notice(tr("Couldn't add: %1").arg(rep.error));
-            return;
-        }
-        emit notice(tr("Getting the torrent from %1…").arg(r.value("site").toString()));
-        QTimer::singleShot(1500, this, &App::poll);
-    });
-}
-
 void App::openPage(int index)
 {
     if (index < 0 || index >= m_results.size())

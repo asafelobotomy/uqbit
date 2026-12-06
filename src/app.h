@@ -119,6 +119,9 @@ public:
     Q_INVOKABLE void addPending(const QString &folder, bool start);
     Q_INVOKABLE void dropPending(int index);
     Q_INVOKABLE void clearPending();
+    /// The disk a folder (path, "~/..." or file:// URL) is on, from its nearest existing folder:
+    /// {ok, free, total, root}.
+    Q_INVOKABLE QVariantMap storage(const QString &folder) const;
     Q_INVOKABLE void setRunning(const QStringList &hashes, bool run);
     Q_INVOKABLE void remove(const QStringList &hashes, bool deleteFiles);
     Q_INVOKABLE void recheck(const QString &hash);
@@ -154,7 +157,8 @@ public:
     Q_INVOKABLE void search(const QString &pattern, const QString &category);
     Q_INVOKABLE void stopSearch();
     Q_INVOKABLE void clearSearch();
-    /// Adds a search result (its link or magnet) the way a pasted link is added.
+    /// Adds a search result the way a pasted link is added: through the add sheet. A link to a
+    /// site's page is turned into the torrent first, by the plugin that found it.
     Q_INVOKABLE void addResult(int index);
     Q_INVOKABLE void openPage(int index);
     Q_INVOKABLE void refreshPlugins();
@@ -211,6 +215,13 @@ private:
     /// Magnet links added with no category: once their files are known, they get one.
     void categorizeArrived();
     void sendPending(const QString &folder, bool start);
+    // adding.cpp: openInputs with what the caller already knows ({name, size, source, temp});
+    // `temp` marks a .torrent uQbit downloaded itself, removed once it is sent or dropped.
+    void queueInputs(const QStringList &inputs, const QVariantMap &hint);
+    void forgetTemp(const QVariant &item);
+    // searchadd.cpp
+    void fetchResult(const QVariantMap &result);
+    void engineDownload(const QVariantMap &result);
     QVariantList m_categories;
     QVariantMap m_scanner;
     QVariantMap m_scans;
