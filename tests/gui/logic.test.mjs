@@ -108,8 +108,8 @@ test("privacy status in words", () => {
 
 test("search result lines and categories", () => {
   assert.equal(L.resultLine({ size: 1536, seeds: 12, leechers: 1, site: "example.org" }),
-    "1.50 KB · 12 seeds · 1 peer · example.org");
-  assert.equal(L.resultLine({ size: -1, seeds: 1, leechers: -1, site: "" }), "1 seed");
+    "1.50 KB · 12 seeds · 1 leecher");
+  assert.equal(L.resultLine({ size: -1, seeds: 1, leechers: -1, site: "" }), "1 seed · ? leechers");
   assert.equal(L.categories[0].id, "all");
   assert.ok(L.categories.some((c) => c.id === "tv"));
 });
@@ -136,4 +136,16 @@ test("the tracker lists' line", () => {
   assert.match(L.trackersLine({ count: 0, sources: [{ on: true }] }, ""), /haven't been downloaded/);
   assert.equal(L.trackersLine({ count: 20 }, "today"), "20 trackers, updated today. They refresh every day.");
   assert.equal(L.trackersLine({ count: 1 }, ""), "1 tracker. They refresh every day.");
+});
+
+test("storage line in the add sheet", () => {
+  const disk = { ok: true, free: 10 * 1024 ** 3, total: 100 * 1024 ** 3, root: "/home" };
+  assert.deepEqual(L.storageLine(2 * 1024 ** 3, false, disk),
+    { text: "2.00 GB to download · 10.0 GB free of 100 GB on /home", short: false });
+  assert.equal(L.storageLine(2 * 1024 ** 3, true, disk).text.startsWith("About 2.00 GB"), true);
+  assert.deepEqual(L.storageLine(0, false, disk), { text: "10.0 GB free of 100 GB on /home", short: false });
+  const big = L.storageLine(20 * 1024 ** 3, false, disk);
+  assert.equal(big.short, true);
+  assert.ok(big.text.endsWith("It won't fit."));
+  assert.equal(L.storageLine(1, false, { ok: false }).short, false);
 });

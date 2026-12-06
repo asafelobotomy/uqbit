@@ -198,16 +198,13 @@ function protection(p) {
              detail: "The engine is moving its traffic to " + p.interface + "." };
 }
 
-/// A search result's line under its name: "1.4 GB · 120 seeds · 8 peers · example.org".
+/// A search result's line under its name: "1.4 GB · 120 seeds · 8 leechers" (the source shows beside it).
 function resultLine(r) {
     const parts = [];
     if (Number(r.size) > 0)
         parts.push(bytes(r.size));
     parts.push((Number(r.seeds) >= 0 ? r.seeds : "?") + (Number(r.seeds) === 1 ? " seed" : " seeds"));
-    if (Number(r.leechers) >= 0)
-        parts.push(r.leechers + (Number(r.leechers) === 1 ? " peer" : " peers"));
-    if (r.site)
-        parts.push(r.site);
+    parts.push((Number(r.leechers) >= 0 ? r.leechers : "?") + (Number(r.leechers) === 1 ? " leecher" : " leechers"));
     return parts.join(" · ");
 }
 
@@ -248,4 +245,17 @@ function trackersLine(t, when) {
     if (!t.count)
         return (t.sources || []).some(s => s.on) ? "The lists haven't been downloaded yet." : "No list is on: torrents keep only their own trackers.";
     return t.count + (t.count === 1 ? " tracker" : " trackers") + (when ? ", updated " + when : "") + ". They refresh every day.";
+}
+
+/// What the add sheet says under "Save in": the download's size against the free space there.
+/// `disk` is App.storage(): {ok, free, total, root}. {text, short} (short: it won't fit).
+function storageLine(size, guess, disk) {
+    if (!disk || !disk.ok)
+        return { text: "uQbit can't see the disk this folder would be on.", short: false };
+    const free = bytes(disk.free) + " free of " + bytes(disk.total) + " on " + disk.root;
+    if (!(size > 0))
+        return { text: free, short: false };
+    const short = size > disk.free;
+    return { text: (guess ? "About " : "") + bytes(size) + " to download · " + free
+                   + (short ? ". It won't fit." : ""), short: short };
 }

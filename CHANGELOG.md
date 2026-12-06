@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — 2026-12-06
+
+- **Sort search results.** By best match, seeds, leechers, size, name or source, either way round, and hide the ones with no seeds. uQbit remembers the choice (`~/.config/uqbit/window.conf`). Best match weighs how alive a torrent is (its seeds, and how many of its peers are seeds) by how much of what you searched for its name has.
+- **See where results come from.** A strip above the results lists each source with its results and seeds, and narrows the list to one. The recommended source (best typical seeds and fewest dead results) has a star, here and on its results. Badges mark the best match, the most seeded and the most leeched result.
+- **Add… asks first.** Adding a search result opens the add sheet, like a magnet link or a .torrent file: its category, where it saves, and whether it starts. A link to a site's page is turned into the torrent first by the plugin that found it (its own downloader, held in the same kind of sandbox as the engine), so the sheet shows its real name, size and files. If that can't run, the engine adds it straight away, as before.
+- **The add sheet shows the disk.** How much the torrents hold against the free space where they'll save, with a bar, and a warning in red when they won't fit. A magnet link shows the size its site listed.
+- Result lines say "leechers", not "peers", to match the sort.
+
 ## 0.8.0 — 2026-12-05
 
 - **An AppImage for any distribution.** Each release also gets `uqbit-x86_64.AppImage`: built on Arch with every library it loads (Qt, the C library and loader included), so the one file runs on old and new distributions alike. CI builds it on every pull request, then launches it on Ubuntu and checks that it opens a window and follows a uQ theme change. qbittorrent-nox is inside; uQbit runs the AppImage itself again (`$APPIMAGE`) for the engine and for the after-download command, so they still work after the AppImage's own mount is gone.

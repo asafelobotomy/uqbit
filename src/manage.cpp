@@ -150,6 +150,8 @@ void App::sendPending(const QString &folder, bool start)
         }
         ++n;
     }
+    for (const QVariant &v : std::as_const(m_pending))
+        forgetTemp(v); // read above: uQbit's own downloaded .torrent files can go
     m_pending.clear();
     emit pendingChanged();
     if (n == 0)

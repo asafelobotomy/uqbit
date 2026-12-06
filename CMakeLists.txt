@@ -44,7 +44,7 @@ qt_add_executable(uqbit
     src/main.cpp
     src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
-    src/adding.cpp src/protect.cpp src/search.cpp src/manage.cpp
+    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp
     src/single.cpp src/single.h
     src/tray.cpp src/tray.h
 )
@@ -74,6 +74,7 @@ qt_add_qml_module(uqbit
         qml/PillButton.qml
         qml/ProgressLine.qml
         qml/Toast.qml
+        qml/SearchRow.qml
         qml/SearchView.qml
         qml/PluginsSheet.qml
         qml/PrivacySheet.qml
@@ -89,6 +90,7 @@ qt_add_qml_module(uqbit
         qml/SettingsScan.qml
         qml/SettingsTrackers.qml
         qml/logic.js
+        qml/results.js
     RESOURCES
         icons/uqbit.svg icons/add.svg icons/link.svg icons/open.svg icons/close.svg
         icons/play.svg icons/pause.svg icons/remove.svg icons/folder.svg icons/magnet.svg

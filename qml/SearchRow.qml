@@ -1,0 +1,115 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Uqbit
+import "logic.js" as Logic
+import "results.js" as Results
+
+// One search result: a health dot, its name, size/seeds/leechers, where it came from, the
+// stand-out badges (Best match, Most seeds, Most leechers), its page and Add.
+// `modelData` is a row of Results.view(): the result plus index, badges and recommended.
+Rectangle {
+    id: row
+    required property var modelData
+    width: ListView.view ? ListView.view.width - 4 : 400
+    height: rowLayout.implicitHeight + 18
+    radius: Theme.radius
+    color: hover.hovered ? Qt.alpha(Theme.text, 0.05) : Theme.surface
+    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+    border.color: modelData.badges.indexOf("top") >= 0 ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.5)
+    HoverHandler { id: hover }
+
+    component Badge: Rectangle {
+        property string kind
+        readonly property color tone: kind === "top" ? Theme.accent : kind === "seeds" ? Theme.success : Theme.warning
+        implicitWidth: badgeText.implicitWidth + 14
+        implicitHeight: badgeText.implicitHeight + 4
+        radius: height / 2
+        color: Qt.alpha(tone, 0.16)
+        border.color: Qt.alpha(tone, 0.6)
+        Label {
+            id: badgeText
+            anchors.centerIn: parent
+            text: Results.badgeLabel(parent.kind)
+            color: parent.tone
+            font.family: Theme.fontUi
+            font.pointSize: Theme.smallSize - 1
+            font.weight: Font.DemiBold
+        }
+    }
+
+    RowLayout {
+        id: rowLayout
+        anchors.fill: parent
+        anchors.margins: 9
+        anchors.leftMargin: 14
+        spacing: 12
+        Rectangle {
+            // How healthy: green with seeds, amber with a few, grey with none.
+            implicitWidth: 8
+            implicitHeight: 8
+            radius: 4
+            color: row.modelData.seeds >= 10 ? Theme.success : row.modelData.seeds > 0 ? Theme.warning : Theme.textMuted
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 3
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Label {
+                    Layout.fillWidth: true
+                    text: row.modelData.name
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.bodySize
+                }
+                Repeater {
+                    model: row.modelData.badges
+                    Badge {
+                        required property string modelData
+                        kind: modelData
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Label {
+                    text: Logic.resultLine(row.modelData) + (Results.sourceOf(row.modelData) ? " ·" : "")
+                    textFormat: Text.PlainText
+                    color: Theme.textMuted
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize
+                }
+                Label {
+                    Layout.fillWidth: true
+                    // The recommended source shows in the accent colour with a star.
+                    text: (row.modelData.recommended ? "★ " : "") + Results.sourceOf(row.modelData)
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: row.modelData.recommended ? Theme.accent : Theme.textMuted
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize
+                    ToolTip.visible: row.modelData.recommended && srcHover.hovered
+                    ToolTip.text: qsTr("Recommended source: its results are the best seeded and least often dead")
+                    HoverHandler { id: srcHover }
+                }
+            }
+        }
+        IconButton {
+            size: 32
+            iconName: "globe"
+            tip: qsTr("Open its page")
+            visible: row.modelData.page !== ""
+            onClicked: App.openPage(row.modelData.index)
+        }
+        PillButton {
+            iconName: "add"
+            text: qsTr("Add…")
+            onClicked: App.addResult(row.modelData.index)
+        }
+    }
+}
