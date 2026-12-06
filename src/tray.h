@@ -26,6 +26,9 @@ public:
     /// Whether the tray settings ask for an icon.
     static bool wanted(const QVariantMap &settings);
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     void update();
     void tooltip();
