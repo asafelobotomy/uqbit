@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 — 2026-12-06
+
+- **Its own tray icon.** The tray shows uQbit's mark, a magnet pulling a download in, instead of the plain down arrow that looked like every other download app's (hauler's included). It is drawn in the theme's text colour, so it reads on a light or a dark bar, and redrawn when uQ changes the theme.
+
 ## 0.9.0 — 2026-12-06
 
 - **Sort search results.** By best match, seeds, leechers, size, name or source, either way round, and hide the ones with no seeds. uQbit remembers the choice (`~/.config/uqbit/window.conf`). Best match weighs how alive a torrent is (its seeds, and how many of its peers are seeds) by how much of what you searched for its name has.

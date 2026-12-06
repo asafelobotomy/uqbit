@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.9.1" date="2026-12-06">
+      <description><p>uQbit has its own tray icon: a magnet pulling a download in, drawn in the theme's text colour.</p></description>
+    </release>
     <release version="0.9.0" date="2026-12-06">
       <description><p>Search results sort by best match, seeds, leechers, size, name or source; a source strip stars the recommended source; badges mark the stand-outs; Add opens the add sheet with the category, folder and free space.</p></description>
     </release>

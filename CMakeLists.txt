@@ -97,7 +97,7 @@ qt_add_qml_module(uqbit
         icons/down.svg icons/up.svg icons/all.svg icons/check.svg icons/seed.svg
         icons/stop.svg icons/error.svg icons/search.svg icons/refresh.svg icons/file.svg
         icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg
-        icons/settings.svg icons/tag.svg icons/chevron.svg
+        icons/settings.svg icons/tag.svg icons/chevron.svg icons/tray.svg
 )
 
 target_link_libraries(uqbit PRIVATE uqbit_core Qt6::Gui Qt6::Widgets Qt6::Quick Qt6::QuickControls2)
