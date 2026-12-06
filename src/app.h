@@ -3,6 +3,7 @@
 
 #include "client.h"
 #include "config.h"
+#include "hauler.h"
 #include "theme.h"
 #include "torrents.h"
 
@@ -253,6 +254,11 @@ private:
     QVariantMap m_settings;
     Client *m_client = nullptr;
     TorrentModel m_torrents;
+    /// Lists unfinished torrents in hauler and does what is asked there.
+    HaulerLink m_hauler{&m_torrents, [this](const QString &hash, const QString &action) {
+        if (m_client)
+            m_client->startStop({hash}, action == "resume", [](const Reply &) {});
+    }};
     uqtheme::Watcher m_theme{tokensPath()};
     QFileSystemWatcher m_configWatch;
     QFileSystemWatcher m_stateWatch;

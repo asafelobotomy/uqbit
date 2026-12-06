@@ -35,6 +35,7 @@ add_library(uqbit_core STATIC
     src/plugins.cpp src/plugins.h
     src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_trackers.cpp src/cli_plugins.cpp
     src/cli_add.cpp src/cli_scan.cpp
+    src/hauler.cpp src/hauler.h
 )
 target_include_directories(uqbit_core PUBLIC src)
 target_compile_definitions(uqbit_core PUBLIC UQBIT_VERSION="${PROJECT_VERSION}")
@@ -129,4 +130,7 @@ if(UQBIT_TESTS)
     add_executable(tst_manage tests/core/tst_manage.cpp)
     target_link_libraries(tst_manage PRIVATE uqbit_core Qt6::Test)
     add_test(NAME manage COMMAND tst_manage)
+    add_executable(tst_hauler tests/core/tst_hauler.cpp)
+    target_link_libraries(tst_hauler PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME hauler COMMAND tst_hauler)
 endif()

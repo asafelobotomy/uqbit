@@ -14,6 +14,7 @@
 | `src/engine` (sandbox) | the systemd drop-in listing the folders the engine may write |
 | `src/app`, `src/single`, `src/protect`, `src/search` | the `App` QML singleton (protect: VPN binding loop; search: search API and plugins); one window per session over D-Bus |
 | `src/searchadd` | adding a search result through the add sheet: the plugin's nova2dl.py turns a page link into a .torrent (in `<state>/fetch`, sandboxed with systemd-run when the engine unit runs), else search/downloadTorrent |
+| `src/hauler` | `HaulerLink`: unfinished torrents listed in hauler (its `track` JSON-RPC on haulerd's socket); pause/resume/remove asked there come back as start/stop; `tests/core/tst_hauler.cpp` uses a fake haulerd |
 | `src/tray` | the tray icon (QSystemTrayIcon → StatusNotifierItem); the window is a QApplication for its menu |
 | `qml/` | the window; pure helpers in `qml/logic.js` and `qml/results.js` (search results: sort, sources, badges), Node-tested |
 | `uq/pages/uqbit` | the uQ Settings page (uq_api 2); every command is a `uqbit` subcommand |

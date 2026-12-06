@@ -145,6 +145,7 @@ void App::poll()
             const bool first = m_status != "ready";
             const QJsonObject data = QJsonDocument::fromJson(r.body).object();
             m_rid = m_torrents.apply(data);
+            m_hauler.sync();
             applyCategories(data);
             categorizeArrived();
             if (first) {

@@ -58,6 +58,8 @@ public:
     Q_INVOKABLE int indexOf(const QString &hash) const { return int(m_rows.indexOf(hash)); }
     /// The hashes shown now, in order.
     QStringList rows() const { return m_rows; }
+    /// Every torrent's hash, shown or not.
+    QStringList hashes() const { return m_all.keys(); }
 
 signals:
     void filterChanged();
