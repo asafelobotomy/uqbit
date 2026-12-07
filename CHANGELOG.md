@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 — 2026-12-07
+
+- uQ's shared kits at 1.2.0. uq-consts 1.2.0 teaches its path helpers about Flatpak; uQbit only carries its QML files (`UqThemeBase.qml`, `UqPick.qml`), where just the version line changes, so nothing looks or works differently. CI's shared uQ workflows are pinned at uQ 0.3.85.
+
 ## 0.10.0 — 2026-12-06
 
 - **Torrents show in hauler.** With hauler 0.6.0 or newer running, every torrent that isn't complete yet appears in hauler's list (and uQ's Downloads island) as "uQbit via qbittorrent", with its progress and speed, until it finishes. Pause and Resume in hauler pause and start the torrent here; Remove in hauler stops it (its files stay) and stops listing it. Torrents that were already complete when uQbit started aren't listed. hauler's "downloads from other apps" setting off, or no hauler, and nothing changes.

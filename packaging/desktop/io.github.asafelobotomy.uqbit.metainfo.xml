@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.10.1" date="2026-12-07">
+      <description><p>uQ's shared kits at 1.2.0; nothing looks or works differently.</p></description>
+    </release>
     <release version="0.10.0" date="2026-12-06">
       <description><p>Torrents that are still downloading show in hauler's list, where they can be paused, resumed and removed.</p></description>
     </release>
