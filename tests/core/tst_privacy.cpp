@@ -194,6 +194,10 @@ private slots:
         QVERIFY(text.contains("ReadWritePaths=\"-/home/a b/x\"\n"));
         QVERIFY(text.contains("ReadWritePaths=\"-/q\\\"uote\\\\d\"\n"));
         QVERIFY(text.contains("ReadWritePaths=\"-/p%%c\"\n"));
+        // The unit hides the home folder, so each folder is also bound back in.
+        QVERIFY(text.contains("BindPaths=\"-/home/a b/x\"\n"));
+        QVERIFY(text.contains("BindPaths=\"-/q\\\"uote\\\\d\"\n"));
+        QVERIFY(text.contains("BindPaths=\"-/p%%c\"\n"));
         QVERIFY(dropInPath().endsWith("/systemd/user/uqbit-engine.service.d/folders.conf"));
     }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2 — 2026-12-09
+
+- **The engine no longer sees your home.** The engine's sandbox used to make your home read-only, which still let the engine (and so anything that got into it over the network) read your documents, keys and browser profiles. Now your home is hidden from it: it sees only its profile, uQbit's state folder, the download folder and the folders you added torrents to. The search plugins' sandbox is closed the same way. The list of folders from older versions is rewritten the first time the engine starts (`uqbit engine prepare`, one extra restart); nothing to do by hand.
+
 ## 0.10.1 — 2026-12-07
 
 - uQ's shared kits at 1.2.0. uq-consts 1.2.0 teaches its path helpers about Flatpak; uQbit only carries its QML files (`UqThemeBase.qml`, `UqPick.qml`), where just the version line changes, so nothing looks or works differently. CI's shared uQ workflows are pinned at uQ 0.3.85.

@@ -109,10 +109,14 @@ void App::fetchResult(const QVariantMap &r)
     if (engineUnitActive() && !QStandardPaths::findExecutable("systemd-run").isEmpty()) {
         QStringList args{"--user", "--pipe", "--wait", "--quiet", "--collect",
                          "--setenv=TMPDIR=" + fetchDir(), "--working-directory=" + nova3};
-        for (const char *prop : {"NoNewPrivileges=yes", "ProtectSystem=strict", "ProtectHome=read-only",
+        // A search plugin is someone else's Python: it sees its own folder and the fetch folder,
+        // and nothing else of the home folder.
+        for (const char *prop : {"NoNewPrivileges=yes", "ProtectSystem=strict", "ProtectHome=tmpfs",
                                  "PrivateTmp=yes", "RestrictSUIDSGID=yes", "LockPersonality=yes",
                                  "RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX"})
             args << "-p" << QString::fromLatin1(prop);
+        args << "-p" << "BindReadOnlyPaths=" + unitQuote(nova3);
+        args << "-p" << "BindPaths=" + unitQuote(fetchDir());
         args << "-p" << "ReadWritePaths=" + unitQuote(fetchDir());
         p->start("systemd-run", args + cmd);
     } else {

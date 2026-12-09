@@ -139,10 +139,11 @@ Privacy settings: `vpn_only`, `vpn_interface` (empty = find it), `encryption`
   the engine when it connects and whenever they change.
 - The service restarts the engine if it crashes (at most 5 times in 5 minutes), runs it at low
   priority with memory and task limits, and sandboxes it: no new privileges, no capabilities,
-  the system and your home read-only except its profile, uQbit's state folder, the download
+  the system read-only, and of your home only its profile, uQbit's state folder, the download
   folder and the folders you added torrents to (kept in a drop-in, `uqbit-engine.service.d/
-  folders.conf`, that uQbit updates). Adding a torrent to a new folder restarts the engine once
-  to let it write there.
+  folders.conf`, that uQbit updates). The rest of your home (documents, keys, browser
+  profiles) is not there for the engine at all. Adding a torrent to a new folder restarts the
+  engine once to let it see that folder.
 
 ## Build
 
