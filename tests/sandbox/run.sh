@@ -3,7 +3,7 @@
 # its sandbox, under a real user manager, and checks the sandbox does what the unit says:
 #   - the engine starts and answers on 127.0.0.1;
 #   - it writes its profile and the download folder (a path with a space, as uQbit's
-#     folders.conf drop-in quotes it), and nothing else in the home folder;
+#     folders.conf drop-in quotes it), and sees nothing else of the home folder;
 #   - Python's multiprocessing (search plugins) works inside it;
 #   - what it runs can start a transient user unit outside the sandbox (how `uqbit finished`
 #     runs the virus scanner, which keeps its own records in the home folder).
@@ -22,7 +22,8 @@ fail() { echo "FAIL: $*"; systemctl --user status uqbit-engine --no-pager || tru
          journalctl --user -u uqbit-engine --no-pager | tail -40 || true; exit 1; }
 
 mkdir -p "$cfg/uqbit-engine.service.d" "$profile/qBittorrent/config" "$state" "$dl"
-rm -f "$HOME/.forbidden" "$HOME/.uqbit-scan-probe" "$dl"/.written "$dl"/.python
+echo secret > "$HOME/.uqbit-secret"
+rm -f "$dl"/.leak "$dl"/.home "$HOME/.forbidden" "$HOME/.uqbit-scan-probe" "$dl"/.written "$dl"/.python
 cp "$unit" "$cfg/uqbit-engine.service"
 # What uQbit writes (src/engine.cpp, sandboxDropIn).
 cat > "$cfg/uqbit-engine.service.d/folders.conf" <<CONF
@@ -31,13 +32,19 @@ ReadWritePaths="-$profile"
 ReadWritePaths="-$state"
 ReadWritePaths="-$dl"
 ReadWritePaths="-$HOME/Not There"
+BindPaths="-$profile"
+BindPaths="-$state"
+BindPaths="-$dl"
+BindPaths="-$HOME/Not There"
 CONF
 # For the test only: the engine without uqbit, then probes run inside the same sandbox.
 cat > "$cfg/uqbit-engine.service.d/test.conf" <<CONF
 [Service]
+ExecStartPre=
 ExecStart=
 ExecStart=/usr/bin/qbittorrent-nox --profile=$profile --webui-port=$port
 ExecStartPost=/bin/sh -c 'touch "$dl/.written"; touch "$HOME/.forbidden" 2>/dev/null; touch /etc/uqbit-forbidden 2>/dev/null; exit 0'
+ExecStartPost=/bin/sh -c 'cat "$HOME/.uqbit-secret" > "$dl/.leak" 2>/dev/null; ls -A "$HOME" > "$dl/.home"; exit 0'
 ExecStartPost=/bin/sh -c 'python3 -c "import multiprocessing as m; q = m.SimpleQueue(); q.put(1); print(q.get())" > "$dl/.python" 2>&1; exit 0'
 ExecStartPost=/bin/sh -c 'systemd-run --user --collect --quiet -- /usr/bin/touch "$HOME/.uqbit-scan-probe"; exit 0'
 CONF
@@ -63,6 +70,8 @@ echo "engine $(curl -s "http://127.0.0.1:$port/api/v2/app/version") answers insi
 [ -f "$dl/.written" ] || fail "the download folder (with a space in its name) is writable"
 [ ! -e "$HOME/.forbidden" ] || fail "the rest of the home folder is read-only"
 [ ! -e /etc/uqbit-forbidden ] || fail "the system is read-only"
+[ ! -s "$dl/.leak" ] || fail "the rest of the home folder can't be read"
+! grep -qx '.uqbit-secret' "$dl/.home" || fail "the rest of the home folder isn't there to list"
 grep -qx 1 "$dl/.python" || { cat "$dl/.python"; fail "Python multiprocessing works (search plugins)"; }
 i=0
 until [ -e "$HOME/.uqbit-scan-probe" ]; do

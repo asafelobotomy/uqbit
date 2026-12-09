@@ -2,11 +2,13 @@
 # uQbit starts it when its window opens; `uqbit config set start_on_login true` (or the
 # uQ Settings page) enables it so seeding resumes at login.
 #
-# Sandboxed: the engine sees the system and your home read-only, and may write only to its
-# profile, uQbit's state folder, the download folder and the folders you added torrents to.
-# uQbit lists those in the drop-in uqbit-engine.service.d/folders.conf (in
-# ~/.config/systemd/user) and keeps it up to date; without it the engine can write nowhere
-# in your home, so start the engine through uQbit (`uqbit engine start`), not systemctl alone.
+# Sandboxed: the engine sees the system read-only and, of your home folder, only its profile,
+# uQbit's state folder and settings, the download folder and the folders you added torrents
+# to. The rest of your home (keys, browser profiles, documents) is not there for it at all.
+# uQbit lists those folders in the drop-in uqbit-engine.service.d/folders.conf (in
+# ~/.config/systemd/user) and keeps it up to date. `uqbit engine prepare` runs first, outside
+# the sandbox: when the drop-in is out of date (after an update, say) it writes it again and
+# has systemd start the unit once more, so the engine never starts without its folders.
 # The virus scan of a finished download runs outside this sandbox: `uqbit finished` hands it
 # to a transient user unit (systemd-run --user), because the scanner keeps its own records.
 [Unit]
@@ -19,6 +21,8 @@ StartLimitBurst=5
 
 [Service]
 Type=exec
+# "+": outside the sandbox, as you (a user unit has no more rights to give).
+ExecStartPre=+/usr/bin/uqbit engine prepare
 ExecStart=/usr/bin/uqbit engine run
 Restart=on-failure
 RestartSec=5
@@ -38,7 +42,11 @@ LimitNOFILE=16384
 # The sandbox.
 NoNewPrivileges=yes
 ProtectSystem=strict
-ProtectHome=read-only
+ProtectHome=tmpfs
+BindReadOnlyPaths=-%h/.config/uqbit
+# ProtectHome also empties /run/user: give back the session bus (notifications, the scan's
+# transient unit) and nothing else from there (no Wayland, keyring or ssh-agent sockets).
+BindPaths=-%t/bus -%t/systemd/private
 PrivateTmp=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes

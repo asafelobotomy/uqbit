@@ -66,7 +66,8 @@ bool folderAllowed(const Config &config, const QString &folder);
 bool allowFolder(const Config &config, const QString &folder);
 /// <config>/systemd/user/uqbit-engine.service.d/folders.conf.
 QString dropInPath();
-/// The drop-in's text: ReadWritePaths for each folder, quoted and escaped for systemd.
+/// The drop-in's text: ReadWritePaths and BindPaths for each folder (the unit hides the rest
+/// of the home folder), quoted and escaped for systemd.
 QString sandboxDropIn(const QStringList &folders);
 /// Writes the drop-in (and makes the folders that should exist), then reloads systemd when
 /// it changed. Returns an error message or "".

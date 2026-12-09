@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.10.2" date="2026-12-09">
+      <description><p>The engine's sandbox hides your home: it sees only its profile, the download folder and the folders you added torrents to.</p></description>
+    </release>
     <release version="0.10.1" date="2026-12-07">
       <description><p>uQ's shared kits at 1.2.0; nothing looks or works differently.</p></description>
     </release>

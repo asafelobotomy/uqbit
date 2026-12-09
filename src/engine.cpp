@@ -305,14 +305,15 @@ QString dropInPath()
 QString sandboxDropIn(const QStringList &folders)
 {
     QString out = QStringLiteral(
-        "# Written by uQbit: the folders its sandboxed engine may write to. uQbit rewrites this\n"
+        "# Written by uQbit: the folders its sandboxed engine may see and write. uQbit rewrites this\n"
         "# file when you add a torrent to a new folder; edit uQbit's settings instead.\n"
         "[Service]\n");
     for (QString p : folders) {
         // "-": a folder that doesn't exist (an unplugged drive) doesn't stop the engine.
         p.replace('\\', QLatin1String("\\\\")).replace('"', QLatin1String("\\\""));
         p.replace('%', QLatin1String("%%"));
-        out += QStringLiteral("ReadWritePaths=\"-%1\"\n").arg(p);
+        // The unit hides the home folder (ProtectHome=tmpfs): BindPaths puts this folder back.
+        out += QStringLiteral("ReadWritePaths=\"-%1\"\nBindPaths=\"-%1\"\n").arg(p);
     }
     return out;
 }

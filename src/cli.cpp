@@ -245,6 +245,15 @@ static int cmdEngine(const QStringList &args, bool asJson, QTextStream &out, QTe
     const QString sub = args.value(1);
     if (sub == "run" && args.size() == 2)
         return execEngine(cfg);
+    // The unit's first step, outside the sandbox: a folders drop-in from an older uQbit is
+    // written again, and exit 75 has systemd start the unit once more, now with it.
+    if (sub == "prepare" && args.size() == 2) {
+        bool changed = false;
+        const QString e = updateSandbox(cfg, &changed);
+        if (!e.isEmpty())
+            err << "uqbit: " << e << '\n';
+        return changed ? 75 : 0;
+    }
     if (sub == "status" && args.size() == 2) {
         const QJsonObject s = engineStatus(cfg);
         if (asJson) {
