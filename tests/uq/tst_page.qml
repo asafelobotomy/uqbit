@@ -50,6 +50,7 @@ Item {
                 list: { code: 0, output: { running: true, torrents: [{ state: "downloading", progress: 0.5 }] } },
                 "config-set": { code: 0, output: "ok" },
                 "config-reset": { code: 0, output: "ok" },
+                "skip-set": { code: 0, output: "ok" },
                 "default-set": { code: 0, output: { default: true } },
                 "engine-start": { code: 0, output: { running: true } },
                 "engine-stop": { code: 0, output: { running: false } }
@@ -244,8 +245,8 @@ Item {
             const save = find(loader.item, i => i.objectName === "skip_patterns-save");
             tryVerify(() => save.enabled);
             save.clicked();
-            tryVerify(() => fake.calls.some(c => c[1] === "config-set"));
-            compare(fake.calls.find(c => c[1] === "config-set")[2], ["skip_patterns", "*.lnk, *.scr, *sample*"]);
+            tryVerify(() => fake.calls.some(c => c[1] === "skip-set"));
+            compare(fake.calls.find(c => c[1] === "skip-set")[2], ["*.lnk, *.scr, *sample*"]);
         }
 
         function test_folders() {

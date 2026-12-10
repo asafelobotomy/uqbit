@@ -98,7 +98,9 @@ SettingsPage {
             if (["start_on_login", "launch_on_login", "tracker_lists", "tracker_sources", "trackers_existing", "scan_downloads", "vpn_only", "vpn_interface", "download_folder", "incomplete_folder", "watch_folder"].indexOf(key) >= 0)
                 readEngine();
         };
-        if (value === "")
+        if (key === "skip_patterns")
+            ctx.command.run("skip-set", [value], done);
+        else if (value === "")
             ctx.command.run("config-reset", [key], done);
         else
             ctx.command.run("config-set", [key, value], done);

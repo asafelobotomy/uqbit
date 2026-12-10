@@ -32,7 +32,7 @@ test("manifest: uq_api 2, every command used, every arg pattern anchored", () =>
 test("manifest: the key pattern names every page setting, and only real ones", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const key = new RegExp(set.args[0].pattern);
-  for (const s of manifest.setting.filter((s) => !["default", "engine"].includes(s.id)))
+  for (const s of manifest.setting.filter((s) => !["default", "engine", "skip_patterns"].includes(s.id)))
     assert.ok(key.test(s.id), s.id);
   assert.ok(!key.test("webui_port"), "the port isn't the page's to change");
 });
@@ -42,10 +42,19 @@ test("manifest: the value pattern takes what the page sends and nothing that sta
   const value = new RegExp(set.args[1].pattern);
   for (const ok of ["true", "false", "0", "1000000", "~/Downloads", "/data/My Torrents", "warn", "stop",
                     "ngosang-best", "ngosang-best xiu2-all newtrackon-stable adysec-best",
-                    "08:30", "every_day", "wednesday", "*.lnk, *.scr, *.pif, *.vbs, *.vbe, *.hta, *.cpl, *.url, *.desktop",
-                    "*sample*"])
+                    "08:30", "every_day", "wednesday"])
     assert.ok(value.test(ok), ok);
   for (const bad of ["-rf", "en;rm", "relative/dir", "~/a\nb", "12345678", "24:00", "*.lnk;rm"])
+    assert.ok(!value.test(bad), bad);
+});
+
+test("manifest: the skip list has its own command, and nothing that starts with -", () => {
+  const set = manifest.command.find((c) => c.id === "skip-set");
+  assert.deepEqual(set.argv.slice(1), ["config", "set", "skip_patterns"]);
+  const value = new RegExp(set.args[0].pattern);
+  for (const ok of ["*.lnk, *.scr, *.pif, *.vbs, *.vbe, *.hta, *.cpl, *.url, *.desktop", "*sample*", L.cleanPatterns("*.lnk ,*.exe")])
+    assert.ok(value.test(ok), ok);
+  for (const bad of ["-rf", "*.lnk;rm", "a\nb", "$(x)", ""])
     assert.ok(!value.test(bad), bad);
 });
 

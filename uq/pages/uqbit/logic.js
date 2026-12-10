@@ -260,7 +260,7 @@ function cleanClock(text) {
 function cleanPatterns(text) {
     const parts = String(text || "").split(",").map(p => p.trim()).filter(p => p !== "");
     const out = parts.join(", ");
-    return out !== "" && out.length <= 1900 && /^[A-Za-z0-9*?._][A-Za-z0-9*?._ ,()+@'!&-]*$/.test(out)
+    return out !== "" && out.length <= 400 && /^[A-Za-z0-9*?._][A-Za-z0-9*?._ ,()+@'!&-]*$/.test(out)
            && /[*?.]/.test(out) ? out : null;
 }
 
