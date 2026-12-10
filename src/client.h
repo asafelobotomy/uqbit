@@ -36,6 +36,12 @@ struct AddOptions {
     /// Automatic torrent management: the category (or the default folder) decides where the
     /// files go, and `folder` is not sent.
     bool autoManage = false;
+    /// One priority per file (0 skip, 1 normal, 6 high, 7 maximum); only with a single
+    /// magnet whose metadata the engine has (fetchMetadata/parseMetadata).
+    QList<int> filePriorities;
+    bool topOfQueue = false;  // first in the download queue
+    bool sequential = false;  // pieces in order (to play while it downloads)
+    bool firstLast = false;   // the first and last pieces first (previews)
 };
 
 class Client : public QObject {
@@ -59,6 +65,16 @@ public:
     void maindata(qint64 rid, Done done);
     /// Magnet links / URLs and .torrent files.
     void add(const QStringList &urls, const QList<Upload> &files, const AddOptions &how, Done done);
+    /// A torrent added by its magnet link. With the .torrent's bytes, the engine reads them
+    /// first (parseMetadata) so it starts with the files known; an engine without that API
+    /// (before qBittorrent 5.1) gets the .torrent itself. Priorities follow either way.
+    void addMagnet(const QString &magnet, const QByteArray &torrent, const AddOptions &how, Done done);
+    /// What the engine knows about a magnet link, a torrent's URL or hash: 202 while it asks
+    /// peers (or downloads it, `downloader` = a search plugin's name), 200 with the files.
+    void fetchMetadata(const QString &source, const QString &downloader, Done done);
+    void cancelFetchMetadata(const QString &source, Done done);
+    /// The engine's Web API version ("2.11.9"); "" when it can't say.
+    void apiVersion(Done done);
     /// A torrent's category ("" takes it out of its category).
     void setCategory(const QStringList &hashes, const QString &category, Done done);
     /// Makes a category, or changes its folder when it exists ("" = a folder named after it
@@ -81,6 +97,7 @@ public:
     int port() const { return m_port; }
 
 private:
+    void addTorrentFile(const QByteArray &torrent, const AddOptions &how, Done done);
     void send(const QString &method, const QString &path, const QUrlQuery &query,
               const QList<Upload> &uploads, Done done, bool retried);
     void login(const std::function<void(bool, const QString &)> &then);
@@ -90,6 +107,9 @@ private:
     QString m_password;
     bool m_loggedIn = false;
 };
+
+/// Whether a Web API version ("2.11.9") is at least `want`.
+bool apiAtLeast(const QString &have, const QString &want);
 
 /// The engine preferences uQbit's settings stand for (save path, limits, ratio, the
 /// "finished" notification through `<self> notify-finished`).

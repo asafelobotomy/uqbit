@@ -46,7 +46,8 @@ void App::addResult(int index)
     const QVariantMap r = m_results.at(index).toMap();
     const QString url = r.value("url").toString();
     const QVariantMap hint{{"name", r.value("name")}, {"size", r.value("size")},
-                           {"source", r.value("site")}};
+                           {"source", r.value("site")}, {"seeds", r.value("seeds")},
+                           {"leechers", r.value("leechers")}};
     if (url.startsWith("magnet:")) {
         queueInputs({url}, hint);
         return;
@@ -55,7 +56,16 @@ void App::addResult(int index)
         emit notice(tr("That result has no link uQbit can open"));
         return;
     }
-    fetchResult(r);
+    // A site's page or .torrent: the engine has the plugin that found it get the torrent, then
+    // the sheet shows its magnet link and files (fetchPendingMetadata). An older engine runs
+    // the plugin's downloader here instead (fetchResult).
+    if (!m_config.boolean("ask_before_adding")) {
+        fetchResult(r); // straight in: no sheet to wait in
+        return;
+    }
+    QVariantMap viaEngine = hint;
+    viaEngine.insert("downloader", r.value("engine"));
+    queueInputs({url}, viaEngine);
 }
 
 void App::fetchResult(const QVariantMap &r)
@@ -89,7 +99,8 @@ void App::fetchResult(const QVariantMap &r)
         const QString url = r.value("url").toString();
         QString got = line.endsWith(' ' + url) ? line.left(line.size() - url.size() - 1) : line.section(' ', 0, 0);
         const QVariantMap hint{{"name", r.value("name")}, {"size", r.value("size")},
-                               {"source", r.value("site")}};
+                               {"source", r.value("site")}, {"seeds", r.value("seeds")},
+                               {"leechers", r.value("leechers")}};
         if (st == QProcess::NormalExit && code == 0 && got.startsWith("magnet:")) {
             queueInputs({got}, hint);
             return;

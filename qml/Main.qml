@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Controls.impl as Impl
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtCore
 import Uqbit
 import "logic.js" as Logic
 
@@ -290,6 +291,8 @@ ApplicationWindow {
         id: fileDialog
         title: qsTr("Open torrent files")
         fileMode: FileDialog.OpenFiles
+        // Where a browser saves .torrent files, not wherever the window was started from.
+        currentFolder: StandardPaths.standardLocations(StandardPaths.DownloadLocation)[0]
         nameFilters: [qsTr("Torrent files (*.torrent)"), qsTr("All files (*)")]
         onAccepted: App.openInputs(selectedFiles.map(u => u.toString()))
     }

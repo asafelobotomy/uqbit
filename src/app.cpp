@@ -65,6 +65,9 @@ App::App(const QStringList &initial, QObject *parent) : QObject(parent), m_initi
     findScanner();
 
     m_poll.setInterval(1000);
+    // While the add sheet waits for a magnet's files.
+    m_metaTimer.setInterval(1500);
+    connect(&m_metaTimer, &QTimer::timeout, this, &App::fetchPendingMetadata);
     connect(&m_poll, &QTimer::timeout, this, &App::poll);
     m_detailsTimer.setInterval(2000);
     connect(&m_detailsTimer, &QTimer::timeout, this, &App::refreshDetails);
@@ -156,6 +159,10 @@ void App::poll()
                         return;
                     m_engineVersion = QString::fromUtf8(v.body).trimmed();
                     emit statusChanged();
+                });
+                m_client->apiVersion([this](const Reply &v) {
+                    m_apiVersion = v.ok() ? QString::fromUtf8(v.body).trimmed() : QString();
+                    fetchPendingMetadata(); // links that arrived before the engine was up
                 });
                 engineReady();
             }
@@ -288,11 +295,13 @@ void App::reannounce(const QString &hash)
         });
 }
 
-void App::setFileWanted(int index, bool wanted)
+void App::setFileWanted(int index, bool wanted) { setFilePriority(index, wanted ? 1 : 0); }
+
+void App::setFilePriority(int index, int priority)
 {
-    if (!m_client || m_selected.isEmpty())
+    if (!m_client || m_selected.isEmpty() || !QList<int>{0, 1, 6, 7}.contains(priority))
         return;
-    m_client->setFilePriority(m_selected, {index}, wanted ? 1 : 0, [this](const Reply &r) {
+    m_client->setFilePriority(m_selected, {index}, priority, [this](const Reply &r) {
         if (!r.ok())
             emit notice(tr("Couldn't change that file: %1").arg(r.error));
         refreshDetails();

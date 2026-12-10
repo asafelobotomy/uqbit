@@ -22,7 +22,7 @@ void App::queueInputs(const QStringList &inputs, const QVariantMap &hint)
         const QString in = raw.trimmed();
         if (in.isEmpty())
             continue;
-        QVariantMap item{{"input", in}};
+        QVariantMap item{{"input", in}, {"meta", "ready"}};
         if (in.startsWith(QLatin1String("magnet:"), Qt::CaseInsensitive)) {
             const QJsonObject m = describeMagnet(in);
             item.insert("kind", "magnet");
@@ -30,10 +30,20 @@ void App::queueInputs(const QStringList &inputs, const QVariantMap &hint)
             item.insert("error", m.value("error").toString());
             item.insert("name", m.value("name").toString());
             item.insert("hash", m.value("hash").toString());
+            if (m.value("size").toDouble() > 0) {
+                item.insert("size", m.value("size").toDouble());
+                item.insert("size_guess", true);
+            }
+            // Its files come from peers (through the engine, so the VPN rule holds).
+            item.insert("magnet", in);
+            item.insert("meta", "fetching");
         } else if (in.startsWith(QLatin1String("http://")) || in.startsWith(QLatin1String("https://"))) {
+            // A .torrent on a site, or a search result's page: the engine gets it and says
+            // what's in it; uQbit then adds it by its magnet link.
             item.insert("kind", "url");
             item.insert("ok", true);
             item.insert("name", QUrl(in).fileName());
+            item.insert("meta", "fetching");
         } else {
             const QString path = in.startsWith(QLatin1String("file://")) ? QUrl(in).toLocalFile()
                                                                          : expandHome(in);
@@ -52,30 +62,40 @@ void App::queueInputs(const QStringList &inputs, const QVariantMap &hint)
                 item.insert("size", t.value("size").toDouble());
                 item.insert("file_count", t.value("file_count").toInt());
                 item.insert("files", t.value("files").toArray().toVariantList());
+                item.insert("files_complete", t.value("files_complete").toBool());
+                item.insert("hash", t.value("hash").toString());
+                item.insert("private", t.value("private").toBool());
+                // Always added by its magnet link: the one the .torrent stands for.
+                item.insert("magnet", t.value("magnet").toString());
             }
         }
         if (!hint.isEmpty()) {
             if (item.value("name").toString().isEmpty() || item.value("kind") == "url")
                 item.insert("name", hint.value("name"));
-            if (!item.contains("size") && hint.value("size").toDouble() > 0) {
+            if (!(item.value("size").toDouble() > 0) && hint.value("size").toDouble() > 0) {
                 item.insert("size", hint.value("size"));
                 item.insert("size_guess", true); // what the site said, not the torrent
             }
-            item.insert("source", hint.value("source"));
-            item.insert("temp", hint.value("temp"));
+            for (const char *key : {"source", "temp", "seeds", "leechers", "downloader"})
+                if (hint.contains(key))
+                    item.insert(key, hint.value(key));
         }
         if (item.value("ok").toBool() && m_config.boolean("auto_category"))
             item.insert("category", guessCategory(item.value("name").toString(),
                                                   QJsonArray::fromVariantList(item.value("files").toList())));
+        if (!checkPendingItem(item))
+            continue; // the same torrent is in the sheet already
         m_pending.append(item);
     }
     emit pendingChanged();
     if (m_pending.isEmpty())
         return;
     if (!m_config.boolean("ask_before_adding"))
-        addPending(QString(), m_config.boolean("start_added"));
-    else
+        addPending(QString(), m_config.boolean("start_added"), {});
+    else {
+        fetchPendingMetadata();
         emit addRequested();
+    }
 }
 
 int App::pasteLinks()
@@ -117,7 +137,7 @@ QString App::prettyFolder(const QString &folder) const
     return p;
 }
 
-void App::addPending(const QString &folderIn, bool start)
+void App::addPending(const QString &folderIn, bool start, const QVariantMap &options)
 {
     if (!m_client || m_status != "ready") {
         emit notice(tr("The torrent engine isn't running yet"));
@@ -127,7 +147,7 @@ void App::addPending(const QString &folderIn, bool start)
                                                                    : expandHome(folderIn);
     if (folder.isEmpty())
         folder = downloadFolder();
-    sendPending(folder, start);
+    sendPending(folder, start, options);
 }
 
 void App::dropPending(int index)
@@ -135,6 +155,7 @@ void App::dropPending(int index)
     if (index < 0 || index >= m_pending.size())
         return;
     forgetTemp(m_pending.at(index));
+    cancelMetadata(m_pending.at(index));
     m_pending.removeAt(index);
     emit pendingChanged();
 }
@@ -148,8 +169,10 @@ void App::forgetTemp(const QVariant &item)
 
 void App::clearPending()
 {
-    for (const QVariant &v : std::as_const(m_pending))
+    for (const QVariant &v : std::as_const(m_pending)) {
         forgetTemp(v);
+        cancelMetadata(v);
+    }
     m_pending.clear();
     emit pendingChanged();
 }

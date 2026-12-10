@@ -180,6 +180,18 @@ void Client::add(const QStringList &urls, const QList<Upload> &files, const AddO
     // "stopped" in qBittorrent 5, "paused" before it.
     form.addQueryItem(QStringLiteral("stopped"), how.start ? "false" : "true");
     form.addQueryItem(QStringLiteral("paused"), how.start ? "false" : "true");
+    if (how.topOfQueue)
+        form.addQueryItem(QStringLiteral("addToTopOfQueue"), QStringLiteral("true"));
+    if (how.sequential)
+        form.addQueryItem(QStringLiteral("sequentialDownload"), QStringLiteral("true"));
+    if (how.firstLast)
+        form.addQueryItem(QStringLiteral("firstLastPiecePrio"), QStringLiteral("true"));
+    if (!how.filePriorities.isEmpty() && files.isEmpty() && urls.size() == 1) {
+        QStringList p;
+        for (int v : how.filePriorities)
+            p << QString::number(v);
+        form.addQueryItem(QStringLiteral("filePriorities"), p.join(','));
+    }
     send(QStringLiteral("POST"), QStringLiteral("torrents/add"), form, files, std::move(done),
          false);
 }

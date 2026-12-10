@@ -4,6 +4,7 @@ import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
 import Uqbit
 import "logic.js" as Logic
+import "filetree.js" as Tree
 
 // The selected torrent: what to do with it, its numbers, its files and trackers.
 Rectangle {
@@ -24,7 +25,9 @@ Rectangle {
             progress: m.progress || 0, size: m.size || 0, ratio: m.ratio || 0,
             uploaded: m.uploaded || 0, downloaded: m.downloaded || 0, seeds: m.num_seeds || 0,
             peers: m.num_leechs || 0, savePath: m.save_path || "", added: m.added_on || 0,
-            magnet: m.magnet_uri || "", category: m.category || ""
+            magnet: m.magnet_uri || "", category: m.category || "",
+            swarmSeeds: m.num_complete === undefined ? -1 : m.num_complete,
+            swarmLeeches: m.num_incomplete === undefined ? -1 : m.num_incomplete
         };
     }
 
@@ -152,7 +155,17 @@ Rectangle {
                 Fact { key: qsTr("Downloaded"); value: Logic.bytes(panel.t.downloaded) }
                 Fact { key: qsTr("Uploaded"); value: Logic.bytes(panel.t.uploaded) + " (ratio " + Logic.ratio(panel.t.ratio) + ")" }
                 Fact { key: qsTr("Peers"); value: qsTr("%1 seeds, %2 others").arg(panel.t.seeds).arg(panel.t.peers) }
-                Fact { key: qsTr("Pieces"); value: panel.props.pieces_num ? qsTr("%1 × %2").arg(panel.props.pieces_num).arg(Logic.bytes(panel.props.piece_size)) : "" }
+                Fact {
+                    objectName: "swarmFact"
+                    key: qsTr("In the swarm")
+                    visible: panel.t.swarmSeeds >= 0 || panel.t.swarmLeeches >= 0
+                    value: qsTr("%1 seeds, %2 leeches").arg(Math.max(0, panel.t.swarmSeeds)).arg(Math.max(0, panel.t.swarmLeeches))
+                }
+                Fact {
+                    key: qsTr("Pieces")
+                    value: panel.props.pieces_num > 0 ? qsTr("%1 × %2").arg(panel.props.pieces_num).arg(Logic.bytes(panel.props.piece_size))
+                                                      : qsTr("Known once peers send its details")
+                }
                 Fact { key: qsTr("Saved in"); value: App.prettyFolder(panel.t.savePath) }
                 RowLayout {
                     Layout.fillWidth: true
@@ -208,7 +221,14 @@ Rectangle {
                 Fact { key: qsTr("Added"); value: Logic.date(panel.t.added) }
                 Fact { key: qsTr("Hash"); value: App.selected }
 
-                Heading { text: panel.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.files.length) }
+                Heading { text: panel.files.length === 0 ? qsTr("Files") : panel.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.files.length) }
+                Label {
+                    visible: panel.files.length === 0
+                    text: qsTr("Its files show once peers send its details.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize
+                }
                 Repeater {
                     model: panel.files.slice(0, 300)
                     delegate: RowLayout {
@@ -219,7 +239,7 @@ Rectangle {
                         ThemedCheck {
                             id: want
                             checked: modelData.priority > 0
-                            onToggled: App.setFileWanted(modelData.index !== undefined ? modelData.index : index, checked)
+                            onToggled: App.setFilePriority(modelData.index !== undefined ? modelData.index : index, checked ? 1 : 0)
                             ToolTip.visible: hovered
                             ToolTip.delay: 600
                             ToolTip.text: checked ? qsTr("Download this file") : qsTr("Skip this file")
@@ -229,7 +249,8 @@ Rectangle {
                             spacing: 2
                             Label {
                                 Layout.fillWidth: true
-                                text: Logic.baseName(modelData.name)
+                                // Its path inside the torrent's folder, so S01/e01 and S02/e01 differ.
+                                text: Logic.innerPath(modelData.name)
                                 elide: Text.ElideMiddle
                                 color: want.checked ? Theme.text : Theme.textMuted
                                 font.family: Theme.fontUi
@@ -247,6 +268,30 @@ Rectangle {
                             color: Theme.textMuted
                             font.family: Theme.fontUi
                             font.pointSize: Theme.smallSize
+                        }
+                        UqCombo {
+                            id: filePrio
+                            objectName: "detailsPriority"
+                            visible: want.checked
+                            implicitHeight: 26
+                            Layout.preferredWidth: 96
+                            font.pointSize: Theme.smallSize
+                            model: Tree.priorities.slice(1).map(p => qsTr(p.label))
+                            currentIndex: Math.max(0, Tree.priorities.slice(1).findIndex(p => p.value === modelData.priority))
+                            onActivated: i => App.setFilePriority(modelData.index !== undefined ? modelData.index : index, Tree.priorities[i + 1].value)
+                            Accessible.name: qsTr("Priority")
+                            background: Rectangle {
+                                color: Theme.bg
+                                radius: Theme.radius
+                                border.color: filePrio.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
+                            }
+                            contentItem: Label {
+                                leftPadding: 8
+                                text: filePrio.displayText
+                                color: modelData.priority >= 6 ? Theme.accent : Theme.text
+                                font: filePrio.font
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
                     }
                 }

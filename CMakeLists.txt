@@ -20,7 +20,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 add_library(uqbit_core STATIC
     src/config.cpp src/config.h
     src/engine.cpp src/engine.h
-    src/client.cpp src/client.h
+    src/client.cpp src/client_meta.cpp src/client.h
     src/torrents.cpp src/torrents.h
     src/torrentfile.cpp src/torrentfile.h
     src/defaultapp.cpp src/defaultapp.h
@@ -45,7 +45,7 @@ qt_add_executable(uqbit
     src/main.cpp
     src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
-    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp
+    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp src/pending.cpp
     src/single.cpp src/single.h
     src/tray.cpp src/tray.h
 )
@@ -60,6 +60,7 @@ qt_add_qml_module(uqbit
         qml/Main.qml
         qml/Theme.qml
         qml/UqCombo.qml
+        qml/Spinner.qml
         qml/UqMenuItem.qml
         qml/UqPick.qml
         qml/UqCopy.qml
@@ -68,6 +69,8 @@ qt_add_qml_module(uqbit
         qml/TorrentRow.qml
         qml/DetailsPanel.qml
         qml/AddSheet.qml
+        qml/AddItemRow.qml
+        qml/ContentPicker.qml
         qml/RemoveDialog.qml
         qml/LinkDialog.qml
         qml/EmptyState.qml
@@ -92,6 +95,7 @@ qt_add_qml_module(uqbit
         qml/SettingsTrackers.qml
         qml/logic.js
         qml/results.js
+        qml/filetree.js
     RESOURCES
         icons/uqbit.svg icons/add.svg icons/link.svg icons/open.svg icons/close.svg
         icons/play.svg icons/pause.svg icons/remove.svg icons/folder.svg icons/magnet.svg
@@ -124,6 +128,9 @@ if(UQBIT_TESTS)
     add_executable(tst_core tests/core/tst_core.cpp)
     target_link_libraries(tst_core PRIVATE uqbit_core Qt6::Test)
     add_test(NAME core COMMAND tst_core)
+    add_executable(tst_magnet tests/core/tst_magnet.cpp)
+    target_link_libraries(tst_magnet PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME magnet COMMAND tst_magnet)
     add_executable(tst_privacy tests/core/tst_privacy.cpp)
     target_link_libraries(tst_privacy PRIVATE uqbit_core Qt6::Test)
     add_test(NAME privacy COMMAND tst_privacy)

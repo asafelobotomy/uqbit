@@ -121,69 +121,6 @@ void App::categorizeArrived()
     }
 }
 
-void App::sendPending(const QString &folder, bool start)
-{
-    // One request per category.
-    struct Batch {
-        QStringList urls;
-        QList<Upload> files;
-    };
-    auto batches = std::make_shared<QMap<QString, Batch>>();
-    int n = 0;
-    for (const QVariant &v : std::as_const(m_pending)) {
-        const QVariantMap item = v.toMap();
-        if (!item.value("ok").toBool())
-            continue;
-        Batch &b = (*batches)[item.value("category").toString()];
-        if (item.value("kind") == "file") {
-            QFile f(item.value("input").toString());
-            if (!f.open(QIODevice::ReadOnly))
-                continue;
-            b.files.append({QFileInfo(f.fileName()).fileName(), f.readAll()});
-        } else {
-            b.urls.append(item.value("input").toString());
-            // A magnet link with nothing to go by: its files will say, once they're known.
-            const QString hash = item.value("hash").toString().toLower();
-            if (item.value("category").toString().isEmpty() && hash.size() == 40
-                && m_config.boolean("auto_category") && m_awaitingCategory.size() < 200)
-                m_awaitingCategory << hash;
-        }
-        ++n;
-    }
-    for (const QVariant &v : std::as_const(m_pending))
-        forgetTemp(v); // read above: uQbit's own downloaded .torrent files can go
-    m_pending.clear();
-    emit pendingChanged();
-    if (n == 0)
-        return;
-    // Automatic management decides the folder, unless another one was picked for these.
-    const bool manage = m_config.boolean("auto_management") && folder == downloadFolder();
-    auto send = [this, batches, folder, start, n, manage] {
-        if (!m_client)
-            return;
-        auto left = std::make_shared<int>(int(batches->size()));
-        auto failed = std::make_shared<QString>();
-        for (auto it = batches->cbegin(); it != batches->cend(); ++it)
-            m_client->add(it->urls, it->files, {folder, start, it.key(), manage},
-                          [this, n, folder, manage, left, failed, category = it.key()](const Reply &r) {
-                if (!r.ok())
-                    *failed = tr("Couldn't add: %1").arg(r.error);
-                else if (r.body.trimmed().startsWith("Fails"))
-                    *failed = tr("Already added, or not a torrent");
-                if (--*left > 0)
-                    return;
-                const QString where = manage && !category.isEmpty() ? category : prettyFolder(folder);
-                emit notice(!failed->isEmpty() ? *failed
-                            : n == 1 ? tr("Added to %1").arg(where)
-                                     : tr("Added %1 torrents").arg(n));
-                poll();
-            });
-    };
-    // The sandboxed engine writes only where it was allowed to: a new folder restarts it.
-    if (!makeWritable(folder, send))
-        send();
-}
-
 // ---- virus scans
 
 void App::loadScans()

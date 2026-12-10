@@ -14,12 +14,19 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
 - **Opens magnet links and .torrent files** from the browser, Files, the command line or a drop
   on the window, and can be the default app for both (`uqbit default set`, or the button in
   the window and in uQ Settings).
-- **Add sheet**: the torrent's name, size and file count before it's added, where it saves
-  (`~/Downloads` by default) and whether it starts now. Turn it off to add straight away.
+- **Magnet first**: every torrent is added by its magnet link. A .torrent file's is made from its
+  info hash (the engine reads the file first, so it starts with its files known); a web link or a
+  search result's page is fetched by the engine, through the plugin that found it.
+- **Add sheet**: the torrent's name, size, seeds and leeches (from a search), its folders and
+  files with a tick and a priority each (Skip, Normal, High, Maximum; a magnet's files come from
+  peers first), where it saves (`~/Downloads` by default) and the free space there, its place in
+  the queue, in-order or first-and-last-pieces-first downloading, and whether it starts now.
+  Turn it off to add straight away.
 - **List**: progress, speed and time left for each torrent, filtered by All, Downloading,
   Seeding, Finished, Stopped and Errors, with search. Totals and free space at the bottom left.
 - **Details**: start or stop, open the folder, copy the magnet link, check the files again,
-  remove (with or without the files), pick which files to download, trackers.
+  remove (with or without the files), pick which files to download and their priority, the
+  swarm's seeds and leeches, trackers.
 - **Keeps seeding after the window closes** (or not: a setting), and can start the engine at
   login through a systemd user service (`uqbit-engine.service`).
 - **Notifies you when a download finishes**, even with the window closed (the engine runs

@@ -149,3 +149,9 @@ test("storage line in the add sheet", () => {
   assert.ok(big.text.endsWith("It won't fit."));
   assert.equal(L.storageLine(1, false, { ok: false }).short, false);
 });
+
+test("innerPath drops the torrent's own folder", () => {
+  assert.equal(L.innerPath("Show/S01/e01.mkv"), "S01/e01.mkv");
+  assert.equal(L.innerPath("single.iso"), "single.iso");
+  assert.equal(L.innerPath(""), "");
+});

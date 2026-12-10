@@ -44,7 +44,7 @@ Popup {
                 font.pointSize: Theme.bodySize + 3
                 font.weight: Font.DemiBold
             }
-            BusyIndicator {
+            Spinner {
                 running: App.pluginsBusy
                 visible: running
                 implicitWidth: 24

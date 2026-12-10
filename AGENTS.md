@@ -13,6 +13,9 @@
 | `src/privacy` | VPN interface detection and state, blocklist download/format/private-range filter |
 | `src/engine` (sandbox) | the systemd drop-in listing the folders the engine may write |
 | `src/app`, `src/single`, `src/protect`, `src/search` | the `App` QML singleton (protect: VPN binding loop; search: search API and plugins); one window per session over D-Bus |
+| `src/pending`, `src/client_meta` | the add sheet's torrents: every one added by its magnet link (a .torrent's made from its hash; links and search pages via the engine's `torrents/fetchMetadata`), files and priorities (`filePriorities`), `parseMetadata` before a .torrent's magnet; engines before API 2.11.9 get the file |
+| `qml/AddSheet`, `AddItemRow`, `ContentPicker`, `filetree.js` | the add sheet; the file tree and its helpers are Node-tested (`tests/gui/filetree.test.mjs`) |
+| `tests/rig` | a live swarm on 127.0.0.1 (tracker, seeder, fake search plugin) to drive the add sheet by hand under Xvfb |
 | `src/searchadd` | adding a search result through the add sheet: the plugin's nova2dl.py turns a page link into a .torrent (in `<state>/fetch`, sandboxed with systemd-run when the engine unit runs), else search/downloadTorrent |
 | `src/hauler` | `HaulerLink`: unfinished torrents listed in hauler (its `track` JSON-RPC on haulerd's socket); pause/resume/remove asked there come back as start/stop; `tests/core/tst_hauler.cpp` uses a fake haulerd |
 | `src/tray` | the tray icon (QSystemTrayIcon → StatusNotifierItem); the window is a QApplication for its menu |
