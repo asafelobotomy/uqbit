@@ -40,3 +40,7 @@ files = ["qml/UqCopy.qml"]
 [uq-qtapp]
 version = "1.0.0"
 files = ["src/uqsettings.h", "src/uqsettings.cpp", "src/uqmimeapps.h", "src/uqmimeapps.cpp"]
+
+[uq-aur]
+version = "1.0.0"
+files = ["scripts/aur-files.sh"]
