@@ -1,6 +1,7 @@
 #include "scan.h"
 
 #include "config.h"
+#include "uqhandoff.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -61,9 +62,7 @@ QString firstLine(const QByteArray &text, const QString &fallback)
 
 Scanner findScanner()
 {
-    const QString oystEnv = qEnvironmentVariable("UQBIT_OYST_CLI");
-    const QString oyst = oystEnv.isEmpty() ? QStandardPaths::findExecutable(QStringLiteral("oyst-cli"))
-                                           : oystEnv;
+    const QString oyst = uqhandoff::oystCli("UQBIT_OYST_CLI");
     if (!oyst.isEmpty() && QFileInfo(oyst).isExecutable())
         return {QStringLiteral("oysterav"), oyst};
     const QString clamEnv = qEnvironmentVariable("UQBIT_CLAMSCAN");
@@ -81,47 +80,29 @@ Scanner findScanner()
 
 ScanResult readOysterav(int code, const QByteArray &out, const QByteArray &err, bool *busy)
 {
+    // oysterAV's contract is read by the shared uq-handoff kit.
+    const uqhandoff::ScanAnswer a = uqhandoff::readScan(code, out, err);
     ScanResult r;
     r.scanner = QStringLiteral("oysterAV");
     r.verdict = QStringLiteral("error");
-    *busy = code == 3;
-    if (*busy) {
-        r.detail = QStringLiteral("oysterAV stayed busy with another job");
-        return r;
-    }
-    if (code == 5) {
-        r.detail = QStringLiteral("oysterAV's ClamAV pack isn't installed");
-        return r;
-    }
-    QJsonObject result;
-    bool found = false;
-    for (const QByteArray &line : out.split('\n')) {
-        const QJsonObject o = QJsonDocument::fromJson(line).object();
-        if (o.value("event").toString() == QLatin1String("result")) {
-            result = o;
-            found = true;
-        }
-    }
-    if (!found) {
-        r.detail = firstLine(err, QStringLiteral("oysterAV gave no result"));
-        return r;
-    }
-    for (const QJsonValue &f : result.value("findings").toArray()) {
-        const QString name = f.toObject().value("threat_name").toString(QStringLiteral("unknown threat"));
-        if (!r.threats.contains(name))
-            r.threats << name;
-    }
-    if (!r.threats.isEmpty()) {
-        r.verdict = QStringLiteral("threat");
-        return r;
-    }
-    const QJsonArray problems = result.value("pack_errors").toArray();
-    if (!problems.isEmpty())
-        r.detail = problems.first().toObject().value("error").toString().left(300);
-    else if (result.value("clean").toBool() && code == 0)
+    *busy = a.kind == uqhandoff::ScanAnswer::Busy;
+    switch (a.kind) {
+    case uqhandoff::ScanAnswer::Clean:
         r.verdict = QStringLiteral("clean");
-    else
-        r.detail = QStringLiteral("oysterAV could not finish the scan");
+        break;
+    case uqhandoff::ScanAnswer::Threats:
+        r.verdict = QStringLiteral("threat");
+        for (const uqhandoff::Finding &f : a.findings)
+            if (!r.threats.contains(f.threat))
+                r.threats << f.threat;
+        break;
+    case uqhandoff::ScanAnswer::Busy:
+        r.detail = QStringLiteral("oysterAV stayed busy with another job");
+        break;
+    case uqhandoff::ScanAnswer::Failed:
+        r.detail = a.reason;
+        break;
+    }
     return r;
 }
 

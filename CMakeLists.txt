@@ -32,6 +32,7 @@ add_library(uqbit_core STATIC
     src/trackers.cpp src/trackers.h src/trackersync.cpp src/trackersources.h
     src/categories.cpp src/categories.h
     src/scan.cpp src/scan.h
+    src/uqhandoff.cpp src/uqhandoff.h
     src/plugins.cpp src/plugins.h
     src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_slow.cpp src/cli_trackers.cpp src/cli_plugins.cpp
     src/cli_add.cpp src/cli_scan.cpp

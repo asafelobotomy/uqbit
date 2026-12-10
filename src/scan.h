@@ -6,6 +6,7 @@
 // <state>/scans.json for the window, the CLI and uQ's widgets.
 #pragma once
 
+#include "uqhandoff.h"
 #include <QJsonObject>
 #include <QString>
 #include <QStringList>
@@ -40,8 +41,8 @@ ScanResult readClamav(int exitCode, const QByteArray &out, const QByteArray &err
 
 /// Scans a file or folder (absolute path) to the end. Waits while oysterAV is busy: every
 /// `busyDelayMs`, at most `busyTries` times.
-ScanResult scanPath(const Scanner &scanner, const QString &path, int busyDelayMs = 5000,
-                    int busyTries = 60);
+ScanResult scanPath(const Scanner &scanner, const QString &path, int busyDelayMs = uqhandoff::kOystBusyDelayMs,
+                    int busyTries = uqhandoff::kOystBusyTries);
 
 QString scansPath();
 /// {<hash>: {verdict: scanning|clean|threat|error, threats: [..], detail, scanner, at, name,
