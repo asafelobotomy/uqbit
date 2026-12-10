@@ -334,7 +334,7 @@ private slots:
         QCOMPARE(multi.value("size").toInteger(), 123);
         QCOMPARE(multi.value("file_count").toInt(), 2);
         QCOMPARE(multi.value("files").toArray().at(0).toObject().value("path").toString(),
-                 QString("sub/a.mkv"));
+                 QString("Folder/sub/a.mkv")); // with its folder, as the engine names it
         QVERIFY(!describeTorrent("not bencode").value("ok").toBool());
         QVERIFY(!describeTorrent("d4:infoi3ee").value("ok").toBool());
         QVERIFY(!describeTorrent("d4:info" + QByteArray(100, 'l')).value("ok").toBool());
@@ -348,7 +348,7 @@ private slots:
         QVERIFY(m.value("ok").toBool());
         QCOMPARE(m.value("hash").toString(), QString("08ada5a7a6183aae1e09d831df6748d566095a10"));
         QCOMPARE(m.value("name").toString(), QString("Sintel 2010"));
-        QCOMPARE(m.value("trackers").toInt(), 2);
+        QCOMPARE(m.value("trackers").toArray().size(), 2);
         QVERIFY(!describeMagnet("magnet:?dn=x").value("ok").toBool());
         QVERIFY(!describeMagnet("https://example.org").value("ok").toBool());
         QVERIFY(isTorrentLink("magnet:?xt=urn:btih:abc"));

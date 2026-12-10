@@ -73,3 +73,9 @@ test("badge labels and sorts", () => {
   assert.equal(R.badgeLabel("leechers"), "Most leechers");
   assert.equal(R.sorts[0].id, "best");
 });
+
+test("hashOf reads a magnet link's hex hash", () => {
+  assert.equal(R.hashOf("magnet:?xt=urn:btih:08ADA5A7A6183AAE1E09D831DF6748D566095A10&dn=x"), "08ada5a7a6183aae1e09d831df6748d566095a10");
+  assert.equal(R.hashOf("https://example.org/t/1"), "");
+  assert.equal(R.hashOf("magnet:?xt=urn:btih:short"), "");
+});

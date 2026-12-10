@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 — 2026-12-10
+
+- **Every torrent goes in by its magnet link.** A .torrent file you open is turned into its own magnet link (made from its info hash, with its trackers); the engine reads the file first, so it still starts with its files known. A link to a .torrent on a site, and a search result that points at a site's page, go to the engine, which gets the torrent (through the search plugin that found it) and says what's in it; uQbit then adds it by its magnet link. A magnet link found in the search results for the same torrent adds its trackers. `uqbit add FILE.torrent` does the same. Engines older than qBittorrent 5.1 get the .torrent as before.
+- **Pick what to download before it starts.** The add sheet shows the torrent's folders and files with their sizes: tick or untick a file or a whole folder, and give each one a priority (Skip, Normal, High, Maximum). A magnet link's file list is asked for from peers first, through the engine, so the VPN rule holds for that too; the sheet says when no peer has answered yet, and it can still be added. The free-space line counts only the files you picked.
+- **Seeds and leeches in the add sheet** for a search result, as the site lists them; the torrent's magnet link and hash with a copy button; torrents already in your list are marked and left out.
+- **How it downloads**: first in the queue or after the others, in order (to play while it downloads), first and last pieces first.
+- **Search** marks results that are already in your list.
+- **Details**: each file has a priority too, and shows its path inside the torrent (S01/e01 and S02/e01 differ); the swarm's seeds and leeches show next to the peers you're connected to; a magnet still waiting for its details says so instead of "-1 × 0 B" and "0 files".
+- Fixes: busy spinners were drawn in the theme's border colour and barely showed; drop-downs now share one themed list and chevron; Open torrent starts in Downloads.
+
 ## 0.10.2 — 2026-12-09
 
 - **The engine no longer sees your home.** The engine's sandbox used to make your home read-only, which still let the engine (and so anything that got into it over the network) read your documents, keys and browser profiles. Now your home is hidden from it: it sees only its profile, uQbit's state folder, the download folder and the folders you added torrents to. The search plugins' sandbox is closed the same way. The list of folders from older versions is rewritten the first time the engine starts (`uqbit engine prepare`, one extra restart); nothing to do by hand.

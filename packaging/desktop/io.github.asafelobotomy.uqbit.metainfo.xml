@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.11.0" date="2026-12-10">
+      <description><p>Every torrent is added by its magnet link, and the add sheet lets you pick files and their priority, with sizes, seeds and leeches, before anything downloads.</p></description>
+    </release>
     <release version="0.10.2" date="2026-12-09">
       <description><p>The engine's sandbox hides your home: it sees only its profile, the download folder and the folders you added torrents to.</p></description>
     </release>

@@ -142,3 +142,9 @@ function sourceLine(s) {
     const k = n => n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
     return s.id + " · " + s.count + (s.count === 1 ? " result" : " results") + " · " + k(s.seeds) + (s.seeds === 1 ? " seed" : " seeds");
 }
+
+/// The torrent id in a result's magnet link (lower-case hex v1 hash), "" for other links.
+function hashOf(url) {
+    const m = /[?&]xt=urn:btih:([0-9a-fA-F]{40})(?:&|$)/.exec(String(url || ""));
+    return m ? m[1].toLowerCase() : "";
+}

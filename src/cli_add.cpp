@@ -7,6 +7,7 @@
 #include "torrentfile.h"
 
 #include <QFile>
+#include <QJsonDocument>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -49,6 +50,7 @@ int cmdAdd(QStringList args, QTextStream &out, QTextStream &err)
     struct Batch {
         QStringList urls;
         QList<Upload> files;
+        QStringList magnets; // the .torrent files' own magnet links, same order as files
     };
     QMap<QString, Batch> batches;
     for (const QString &a : args) {
@@ -68,6 +70,7 @@ int cmdAdd(QStringList args, QTextStream &out, QTextStream &err)
         const QString category = guess ? guessCategory(t.value("name").toString(), t.value("files").toArray())
                                        : fixed;
         batches[category].files.append({QFileInfo(path).fileName(), data});
+        batches[category].magnets.append(t.value("magnet").toString());
     }
     Client c(cfg.number("webui_port"), webPassword());
     const QString e = ensureEngine(c);
@@ -85,12 +88,27 @@ int cmdAdd(QStringList args, QTextStream &out, QTextStream &err)
             return fail(err, se);
     }
     for (auto it = batches.cbegin(); it != batches.cend(); ++it) {
-        const AddOptions how{folder, start, it.key(), manage};
-        const Reply r = c.wait([&](Client::Done d) { c.add(it->urls, it->files, how, d); });
-        if (!r.ok())
-            return fail(err, r.error);
-        if (r.body.trimmed().startsWith("Fails"))
-            return fail(err, "the engine didn't take it (already added, or not a torrent)");
+        AddOptions how;
+        how.folder = folder;
+        how.start = start;
+        how.category = it.key();
+        how.autoManage = manage;
+        // Every torrent goes in by its magnet link; a .torrent's file is read by the engine
+        // first (parseMetadata), so it starts with its files known.
+        QList<Reply> replies;
+        if (!it->urls.isEmpty())
+            replies << c.wait([&](Client::Done d) { c.add(it->urls, {}, how, d); });
+        for (qsizetype i = 0; i < it->files.size(); ++i)
+            replies << c.wait([&](Client::Done d) {
+                c.addMagnet(it->magnets.at(i), it->files.at(i).data, how, d);
+            });
+        for (const Reply &r : std::as_const(replies)) {
+            if (!r.ok())
+                return fail(err, r.error);
+            if (r.body.trimmed().startsWith("Fails")
+                || QJsonDocument::fromJson(r.body).object().value("failure_count").toInt() > 0)
+                return fail(err, "the engine didn't take it (already added, or not a torrent)");
+        }
         out << "added " << (it->urls.size() + it->files.size());
         if (!it.key().isEmpty())
             out << " as " << it.key();

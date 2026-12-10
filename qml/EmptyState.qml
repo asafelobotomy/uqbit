@@ -15,7 +15,7 @@ ColumnLayout {
     default property alias actions: actionRow.data
 
     spacing: 10
-    BusyIndicator {
+    Spinner {
         Layout.alignment: Qt.AlignHCenter
         visible: empty.busy
         running: empty.busy

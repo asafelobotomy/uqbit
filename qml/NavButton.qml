@@ -38,7 +38,7 @@ AbstractButton {
             font.pointSize: Theme.bodySize
             font.weight: nav.current ? Font.DemiBold : Font.Normal
         }
-        BusyIndicator {
+        Spinner {
             Layout.rightMargin: 6
             implicitWidth: 18
             implicitHeight: 18

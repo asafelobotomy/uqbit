@@ -18,6 +18,9 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.motionFast } }
     border.color: modelData.badges.indexOf("top") >= 0 ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.5)
     HoverHandler { id: hover }
+    /// The torrent is in the list already (only a magnet link says which torrent it is).
+    readonly property string hash: Results.hashOf(modelData.url)
+    readonly property bool have: hash !== "" && App.torrents.counts !== undefined && App.torrents.get(hash).name !== undefined
 
     component Badge: Rectangle {
         property string kind
@@ -65,6 +68,14 @@ Rectangle {
                     color: Theme.text
                     font.family: Theme.fontUi
                     font.pointSize: Theme.bodySize
+                }
+                Label {
+                    objectName: "haveBadge"
+                    visible: row.have
+                    text: qsTr("In your list")
+                    color: Theme.textMuted
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize - 1
                 }
                 Repeater {
                     model: row.modelData.badges

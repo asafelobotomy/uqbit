@@ -11,6 +11,7 @@
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QQuickWindow>
 #include <QTimer>
 #include <QVariantList>
@@ -40,8 +41,12 @@ class App : public QObject {
     /// {props: {...}, files: [...], trackers: [...]}.
     Q_PROPERTY(QString selected READ selected WRITE select NOTIFY selectedChanged)
     Q_PROPERTY(QVariantMap details READ details NOTIFY detailsChanged)
-    /// What's waiting in the "add" sheet: [{input, kind: magnet|file|url, name, size, files,
-    /// file_count, ok, error}].
+    /// What's waiting in the "add" sheet: [{input, kind: magnet|file|url, name, size,
+    /// size_guess, files: [{path, size, index}], file_count, files_complete, priorities (one per
+    /// file), hash, magnet, meta: ready|fetching|failed, meta_error, since, seeds, leechers,
+    /// source, category, private, ok, error}]. Every torrent is added by its magnet link: a
+    /// .torrent's is made from its info hash, a link's comes from the engine (fetchMetadata),
+    /// and a magnet's files come from peers before it is added.
     Q_PROPERTY(QVariantList pending READ pending NOTIFY pendingChanged)
     /// How private torrenting is right now: {required, interface, up, bound, protected,
     /// encryption, anonymous, blocklist: {on, loaded, updated, updating, error}}.
@@ -117,7 +122,13 @@ public:
     /// The magnet links / torrent URLs on the clipboard, through openInputs. Returns how many.
     Q_INVOKABLE int pasteLinks();
     /// Sends what's in the add sheet to `folder` (local path, "~/..." or file:// URL).
-    Q_INVOKABLE void addPending(const QString &folder, bool start);
+    /// options: {top: first in the queue, sequential, firstLast}.
+    Q_INVOKABLE void addPending(const QString &folder, bool start, const QVariantMap &options = {});
+    /// Sets the priority (0 skip, 1 normal, 6 high, 7 maximum) of some of a waiting torrent's
+    /// files, by their index in its files.
+    Q_INVOKABLE void setPendingPriority(int index, const QVariantList &files, int priority);
+    /// Asks the engine again for a waiting magnet's files (after it gave up).
+    Q_INVOKABLE void retryMetadata(int index);
     Q_INVOKABLE void dropPending(int index);
     Q_INVOKABLE void clearPending();
     /// The disk a folder (path, "~/..." or file:// URL) is on, from its nearest existing folder:
@@ -128,6 +139,8 @@ public:
     Q_INVOKABLE void recheck(const QString &hash);
     Q_INVOKABLE void reannounce(const QString &hash);
     Q_INVOKABLE void setFileWanted(int index, bool wanted);
+    /// The selected torrent's file `index`: 0 skip, 1 normal, 6 high, 7 maximum.
+    Q_INVOKABLE void setFilePriority(int index, int priority);
     Q_INVOKABLE void openFolder(const QString &hash);
     Q_INVOKABLE void copyMagnet(const QString &hash);
     Q_INVOKABLE void makeDefault();
@@ -215,7 +228,17 @@ private:
     void loadScans();
     /// Magnet links added with no category: once their files are known, they get one.
     void categorizeArrived();
-    void sendPending(const QString &folder, bool start);
+    // pending.cpp: the add sheet's torrents: metadata from the engine, and sending them.
+    void sendPending(const QString &folder, bool start, const QVariantMap &options);
+    /// Fills in what's known (already in the list, trackers from search results); false when
+    /// the same torrent is waiting already.
+    bool checkPendingItem(QVariantMap &item);
+    void fetchPendingMetadata();
+    void applyMetadata(const QString &source, const Reply &r);
+    void cancelMetadata(const QVariant &item);
+    QTimer m_metaTimer;
+    QSet<QString> m_metaAsking;
+    QString m_apiVersion;
     // adding.cpp: openInputs with what the caller already knows ({name, size, source, temp});
     // `temp` marks a .torrent uQbit downloaded itself, removed once it is sent or dropped.
     void queueInputs(const QStringList &inputs, const QVariantMap &hint);

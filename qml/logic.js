@@ -159,6 +159,13 @@ function date(secs) {
 }
 
 /// A file's name without its folders, for the files list.
+/// A file's path inside its torrent's folder: "Show/S01/e01.mkv" → "S01/e01.mkv".
+function innerPath(path) {
+    const p = String(path || "");
+    const at = p.indexOf("/");
+    return at > 0 ? p.slice(at + 1) : p;
+}
+
 function baseName(path) {
     const s = String(path || "");
     const i = s.lastIndexOf("/");
