@@ -31,7 +31,7 @@ public:
         HashRole = Qt::UserRole + 1, NameRole, StateRole, GroupRole, ProgressRole, SizeRole,
         DownloadedRole, UploadedRole, DlSpeedRole, UpSpeedRole, EtaRole, RatioRole, SeedsRole,
         PeersRole, AddedRole, SavePathRole, ContentPathRole, MagnetRole, CategoryRole,
-        CompletedOnRole,
+        CompletedOnRole, QueueRole, ForcedRole,
     };
 
     explicit TorrentModel(QObject *parent = nullptr);
@@ -56,6 +56,9 @@ public:
     /// One torrent's fields as the engine names them, plus `group` (empty map when it's gone).
     Q_INVOKABLE QVariantMap get(const QString &hash) const;
     Q_INVOKABLE int indexOf(const QString &hash) const { return int(m_rows.indexOf(hash)); }
+    /// The last few minutes of a torrent, oldest first, one sample every 2 s or so while the
+    /// window polls: {secs (before now), down, up (bytes/s), seeds, peers (connected)}.
+    Q_INVOKABLE QVariantMap history(const QString &hash) const;
     /// The hashes shown now, in order.
     QStringList rows() const { return m_rows; }
     /// Every torrent's hash, shown or not.
@@ -75,7 +78,17 @@ private:
     void relayout();
     QHash<QString, QVariantMap> m_all;
     QStringList m_rows;
+    /// Each queued torrent's place in line, 1 first (the engine's numbers can have gaps).
+    QHash<QString, int> m_rank;
     QVariantMap m_server;
+    struct Sample {
+        qint64 at; // ms since the epoch
+        double down, up;
+        int seeds, peers;
+    };
+    void record();
+    QHash<QString, QList<Sample>> m_history;
+    qint64 m_lastSample = 0;
     QString m_filter = QStringLiteral("all");
     QString m_search;
     bool m_haveFull = false;

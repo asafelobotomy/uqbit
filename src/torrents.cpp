@@ -1,5 +1,6 @@
 #include "torrents.h"
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <algorithm>
 
@@ -34,6 +35,7 @@ QHash<int, QByteArray> TorrentModel::roleNames() const
         {EtaRole, "eta"}, {RatioRole, "ratio"}, {SeedsRole, "seeds"}, {PeersRole, "peers"},
         {AddedRole, "addedOn"}, {SavePathRole, "savePath"}, {ContentPathRole, "contentPath"},
         {MagnetRole, "magnet"}, {CategoryRole, "category"}, {CompletedOnRole, "completedOn"},
+        {QueueRole, "queue"}, {ForcedRole, "forced"},
     };
 }
 
@@ -64,6 +66,9 @@ QVariant TorrentModel::data(const QModelIndex &index, int role) const
     case MagnetRole: return t.value("magnet_uri");
     case CategoryRole: return t.value("category");
     case CompletedOnRole: return t.value("completion_on").toLongLong();
+    // The place in the queue (1 first; 0 when not queued) and whether it skips the queue.
+    case QueueRole: return m_rank.value(hash);
+    case ForcedRole: return t.value("force_start").toBool();
     }
     return {};
 }
@@ -84,11 +89,30 @@ bool TorrentModel::shown(const QVariantMap &t) const
 
 void TorrentModel::relayout()
 {
+    QList<QPair<int, QString>> queued;
+    for (auto it = m_all.cbegin(); it != m_all.cend(); ++it)
+        if (it.value().value("priority").toInt() > 0)
+            queued.append({it.value().value("priority").toInt(), it.key()});
+    std::sort(queued.begin(), queued.end());
+    m_rank.clear();
+    for (int i = 0; i < queued.size(); ++i)
+        m_rank.insert(queued.at(i).second, i + 1);
     QStringList next;
     for (auto it = m_all.cbegin(); it != m_all.cend(); ++it)
         if (shown(it.value()))
             next.append(it.key());
-    std::sort(next.begin(), next.end(), [this](const QString &a, const QString &b) {
+    // Downloading: in queue order (the engine's priority, 1 first; 0 is not queued), the rest
+    // newest first.
+    const bool byQueue = m_filter == QLatin1String("downloading");
+    std::sort(next.begin(), next.end(), [this, byQueue](const QString &a, const QString &b) {
+        if (byQueue) {
+            const int qa = m_all.value(a).value("priority").toInt();
+            const int qb = m_all.value(b).value("priority").toInt();
+            if ((qa > 0) != (qb > 0))
+                return qa > 0;
+            if (qa != qb)
+                return qa < qb;
+        }
         const qint64 ta = m_all.value(a).value("added_on").toLongLong();
         const qint64 tb = m_all.value(b).value("added_on").toLongLong();
         return ta != tb ? ta > tb : a < b;
@@ -140,13 +164,50 @@ qint64 TorrentModel::apply(const QJsonObject &md)
         }
     }
     m_haveFull = m_haveFull || full;
+    record();
     relayout();
     emit countsChanged();
     return md.value("rid").toInteger();
 }
 
+// About 6 minutes at one sample every 2 s.
+static constexpr int kSamples = 180;
+static constexpr qint64 kEveryMs = 1900;
+
+void TorrentModel::record()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (now - m_lastSample < kEveryMs)
+        return;
+    m_lastSample = now;
+    for (auto it = m_history.begin(); it != m_history.end();)
+        it = m_all.contains(it.key()) ? std::next(it) : m_history.erase(it);
+    for (auto it = m_all.cbegin(); it != m_all.cend(); ++it) {
+        QList<Sample> &list = m_history[it.key()];
+        list.append({now, it.value().value("dlspeed").toDouble(), it.value().value("upspeed").toDouble(),
+                     it.value().value("num_seeds").toInt(), it.value().value("num_leechs").toInt()});
+        if (list.size() > kSamples)
+            list.remove(0, list.size() - kSamples);
+    }
+}
+
+QVariantMap TorrentModel::history(const QString &hash) const
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QVariantList secs, down, up, seeds, peers;
+    for (const Sample &s : m_history.value(hash)) {
+        secs << double(now - s.at) / 1000.0;
+        down << s.down;
+        up << s.up;
+        seeds << s.seeds;
+        peers << s.peers;
+    }
+    return {{"secs", secs}, {"down", down}, {"up", up}, {"seeds", seeds}, {"peers", peers}};
+}
+
 void TorrentModel::clear()
 {
+    m_history.clear();
     m_all.clear();
     m_server.clear();
     m_haveFull = false;
@@ -178,8 +239,10 @@ void TorrentModel::setSearch(const QString &s)
 QVariantMap TorrentModel::get(const QString &hash) const
 {
     QVariantMap t = m_all.value(hash);
-    if (!t.isEmpty())
+    if (!t.isEmpty()) {
         t.insert("group", stateGroup(t.value("state").toString()));
+        t.insert("queue_rank", m_rank.value(hash));
+    }
     return t;
 }
 

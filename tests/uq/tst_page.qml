@@ -30,7 +30,11 @@ Item {
                             { key: "import_plugins", value: true }, { key: "auto_management", value: false },
                             { key: "auto_category", value: true }, { key: "scan_downloads", value: true },
                             { key: "when_threat", value: "stop" }, { key: "tracker_sources", value: "ngosang-best" },
-                            { key: "trackers_existing", value: true }] } },
+                            { key: "trackers_existing", value: true }, { key: "slow_download_limit", value: 1024 },
+                            { key: "slow_upload_limit", value: 128 }, { key: "slow_schedule", value: true },
+                            { key: "slow_from", value: "08:00" }, { key: "slow_to", value: "20:00" },
+                            { key: "slow_days", value: "weekdays" }, { key: "skip_files", value: true },
+                            { key: "skip_patterns", value: "*.lnk, *.scr" }] } },
                 status: { code: 0, output: { engine: "running", vpn: { required: false, interface: null, up: false, bound: false },
                           protected: false, blocklist: { on: true, path: "/x/blocklist.p2p", updated: "2026-11-21T23:18:47Z" },
                           scan: { enabled: true, scanner: "oysterav", scanner_title: "oysterAV", scanned: 3, threats: 0 },
@@ -46,6 +50,7 @@ Item {
                 list: { code: 0, output: { running: true, torrents: [{ state: "downloading", progress: 0.5 }] } },
                 "config-set": { code: 0, output: "ok" },
                 "config-reset": { code: 0, output: "ok" },
+                "skip-set": { code: 0, output: "ok" },
                 "default-set": { code: 0, output: { default: true } },
                 "engine-start": { code: 0, output: { running: true } },
                 "engine-stop": { code: 0, output: { running: false } }
@@ -216,6 +221,32 @@ Item {
             save.clicked();
             tryVerify(() => fake.calls.some(c => c[1] === "config-set"));
             compare(fake.calls.find(c => c[1] === "config-set")[2], ["download_limit", "2048"]);
+        }
+
+        function test_slow_mode_schedule() {
+            openTab("Transfers");
+            tryVerify(() => label("Slow from 08:00 to 20:00, on weekdays.") !== null);
+            const from = find(loader.item, i => i.objectName === "slow_from-field");
+            tryCompare(from, "text", "08:00");
+            from.text = "7:30";
+            const save = find(loader.item, i => i.objectName === "slow_from-save");
+            tryVerify(() => save.enabled);
+            save.clicked();
+            tryVerify(() => fake.calls.some(c => c[1] === "config-set"));
+            compare(fake.calls.find(c => c[1] === "config-set")[2], ["slow_from", "07:30"]);
+            from.text = "25:00";
+            verify(!save.enabled, "not a time");
+        }
+
+        function test_skip_list() {
+            const field = () => find(loader.item, i => i.objectName === "skip_patterns-field");
+            tryVerify(() => field() !== null && field().text === "*.lnk, *.scr");
+            field().text = "*.lnk ,*.scr,*sample*";
+            const save = find(loader.item, i => i.objectName === "skip_patterns-save");
+            tryVerify(() => save.enabled);
+            save.clicked();
+            tryVerify(() => fake.calls.some(c => c[1] === "skip-set"));
+            compare(fake.calls.find(c => c[1] === "skip-set")[2], ["*.lnk, *.scr, *sample*"]);
         }
 
         function test_folders() {

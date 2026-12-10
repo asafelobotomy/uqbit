@@ -155,3 +155,29 @@ test("innerPath drops the torrent's own folder", () => {
   assert.equal(L.innerPath("single.iso"), "single.iso");
   assert.equal(L.innerPath(""), "");
 });
+
+test("queue pill and limits line", () => {
+  assert.equal(L.statePill("queuedDL", 0.2, 3, false), "Queued #3");
+  assert.equal(L.statePill("queuedDL", 0.2, 0, false), "Queued");
+  assert.equal(L.statePill("forcedDL", 0.2, 0, true), "Downloading (forced)");
+  assert.equal(L.statePill("forcedUP", 1, 0, true), "Seeding (forced)");
+  assert.equal(L.statePill("downloading", 0.2, 2, false), "Downloading");
+  assert.equal(L.limitsLine({ download: 0, upload: 0, ratio: -2, minutes: -2 }), "As in Settings");
+  assert.equal(L.limitsLine({ download: 500, upload: 50, ratio: 2, minutes: -2 }),
+               "Down 500 KiB/s, up 50 KiB/s, seeds to ratio 2");
+  assert.equal(L.limitsLine({ download: 0, upload: 0, ratio: -1, minutes: 90 }),
+               "No ratio limit, seeds for 1 h 30 min");
+  assert.equal(L.limitsLine({ download: 0, upload: 0, ratio: 1.5, minutes: -1 }),
+               "Seeds to ratio 1.5, no time limit");
+  assert.equal(L.minutesWords(120), "2 h");
+  assert.equal(L.minutesWords(45), "45 min");
+});
+
+test("graph scale", () => {
+  assert.equal(L.graphTop([], "speed"), 10 * 1024);
+  assert.equal(L.graphTop([0, 3, 2], "count"), 5);
+  assert.equal(L.graphTop([0, 12], "count"), 20);
+  assert.equal(L.graphTop([150000, 90000], "speed"), 200 * 1024);
+  assert.equal(L.graphTop([500 * 1024], "speed"), 500 * 1024);
+  assert.equal(L.graphTop([3 * 1024 * 1024], "speed"), 5000 * 1024);
+});

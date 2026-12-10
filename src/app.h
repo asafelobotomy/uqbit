@@ -141,6 +141,17 @@ public:
     Q_INVOKABLE void setFileWanted(int index, bool wanted);
     /// The selected torrent's file `index`: 0 skip, 1 normal, 6 high, 7 maximum.
     Q_INVOKABLE void setFilePriority(int index, int priority);
+    /// Moves torrents in the download queue: "top", "up", "down" or "bottom".
+    Q_INVOKABLE void moveInQueue(const QStringList &hashes, const QString &where);
+    /// Runs torrents whatever the queue's limits say (on), or puts them back in it.
+    Q_INVOKABLE void setForceStart(const QStringList &hashes, bool on);
+    /// A torrent's own limits: {download, upload (KiB/s, 0 none), ratio, minutes (-2 the
+    /// settings' default, -1 none), action (default|stop|remove), forced, queue (0 not queued)}.
+    Q_INVOKABLE QVariantMap limitsOf(const QString &hash) const;
+    /// Changes some of a torrent's limits (the keys limitsOf gives).
+    Q_INVOKABLE void setLimits(const QString &hash, const QVariantMap &limits);
+    /// Slow mode: the engine's alternative speed limits (slow_download_limit, ...).
+    Q_INVOKABLE void setSlowMode(bool on);
     Q_INVOKABLE void openFolder(const QString &hash);
     Q_INVOKABLE void copyMagnet(const QString &hash);
     Q_INVOKABLE void makeDefault();
@@ -234,6 +245,8 @@ private:
     /// the same torrent is waiting already.
     bool checkPendingItem(QVariantMap &item);
     void fetchPendingMetadata();
+    /// Sets the files skip_patterns matches to Skip ({skipped_names: how many}).
+    void skipByName(QVariantMap &item) const;
     void applyMetadata(const QString &source, const Reply &r);
     void cancelMetadata(const QVariant &item);
     QTimer m_metaTimer;

@@ -14,6 +14,8 @@
 | `src/engine` (sandbox) | the systemd drop-in listing the folders the engine may write |
 | `src/app`, `src/single`, `src/protect`, `src/search` | the `App` QML singleton (protect: VPN binding loop; search: search API and plugins); one window per session over D-Bus |
 | `src/pending`, `src/client_meta` | the add sheet's torrents: every one added by its magnet link (a .torrent's made from its hash; links and search pages via the engine's `torrents/fetchMetadata`), files and priorities (`filePriorities`), `parseMetadata` before a .torrent's magnet; engines before API 2.11.9 get the file |
+| `src/speedlimits`, `src/torrentops`, `src/cli_slow` | slow mode (alternative limits + scheduler prefs), the skip list (`excluded_file_names`, and Skip in the add sheet), one torrent's limits (`setShareLimits` needs `shareLimitsMode` and `shareLimitAction` on qBt 5.2+), queue moves and force start |
+| `qml/StatGraph`, `TorrentModel::history` | the Details graphs: ~6 min of samples per torrent, kept while the window polls |
 | `qml/AddSheet`, `AddItemRow`, `ContentPicker`, `filetree.js` | the add sheet; the file tree and its helpers are Node-tested (`tests/gui/filetree.test.mjs`) |
 | `tests/rig` | a live swarm on 127.0.0.1 (tracker, seeder, fake search plugin) to drive the add sheet by hand under Xvfb |
 | `src/searchadd` | adding a search result through the add sheet: the plugin's nova2dl.py turns a page link into a .torrent (in `<state>/fetch`, sandboxed with systemd-run when the engine unit runs), else search/downloadTorrent |

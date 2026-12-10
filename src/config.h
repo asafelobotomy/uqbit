@@ -15,6 +15,15 @@ namespace uqbit {
 inline constexpr auto kDefaultBlocklist =
     "https://raw.githubusercontent.com/Naunter/BT_BlockLists/master/bt_blocklists.gz";
 
+/// Files no torrent should bring onto a Linux desktop unasked: Windows shortcuts and scripts
+/// that run when opened, web shortcuts, and .desktop launchers posing as videos.
+inline constexpr auto kDefaultSkipPatterns =
+    "*.lnk, *.scr, *.pif, *.vbs, *.vbe, *.hta, *.cpl, *.url, *.desktop";
+/// A 24-hour time, "08:00".
+inline constexpr auto kClockPattern = "^([01][0-9]|2[0-3]):[0-5][0-9]$";
+/// slow_days' choices, in the engine's order (scheduler_days 0-9).
+QStringList slowDayChoices();
+
 struct Key {
     QString name;
     QString type;        // "bool", "choice", "int" or "text"

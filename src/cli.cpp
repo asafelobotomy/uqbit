@@ -33,6 +33,8 @@ static const char *kUsage =
     "  uqbit list [--json]                 the torrents, newest first\n"
     "  uqbit status [--json]               speeds, counts and whether the VPN protects them\n"
     "  uqbit pause-all | resume-all        stop or start every torrent\n"
+    "  uqbit slow on|off|toggle|status [--json]\n"
+    "                                      slow mode: the slow_* speed limits\n"
     "  uqbit show                          open the window\n"
     "  uqbit blocklist status|update [--json]\n"
     "                                      the peer blocklist; update downloads it now\n"
@@ -59,7 +61,7 @@ bool isCliCommand(const QStringList &argsIn)
     if (args.isEmpty())
         return false;
     static const QStringList cmds = {"config",    "default",   "engine",    "add",
-                                     "list",      "status",    "pause-all", "resume-all",
+                                     "list",      "status",    "pause-all", "resume-all", "slow",
                                      "show",      "blocklist", "trackers",  "plugins", "notify-finished",
                                      "scan",      "finished",  "finished-run",
                                      "--version", "-V",        "--help",    "-h"};
@@ -366,6 +368,8 @@ int runCli(const QStringList &argsIn, QTextStream &out, QTextStream &err)
         return cmdStatus(asJson, out, err);
     if ((cmd == "pause-all" || cmd == "resume-all") && args.size() == 1)
         return cmdAll(cmd == "resume-all", out, err);
+    if (cmd == "slow")
+        return cmdSlow(args, asJson, out, err);
     if (cmd == "show" && args.size() == 1)
         return cmdShow(err);
     if (cmd == "blocklist")

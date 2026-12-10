@@ -198,6 +198,27 @@ Rectangle {
                         font.family: Theme.fontUi
                         font.pointSize: Theme.smallSize
                     }
+                    IconButton {
+                        objectName: "slowMode"
+                        size: 26
+                        iconName: "slow"
+                        active: side.server.use_alt_speed_limits === true
+                        tint: Theme.textMuted
+                        tip: active ? qsTr("Slow mode is on: click for full speed")
+                                    : qsTr("Slow mode: download and upload at the slow limits in Settings")
+                        onClicked: App.setSlowMode(!active)
+                    }
+                }
+                Label {
+                    objectName: "slowLine"
+                    visible: side.server.use_alt_speed_limits === true
+                    text: qsTr("Slow mode: at most %1 down, %2 up").arg(Logic.speed(side.server.dl_rate_limit) || qsTr("any"))
+                                                                     .arg(Logic.speed(side.server.up_rate_limit) || qsTr("any"))
+                    color: Theme.accent
+                    font.family: Theme.fontUi
+                    font.pointSize: Theme.smallSize
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
                 Label {
                     visible: side.server.free_space_on_disk !== undefined
