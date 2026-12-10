@@ -36,3 +36,7 @@ files = ["src/uqhandoff.h", "src/uqhandoff.cpp"]
 [uq-copy]
 version = "1.0.0"
 files = ["qml/UqCopy.qml"]
+
+[uq-qtapp]
+version = "1.0.0"
+files = ["src/uqsettings.h", "src/uqsettings.cpp", "src/uqmimeapps.h", "src/uqmimeapps.cpp"]
