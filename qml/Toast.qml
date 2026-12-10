@@ -1,36 +1,39 @@
+// uq-qml 1.0.0
+// A short message at the bottom of the window that fades out by itself: `toast.show(text)`. One
+// that says something failed has a "Copy to clipboard" button (UqCopy, from uq-copy) and stays
+// while the pointer is on it.
 import QtQuick
 import QtQuick.Controls
-import Uqbit
 
-// A short message at the bottom ("Added to ~/Downloads") that fades by itself. One that says
-// something failed has a "Copy to clipboard" button, and stays while the pointer is on it.
 Rectangle {
     id: toast
     function show(text) {
         label.text = text;
-        toast.opacity = 1;
+        opacity = 1;
         hide.restart();
     }
-
-    // "Couldn't change that file: …", "The plugin change failed: …", "<name>: <error>".
-    readonly property bool failure: /^(Couldn't|Can't)|failed|: /.test(label.text)
-
-    width: Math.min(label.implicitWidth + 32 + (failure ? copy.width + 8 : 0), parent ? parent.width - 40 : 600)
+    readonly property string text: label.text
+    parent: Overlay.overlay
+    anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
+    y: parent ? parent.height - height - 48 : 0
+    z: 100
+    // "Couldn't save: …", "The plugin change didn't work", "The export failed", "<name>: <error>".
+    readonly property bool failure: /^(Couldn't|Can't)|failed|didn't|: /.test(label.text)
+    width: Math.min(label.implicitWidth + 32 + (failure ? copy.width + 8 : 0), (parent ? parent.width : 400) - 40)
     height: label.implicitHeight + 18
-    radius: Math.min(Theme.radius + 4, height / 2)
+    radius: Theme.radius
     color: Theme.overlay
-    border.color: Qt.alpha(Theme.border, 0.6)
+    border.color: Theme.border
     opacity: 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Theme.motionSlow; easing.type: Theme.easing } }
-
     HoverHandler { id: hover }
     Label {
         id: label
         anchors.verticalCenter: parent.verticalCenter
         x: 16
         width: Math.min(implicitWidth, toast.width - 32 - (toast.failure ? copy.width + 8 : 0))
-        elide: Text.ElideMiddle
+        wrapMode: Text.Wrap
         color: Theme.text
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize
@@ -45,7 +48,7 @@ Rectangle {
     }
     Timer {
         id: hide
-        interval: toast.failure ? 6000 : 2600
+        interval: toast.failure ? 6000 : 3500
         onTriggered: hover.hovered ? restart() : (toast.opacity = 0)
     }
 }

@@ -18,7 +18,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 # Everything that needs no window: settings, the engine, the Web API client, the torrent list,
 # .torrent/magnet parsing, the default app, the CLI. The tests use only this.
 add_library(uqbit_core STATIC
-    src/config.cpp src/config.h
+    src/config.cpp src/uqsettings.cpp src/uqsettings.h src/uqmimeapps.cpp src/uqmimeapps.h src/config.h
     src/engine.cpp src/engine.h
     src/client.cpp src/client_meta.cpp src/client.h src/speedlimits.cpp src/speedlimits.h
     src/torrents.cpp src/torrents.h
@@ -32,6 +32,7 @@ add_library(uqbit_core STATIC
     src/trackers.cpp src/trackers.h src/trackersync.cpp src/trackersources.h
     src/categories.cpp src/categories.h
     src/scan.cpp src/scan.h
+    src/uqhandoff.cpp src/uqhandoff.h
     src/plugins.cpp src/plugins.h
     src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_slow.cpp src/cli_trackers.cpp src/cli_plugins.cpp
     src/cli_add.cpp src/cli_scan.cpp
