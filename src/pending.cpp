@@ -6,6 +6,7 @@
 // While the sheet is open uQbit keeps asking (torrents/fetchMetadata) until the files are known,
 // so they can be picked and given priorities before anything downloads.
 #include "app.h"
+#include "speedlimits.h"
 #include "categories.h"
 #include "torrentfile.h"
 
@@ -81,8 +82,25 @@ bool App::checkPendingItem(QVariantMap &item)
     if (!item.contains("priorities")) {
         const QVariantList files = item.value("files").toList();
         item.insert("priorities", QVariantList(files.size(), 1));
+        skipByName(item);
     }
     return true;
+}
+
+void App::skipByName(QVariantMap &item) const
+{
+    // skip_patterns: the engine skips these too, but the sheet shows it and lets it be undone.
+    const QStringList patterns = skipPatterns(m_config);
+    const QVariantList files = item.value("files").toList();
+    QVariantList p = item.value("priorities").toList();
+    int skipped = 0;
+    for (int i = 0; i < files.size() && i < p.size(); ++i)
+        if (skippedByName(files.at(i).toMap().value("path").toString(), patterns)) {
+            p[i] = 0;
+            ++skipped;
+        }
+    item.insert("priorities", p);
+    item.insert("skipped_names", skipped);
 }
 
 void App::fetchPendingMetadata()
@@ -187,6 +205,7 @@ void App::applyMetadata(const QString &source, const Reply &r)
     item.insert("file_count", int(files.size()));
     item.insert("files_complete", true);
     item.insert("priorities", priorities);
+    skipByName(item);
     item.insert("private", info.value("private").toBool());
     item.insert("meta", "ready");
     if (m_config.boolean("auto_category") && item.value("category").toString().isEmpty())
@@ -261,10 +280,12 @@ void App::sendPending(const QString &folder, bool start, const QVariantMap &opti
                 continue;
             one.torrent = f.readAll();
         }
-        // Priorities only when every file is known and one of them was changed.
+        // Priorities only when every file is known and one of them was changed (or the skip
+        // list matched one: what was picked then wins over the engine's own skipping).
         const QVariantList p = item.value("priorities").toList();
         if (item.value("files_complete").toBool() && p.size() == item.value("file_count").toInt()
-            && std::any_of(p.begin(), p.end(), [](const QVariant &x) { return x.toInt() != 1; }))
+            && (item.value("skipped_names").toInt() > 0
+                || std::any_of(p.begin(), p.end(), [](const QVariant &x) { return x.toInt() != 1; })))
             for (const QVariant &x : p)
                 one.priorities << x.toInt();
         const QString hash = item.value("hash").toString().toLower();

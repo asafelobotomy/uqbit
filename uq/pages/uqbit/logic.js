@@ -248,3 +248,27 @@ function scanLine(result) {
         return by + (s.threats === 1 ? "1 download has a threat: uQbit's window says which." : s.threats + " downloads have a threat: uQbit's window says which.");
     return by + (s.scanned > 0 ? s.scanned + " scanned, no threats." : "Nothing scanned yet.");
 }
+
+/// A typed 24-hour time, "8:30" -> "08:30"; null when it isn't one.
+function cleanClock(text) {
+    const m = /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/.exec(String(text || "").trim());
+    return m ? (m[1].length === 1 ? "0" + m[1] : m[1]) + ":" + m[2] : null;
+}
+
+/// A typed skip list: names separated by commas, tidied ("*.lnk ,*.scr" -> "*.lnk, *.scr");
+/// null when it can't be stored (empty: the switch turns skipping off; each needs a * ? or .).
+function cleanPatterns(text) {
+    const parts = String(text || "").split(",").map(p => p.trim()).filter(p => p !== "");
+    const out = parts.join(", ");
+    return out !== "" && out.length <= 1900 && /^[A-Za-z0-9*?._][A-Za-z0-9*?._ ,()+@'!&-]*$/.test(out)
+           && /[*?.]/.test(out) ? out : null;
+}
+
+/// What slow mode's schedule says, for the line under it.
+function slowLine(values) {
+    if (!values || values.slow_schedule !== true)
+        return "Off: slow mode only runs when you turn it on (uQbit's speed button, or uqbit slow on).";
+    const days = { every_day: "every day", weekdays: "on weekdays", weekends: "at weekends" };
+    const d = days[values.slow_days] || "on " + String(values.slow_days || "").replace(/^./, c => c.toUpperCase()) + "s";
+    return "Slow from " + values.slow_from + " to " + values.slow_to + ", " + d + ".";
+}

@@ -24,6 +24,9 @@ void applyToEngine(const Config &cfg);
 
 int cmdStatus(bool asJson, QTextStream &out, QTextStream &err);
 int cmdAll(bool start, QTextStream &out, QTextStream &err);
+int cmdSlow(const QStringList &args, bool asJson, QTextStream &out, QTextStream &err);
+/// Whether slow mode is on: 1, 0, or -1 when the engine doesn't say.
+int slowMode(Client &c);
 int cmdShow(QTextStream &err);
 int cmdBlocklist(const QStringList &args, bool asJson, QTextStream &out, QTextStream &err);
 int cmdTrackers(const QStringList &args, bool asJson, QTextStream &out, QTextStream &err);

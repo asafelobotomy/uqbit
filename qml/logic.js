@@ -266,3 +266,60 @@ function storageLine(size, guess, disk) {
     return { text: (guess ? "About " : "") + bytes(size) + " to download · " + free
                    + (short ? ". It won't fit." : ""), short: short };
 }
+
+/// The state pill of a torrent in the list: "Queued #3" for one waiting its turn, "Forced"
+/// for one that skips the queue, else stateLabel.
+function statePill(state, progress, queue, forced) {
+    if ((state === "queuedDL" || state === "queuedUP") && Number(queue) > 0)
+        return "Queued #" + queue;
+    if (forced && (state === "forcedDL" || state === "forcedUP" || state === "forcedMetaDL"))
+        return state === "forcedUP" ? "Seeding (forced)" : "Downloading (forced)";
+    return stateLabel(state, progress);
+}
+
+/// A torrent's own limits in one line ({download, upload in KiB/s; ratio, minutes: -2 the
+/// settings' default, -1 none; action}).
+function limitsLine(l) {
+    if (!l)
+        return "";
+    const parts = [];
+    if (Number(l.download) > 0)
+        parts.push("down " + l.download + " KiB/s");
+    if (Number(l.upload) > 0)
+        parts.push("up " + l.upload + " KiB/s");
+    if (Number(l.ratio) >= 0)
+        parts.push("seeds to ratio " + Number(l.ratio).toFixed(2).replace(/\.?0+$/, ""));
+    else if (Number(l.ratio) === -1)
+        parts.push("no ratio limit");
+    if (Number(l.minutes) >= 0)
+        parts.push("seeds for " + minutesWords(l.minutes));
+    else if (Number(l.minutes) === -1)
+        parts.push("no time limit");
+    if (parts.length === 0)
+        return "As in Settings";
+    const text = parts.join(", ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/// 90 -> "1 h 30 min", 45 -> "45 min", 0 -> "0 min".
+function minutesWords(m) {
+    const n = Math.max(0, Math.round(Number(m) || 0));
+    if (n < 60)
+        return n + " min";
+    const h = Math.floor(n / 60), r = n % 60;
+    return r === 0 ? h + " h" : h + " h " + r + " min";
+}
+
+/// The top of a graph's scale: just above the highest value, on a round step (1, 2, 5 × 10ⁿ;
+/// in KiB/s for speeds), at least 10 KiB/s for speeds and 4 for counts.
+function graphTop(values, kind) {
+    const unit = kind === "speed" ? 1024 : 1;
+    let max = kind === "speed" ? 10 : 4;
+    for (const v of values || [])
+        max = Math.max(max, (Number(v) || 0) / unit);
+    const p = Math.pow(10, Math.floor(Math.log10(max)));
+    for (const m of [1, 2, 5, 10])
+        if (m * p >= max)
+            return m * p * unit;
+    return 10 * p * unit;
+}

@@ -247,14 +247,19 @@ ApplicationWindow {
             Layout.rightMargin: 16
             visible: App.selected !== "" && win.ready && win.view === "torrents"
             onRemoveRequested: (hash, name) => removeDialog.ask(hash, name)
+            onLimitsRequested: (hash, name) => limitsDialog.ask(hash, name)
         }
     }
 
     Menu {
         id: rowMenu
         delegate: UqMenuItem {}
-        readonly property var t: App.torrents.get(App.selected)
+        // Read when it opens: its place in the queue may have changed since it was selected.
+        property var t: ({})
+        onAboutToShow: t = App.torrents.get(App.selected)
         readonly property bool running: Logic.isRunning(t.group)
+        // In the engine's queue (it has a place there): it can be moved or forced to start.
+        readonly property bool queued: (t.priority || 0) > 0
         UqMenuItem {
             text: rowMenu.running ? qsTr("Stop") : qsTr("Start")
             onTriggered: App.setRunning([App.selected], !rowMenu.running)
@@ -263,6 +268,18 @@ ApplicationWindow {
         UqMenuItem { text: qsTr("Copy magnet link"); onTriggered: App.copyMagnet(App.selected) }
         UqMenuItem { text: qsTr("Check the files again"); onTriggered: App.recheck(App.selected) }
         UqMenuItem { text: qsTr("Ask for more peers"); onTriggered: App.reannounce(App.selected) }
+        UqMenuItem { text: qsTr("Limits…"); onTriggered: limitsDialog.ask(App.selected, win.selectedName()) }
+        MenuSeparator { visible: rowMenu.queued }
+        UqMenuItem { text: qsTr("First in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "top") }
+        UqMenuItem { text: qsTr("Up in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "up") }
+        UqMenuItem { text: qsTr("Down in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "down") }
+        UqMenuItem { text: qsTr("Last in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "bottom") }
+        UqMenuItem {
+            text: rowMenu.t.force_start ? qsTr("Back in the queue") : qsTr("Start now, skip the queue")
+            visible: rowMenu.queued || rowMenu.t.force_start === true
+            height: visible ? implicitHeight : 0
+            onTriggered: App.setForceStart([App.selected], !rowMenu.t.force_start)
+        }
         UqMenuItem {
             text: qsTr("Scan for viruses")
             enabled: (App.scanner.kind || "") !== ""
@@ -282,6 +299,7 @@ ApplicationWindow {
 
     AddSheet { id: addSheet }
     RemoveDialog { id: removeDialog }
+    LimitsDialog { id: limitsDialog }
     LinkDialog { id: linkDialog }
     PluginsSheet { id: pluginsSheet }
     PrivacySheet { id: privacySheet }

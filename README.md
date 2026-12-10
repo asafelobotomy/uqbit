@@ -26,7 +26,12 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
   Seeding, Finished, Stopped and Errors, with search. Totals and free space at the bottom left.
 - **Details**: start or stop, open the folder, copy the magnet link, check the files again,
   remove (with or without the files), pick which files to download and their priority, the
-  swarm's seeds and leeches, trackers.
+  swarm's seeds and leeches, trackers, its place in the queue (move it, or start it now), its
+  own speed and seeding limits, and graphs of the last few minutes' speed, seeds and peers.
+- **Slow mode**: one button swaps the speed limits for slower ones, by hand or on a schedule
+  (`uqbit slow on|off|toggle|status`).
+- **Skip risky files**: Windows shortcuts and scripts, web shortcuts and .desktop launchers in a
+  torrent are set to Skip when it's added (the list is yours to change).
 - **Keeps seeding after the window closes** (or not: a setting), and can start the engine at
   login through a systemd user service (`uqbit-engine.service`).
 - **Notifies you when a download finishes**, even with the window closed (the engine runs
@@ -66,7 +71,7 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
   and resume all.
 - **uQ Settings page** (Apps › Torrents): default app, engine status with start and stop,
   tabs for General (default app, engine, adding), Startup (login, tray), Folders (save,
-  unfinished, watched), Transfers (queue, seeding, speed) and Privacy (VPN, encryption,
+  unfinished, watched), Transfers (queue, seeding, speed, slow mode) and Privacy (VPN, encryption,
   blocklist).
 
 ![Search](docs/screenshots/search.png)
@@ -110,6 +115,7 @@ uqbit default status [--json]         does uQbit open .torrent files and magnet 
 uqbit default set
 uqbit status [--json]                 engine, speeds, counts, VPN and privacy (what uQ polls)
 uqbit pause-all | resume-all
+uqbit slow on|off|toggle|status [--json]   slow mode (slow_download_limit, slow_upload_limit)
 uqbit show                            open the window
 uqbit blocklist status|update [--json]
 uqbit trackers status|update|sync [--json]  the tracker lists public torrents are kept in sync with
@@ -128,7 +134,10 @@ Folder settings: `incomplete_folder`, `watch_folder` (empty = off), `content_lay
 space-separated: ngosang-best, ngosang-all, ngosang-https, ngosang-ip, xiu2-best, xiu2-all,
 newtrackon-stable, adysec-best), `tracker_lists` (up to 10 https:// links, space-separated),
 `trackers_existing` (also keep the torrents already added in sync); refreshed daily. Categories:
-`auto_category`, `auto_management`. Virus scan: `scan_downloads`, `when_threat` (stop/warn). `uqbit config show` lists every setting with its help.
+`auto_category`, `auto_management`. Slow mode: `slow_download_limit`, `slow_upload_limit`
+(KiB/s), `slow_schedule`, `slow_from`, `slow_to` (HH:MM), `slow_days` (every_day, weekdays,
+weekends, monday … sunday). Skipped files: `skip_files`, `skip_patterns` (comma-separated,
+`*` and `?` wildcards). Virus scan: `scan_downloads`, `when_threat` (stop/warn). `uqbit config show` lists every setting with its help.
 
 Privacy settings: `vpn_only`, `vpn_interface` (empty = find it), `encryption`
 (require/prefer/allow), `anonymous_mode`, `blocklist`, `blocklist_url`.

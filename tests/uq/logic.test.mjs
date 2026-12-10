@@ -41,9 +41,11 @@ test("manifest: the value pattern takes what the page sends and nothing that sta
   const set = manifest.command.find((c) => c.id === "config-set");
   const value = new RegExp(set.args[1].pattern);
   for (const ok of ["true", "false", "0", "1000000", "~/Downloads", "/data/My Torrents", "warn", "stop",
-                    "ngosang-best", "ngosang-best xiu2-all newtrackon-stable adysec-best"])
+                    "ngosang-best", "ngosang-best xiu2-all newtrackon-stable adysec-best",
+                    "08:30", "every_day", "wednesday", "*.lnk, *.scr, *.pif, *.vbs, *.vbe, *.hta, *.cpl, *.url, *.desktop",
+                    "*sample*"])
     assert.ok(value.test(ok), ok);
-  for (const bad of ["-rf", "en;rm", "relative/dir", "~/a\nb", "12345678"])
+  for (const bad of ["-rf", "en;rm", "relative/dir", "~/a\nb", "12345678", "24:00", "*.lnk;rm"])
     assert.ok(!value.test(bad), bad);
 });
 
@@ -170,4 +172,20 @@ test("the virus scan line", () => {
   assert.equal(line({ scanner: "clamav", scanner_title: "ClamAV", scanned: 4, threats: 0 }), "Scanned by ClamAV (oysterAV isn't installed). 4 scanned, no threats.");
   assert.match(line({ scanner: "oysterav", scanner_title: "oysterAV", scanned: 4, threats: 1 }), /1 download has a threat/);
   assert.match(line({ scanner: "oysterav", scanner_title: "oysterAV", scanned: 4, threats: 2 }), /2 downloads have a threat/);
+});
+
+test("cleanClock, cleanPatterns, slowLine", () => {
+  assert.equal(L.cleanClock("8:30"), "08:30");
+  assert.equal(L.cleanClock(" 23:59 "), "23:59");
+  assert.equal(L.cleanClock("24:00"), null);
+  assert.equal(L.cleanClock("8.30"), null);
+  assert.equal(L.cleanPatterns("*.lnk ,*.scr,, *sample* "), "*.lnk, *.scr, *sample*");
+  assert.equal(L.cleanPatterns(""), null);
+  assert.equal(L.cleanPatterns("-rf"), null);
+  assert.equal(L.cleanPatterns("a\nb"), null);
+  assert.match(L.slowLine({ slow_schedule: false }), /^Off/);
+  assert.equal(L.slowLine({ slow_schedule: true, slow_from: "08:00", slow_to: "20:00", slow_days: "weekdays" }),
+               "Slow from 08:00 to 20:00, on weekdays.");
+  assert.equal(L.slowLine({ slow_schedule: true, slow_from: "01:00", slow_to: "07:00", slow_days: "sunday" }),
+               "Slow from 01:00 to 07:00, on Sundays.");
 });

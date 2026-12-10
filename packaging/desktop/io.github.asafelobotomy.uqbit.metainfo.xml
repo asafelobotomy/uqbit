@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.12.0" date="2026-12-10">
+      <description><p>Queue order and force start, each torrent's own speed and seeding limits, slow mode with a schedule, a skip list for risky files, and live speed and peer graphs in Details.</p></description>
+    </release>
     <release version="0.11.0" date="2026-12-10">
       <description><p>Every torrent is added by its magnet link, and the add sheet lets you pick files and their priority, with sizes, seeds and leeches, before anything downloads.</p></description>
     </release>

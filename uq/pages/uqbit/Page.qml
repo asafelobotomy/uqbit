@@ -239,6 +239,25 @@ SettingsPage {
                 enabled: page.ready
                 onChosen: v => page.setKey("notify_finished", Logic.boolArg(v))
             }
+            SwitchRow {
+                settingId: "skip_files"
+                label: "Skip risky files"
+                help: "Files matching the skip list are set to Skip when a torrent is added: Windows shortcuts and scripts, web shortcuts and .desktop launchers posing as videos. They can still be ticked in uQbit's add sheet."
+                highlight: page.highlight
+                value: page.value("skip_files") === true
+                enabled: page.ready
+                onChosen: v => page.setKey("skip_files", Logic.boolArg(v))
+            }
+            TextRow {
+                visible: page.value("skip_files") === true
+                page: page
+                key: "skip_patterns"
+                label: "Skip list"
+                placeholder: "*.lnk, *.scr, *sample*"
+                fieldWidth: 320
+                tip: "Names separated by commas; * matches anything and ? one character. A folder that matches is skipped whole."
+                clean: Logic.cleanPatterns
+            }
         }
 
         ScanCard { page: page }
@@ -282,24 +301,7 @@ SettingsPage {
 
         TrackersCard { page: page }
 
-        SettingsCard {
-            title: "Speed"
-            iconName: "speedometer"
-            help: "0 means no limit."
-
-            NumberRow {
-                page: page
-                key: "download_limit"
-                label: "Download limit (KiB/s)"
-                after: Logic.limitLabel(page.value("download_limit"))
-            }
-            NumberRow {
-                page: page
-                key: "upload_limit"
-                label: "Upload limit (KiB/s)"
-                after: Logic.limitLabel(page.value("upload_limit"))
-            }
-        }
+        SpeedCard { page: page }
     }
 
     SettingsTab {

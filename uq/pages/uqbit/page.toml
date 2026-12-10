@@ -70,6 +70,16 @@ label = "Notify when a download finishes"
 keywords = ["notification", "done", "complete", "finished"]
 
 [[setting]]
+id = "skip_files"
+label = "Skip risky files"
+keywords = ["exclude", "excluded file names", "skip", "lnk", "scr", "desktop", "malware", "junk", "filter"]
+
+[[setting]]
+id = "skip_patterns"
+label = "Skip list"
+keywords = ["exclude", "excluded file names", "patterns", "wildcard", "skip", "filter"]
+
+[[setting]]
 id = "download_limit"
 label = "Download limit"
 keywords = ["speed", "bandwidth", "throttle", "limit", "kib/s"]
@@ -78,6 +88,36 @@ keywords = ["speed", "bandwidth", "throttle", "limit", "kib/s"]
 id = "upload_limit"
 label = "Upload limit"
 keywords = ["speed", "bandwidth", "throttle", "limit", "upload", "kib/s"]
+
+[[setting]]
+id = "slow_download_limit"
+label = "Slow mode download limit"
+keywords = ["slow mode", "alternative", "turtle", "speed", "schedule", "throttle", "kib/s"]
+
+[[setting]]
+id = "slow_upload_limit"
+label = "Slow mode upload limit"
+keywords = ["slow mode", "alternative", "turtle", "speed", "upload", "throttle"]
+
+[[setting]]
+id = "slow_schedule"
+label = "Turn on slow mode by itself"
+keywords = ["slow mode", "schedule", "scheduler", "time", "night", "day", "alternative speed"]
+
+[[setting]]
+id = "slow_from"
+label = "Slow mode from"
+keywords = ["slow mode", "schedule", "start time"]
+
+[[setting]]
+id = "slow_to"
+label = "Slow mode until"
+keywords = ["slow mode", "schedule", "end time"]
+
+[[setting]]
+id = "slow_days"
+label = "Slow mode days"
+keywords = ["slow mode", "schedule", "weekdays", "weekends", "days"]
 
 [[setting]]
 id = "seed_ratio"
@@ -248,14 +288,14 @@ id = "config-set"
 argv = ["/usr/bin/uqbit", "config", "set"]
 output = "text"
 timeout_ms = 45000
-args = [{ name = "key", pattern = "^(download_folder|ask_before_adding|start_added|notify_finished|keep_running|start_on_login|(download|upload)_limit|seed_ratio|vpn_only|vpn_interface|encryption|anonymous_mode|blocklist|incomplete_folder|watch_folder|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|seed_time|when_seeded|launch_on_login|(start_in|close_to|minimize_to)_tray|tracker_(lists|sources)|import_plugins|auto_management|auto_category|scan_downloads|when_threat|trackers_existing)$" }, { name = "value", pattern = "^(true|false|[0-9]{1,7}|~?/[A-Za-z0-9 ._+@'()/-]{0,300}|require|prefer|allow|original|subfolder|no_subfolder|stop|remove|warn|(ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}( (ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}){0,7}|https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}( https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}){0,9}|[A-Za-z][A-Za-z0-9_.:@-]{0,14})$" }]
+args = [{ name = "key", pattern = "^(download_folder|ask_before_adding|start_added|notify_finished|keep_running|start_on_login|(download|upload)_limit|seed_ratio|vpn_only|vpn_interface|encryption|anonymous_mode|blocklist|incomplete_folder|watch_folder|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|seed_time|when_seeded|launch_on_login|(start_in|close_to|minimize_to)_tray|tracker_(lists|sources)|import_plugins|auto_management|auto_category|scan_downloads|when_threat|trackers_existing|slow_(download_limit|upload_limit|schedule|from|to|days)|skip_(files|patterns))$" }, { name = "value", pattern = "^(true|false|[0-9]{1,7}|~?/[A-Za-z0-9 ._+@'()/-]{0,300}|require|prefer|allow|original|subfolder|no_subfolder|stop|remove|warn|(ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}( (ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}){0,7}|https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}( https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}){0,9}|([01][0-9]|2[0-3]):[0-5][0-9]|every_day|weekdays|weekends|(mon|tues|wednes|thurs|fri|satur|sun)day|[A-Za-z0-9*?._][A-Za-z0-9 ,()+@'!&_-]{0,900}[*?.][A-Za-z0-9*?._ ,()+@'!&-]{0,1000}|[A-Za-z][A-Za-z0-9_.:@-]{0,14})$" }]
 
 [[command]]
 id = "config-reset"
 argv = ["/usr/bin/uqbit", "config", "reset"]
 output = "text"
 timeout_ms = 45000
-args = [{ name = "key", pattern = "^(download_folder|ask_before_adding|start_added|notify_finished|keep_running|start_on_login|(download|upload)_limit|seed_ratio|vpn_only|vpn_interface|encryption|anonymous_mode|blocklist|incomplete_folder|watch_folder|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|seed_time|when_seeded|launch_on_login|(start_in|close_to|minimize_to)_tray|tracker_(lists|sources)|import_plugins|auto_management|auto_category|scan_downloads|when_threat|trackers_existing)$" }]
+args = [{ name = "key", pattern = "^(download_folder|ask_before_adding|start_added|notify_finished|keep_running|start_on_login|(download|upload)_limit|seed_ratio|vpn_only|vpn_interface|encryption|anonymous_mode|blocklist|incomplete_folder|watch_folder|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|seed_time|when_seeded|launch_on_login|(start_in|close_to|minimize_to)_tray|tracker_(lists|sources)|import_plugins|auto_management|auto_category|scan_downloads|when_threat|trackers_existing|slow_(download_limit|upload_limit|schedule|from|to|days)|skip_(files|patterns))$" }]
 
 # Sets uQbit for application/x-bittorrent and magnet: links in ~/.config/mimeapps.list.
 [[command]]

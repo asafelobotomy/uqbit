@@ -54,10 +54,50 @@ ColumnLayout {
             onToggled: page.changed("notify_finished", checked)
         }
     }
+    SettingRow {
+        title: qsTr("Skip risky files")
+        detail: qsTr("Files whose names match the skip list are set to Skip when a torrent is added: Windows shortcuts and scripts, web shortcuts and .desktop launchers that pose as videos. You can still tick one in the add sheet.")
+        ThemedSwitch {
+            objectName: "skipFiles"
+            checked: App.settings.skip_files === true
+            Accessible.name: qsTr("Skip risky files")
+            onToggled: page.changed("skip_files", checked)
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: App.settings.skip_files === true
+        spacing: 8
+        ThemedField {
+            id: patterns
+            objectName: "skipPatterns"
+            Layout.fillWidth: true
+            text: App.settings.skip_patterns || ""
+            placeholderText: "*.lnk, *.scr, *sample*"
+            font.pointSize: Theme.smallSize
+            onAccepted: page.changed("skip_patterns", text)
+            Accessible.name: qsTr("Skip list")
+        }
+        PillButton {
+            objectName: "skipSave"
+            text: qsTr("Save")
+            enabled: patterns.text !== (App.settings.skip_patterns || "")
+            onClicked: page.changed("skip_patterns", patterns.text)
+        }
+    }
+    Label {
+        Layout.fillWidth: true
+        visible: App.settings.skip_files === true
+        text: qsTr("Names separated by commas; * matches anything and ? one character. A folder that matches is skipped whole.")
+        wrapMode: Text.Wrap
+        color: Theme.textMuted
+        font.family: Theme.fontUi
+        font.pointSize: Theme.smallSize
+    }
     Label {
         Layout.fillWidth: true
         Layout.topMargin: 4
-        text: qsTr("Folders, speed limits, the queue, seeding and startup are on the Torrents page of uQ Settings.")
+        text: qsTr("Folders, speed limits, slow mode, the queue, seeding and startup are on the Torrents page of uQ Settings.")
         wrapMode: Text.Wrap
         color: Theme.textMuted
         font.family: Theme.fontUi

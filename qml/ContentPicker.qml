@@ -72,6 +72,19 @@ ColumnLayout {
         }
     }
 
+    Label {
+        objectName: "skipNote"
+        Layout.fillWidth: true
+        visible: (picker.item.skipped_names || 0) > 0
+        text: (picker.item.skipped_names === 1 ? qsTr("1 file is set to Skip by your skip list")
+                                                : qsTr("%1 files are set to Skip by your skip list").arg(picker.item.skipped_names))
+              + qsTr(" (Settings › Downloads). Tick one to download it anyway.")
+        wrapMode: Text.Wrap
+        color: Theme.warning
+        font.family: Theme.fontUi
+        font.pointSize: Theme.smallSize
+    }
+
     ListView {
         id: list
         objectName: "contentList"

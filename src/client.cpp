@@ -1,5 +1,6 @@
 #include "client.h"
 #include "trackers.h"
+#include "speedlimits.h"
 
 #include "engine.h"
 #include "privacy.h"
@@ -430,6 +431,7 @@ QJsonObject preferencesFor(const Config &config, const QString &self)
     const QStringList trackers = trackerListUrls(config).isEmpty() ? QStringList() : storedTrackers();
     prefs.insert("add_trackers_enabled", !trackers.isEmpty());
     prefs.insert("add_trackers", trackerTiers(trackers));
+    addSpeedPrefs(prefs, config);
     return prefs;
 }
 

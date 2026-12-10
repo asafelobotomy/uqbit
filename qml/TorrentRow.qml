@@ -21,6 +21,8 @@ AbstractButton {
     required property real ratio
     required property int index
     required property string category
+    required property int queue
+    required property bool forced
     readonly property bool threat: (App.scans[hash] || {}).verdict === "threat"
     readonly property bool current: App.selected === hash
     readonly property string tone: Logic.stateTone(group, state)
@@ -104,7 +106,7 @@ AbstractButton {
                     Label {
                         id: stateLabel
                         anchors.centerIn: parent
-                        text: Logic.stateLabel(row.state, row.progress)
+                        text: Logic.statePill(row.state, row.progress, row.queue, row.forced)
                         color: row.toneColor
                         font.family: Theme.fontUi
                         font.pointSize: Theme.smallSize

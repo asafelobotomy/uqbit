@@ -20,7 +20,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 add_library(uqbit_core STATIC
     src/config.cpp src/config.h
     src/engine.cpp src/engine.h
-    src/client.cpp src/client_meta.cpp src/client.h
+    src/client.cpp src/client_meta.cpp src/client.h src/speedlimits.cpp src/speedlimits.h
     src/torrents.cpp src/torrents.h
     src/torrentfile.cpp src/torrentfile.h
     src/defaultapp.cpp src/defaultapp.h
@@ -33,7 +33,7 @@ add_library(uqbit_core STATIC
     src/categories.cpp src/categories.h
     src/scan.cpp src/scan.h
     src/plugins.cpp src/plugins.h
-    src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_trackers.cpp src/cli_plugins.cpp
+    src/cli.cpp src/cli.h src/cli_util.h src/cli_status.cpp src/cli_slow.cpp src/cli_trackers.cpp src/cli_plugins.cpp
     src/cli_add.cpp src/cli_scan.cpp
     src/hauler.cpp src/hauler.h
 )
@@ -45,7 +45,7 @@ qt_add_executable(uqbit
     src/main.cpp
     src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
-    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp src/pending.cpp
+    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp src/pending.cpp src/torrentops.cpp
     src/single.cpp src/single.h
     src/tray.cpp src/tray.h
 )
@@ -72,6 +72,9 @@ qt_add_qml_module(uqbit
         qml/AddItemRow.qml
         qml/ContentPicker.qml
         qml/RemoveDialog.qml
+        qml/LimitsDialog.qml
+        qml/StatGraph.qml
+        qml/QueueLimits.qml
         qml/LinkDialog.qml
         qml/EmptyState.qml
         qml/IconButton.qml
@@ -101,7 +104,7 @@ qt_add_qml_module(uqbit
         icons/play.svg icons/pause.svg icons/remove.svg icons/folder.svg icons/magnet.svg
         icons/down.svg icons/up.svg icons/all.svg icons/check.svg icons/seed.svg
         icons/stop.svg icons/error.svg icons/search.svg icons/refresh.svg icons/file.svg
-        icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg
+        icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg icons/slow.svg icons/top.svg icons/bottom.svg
         icons/settings.svg icons/tag.svg icons/chevron.svg icons/tray.svg
 )
 
@@ -140,4 +143,7 @@ if(UQBIT_TESTS)
     add_executable(tst_hauler tests/core/tst_hauler.cpp)
     target_link_libraries(tst_hauler PRIVATE uqbit_core Qt6::Test)
     add_test(NAME hauler COMMAND tst_hauler)
+    add_executable(tst_limits tests/core/tst_limits.cpp)
+    target_link_libraries(tst_limits PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME limits COMMAND tst_limits)
 endif()

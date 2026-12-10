@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 — 2026-12-10
+
+- **The queue, in your hands.** A torrent waiting its turn shows its place ("Queued #2"); Details and the right-click menu move it first, up, down or last, or start it now whatever the queue says (and put it back). The Downloading list is in queue order.
+- **Each torrent's own limits**: Limits… (right-click, or the button in Details) sets its download and upload speed, the ratio and time it seeds for, and whether it then stops or leaves the list; anything left "As in Settings" follows the settings. Details sums them up in one line.
+- **Slow mode**: the button next to the speeds swaps the usual limits for slower ones (1 MiB/s down and 128 KiB/s up unless you change `slow_download_limit` / `slow_upload_limit`), and the sidebar says so while it's on. It can turn on by itself at set times and days (`slow_schedule`, `slow_from`, `slow_to`, `slow_days`; uQ Settings › Torrents › Transfers). `uqbit slow on|off|toggle|status`, and `uqbit status --json` says `slow`.
+- **Skip risky files**: files named like Windows shortcuts and scripts, web shortcuts and .desktop launchers (`*.lnk, *.scr, *.pif, *.vbs, *.vbe, *.hta, *.cpl, *.url, *.desktop`) are set to Skip when a torrent is added, by the engine too when the add sheet is off. The add sheet says how many it skipped and you can still tick one. Change the list in Settings › Downloads or uQ Settings (`skip_files`, `skip_patterns`).
+- **Graphs in Details**: the last few minutes of the torrent's download and upload speed, and of the seeds and peers it's connected to.
+
 ## 0.11.0 — 2026-12-10
 
 - **Every torrent goes in by its magnet link.** A .torrent file you open is turned into its own magnet link (made from its info hash, with its trackers); the engine reads the file first, so it still starts with its files known. A link to a .torrent on a site, and a search result that points at a site's page, go to the engine, which gets the torrent (through the search plugin that found it) and says what's in it; uQbit then adds it by its magnet link. A magnet link found in the search results for the same torrent adds its trackers. `uqbit add FILE.torrent` does the same. Engines older than qBittorrent 5.1 get the .torrent as before.

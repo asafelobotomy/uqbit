@@ -10,8 +10,11 @@ import "filetree.js" as Tree
 Rectangle {
     id: panel
     signal removeRequested(string hash, string name)
+    signal limitsRequested(string hash, string name)
 
     property var t: ({})
+    property var limits: ({})
+    property var hist: ({})
     readonly property var props: App.details.props || ({})
     readonly property var files: App.details.files || []
     readonly property var trackers: (App.details.trackers || []).filter(x => !/^\*\* \[/.test(x.url))
@@ -27,8 +30,11 @@ Rectangle {
             peers: m.num_leechs || 0, savePath: m.save_path || "", added: m.added_on || 0,
             magnet: m.magnet_uri || "", category: m.category || "",
             swarmSeeds: m.num_complete === undefined ? -1 : m.num_complete,
-            swarmLeeches: m.num_incomplete === undefined ? -1 : m.num_incomplete
+            swarmLeeches: m.num_incomplete === undefined ? -1 : m.num_incomplete,
+            queue: m.queue_rank || 0, forced: m.force_start === true
         };
+        limits = App.selected ? App.limitsOf(App.selected) : ({});
+        hist = App.selected ? App.torrents.history(App.selected) : ({});
     }
 
     Connections {
@@ -166,6 +172,12 @@ Rectangle {
                     value: panel.props.pieces_num > 0 ? qsTr("%1 × %2").arg(panel.props.pieces_num).arg(Logic.bytes(panel.props.piece_size))
                                                       : qsTr("Known once peers send its details")
                 }
+                QueueLimits {
+                    Layout.fillWidth: true
+                    t: panel.t
+                    limits: panel.limits
+                    onLimitsRequested: panel.limitsRequested(App.selected, panel.t.name)
+                }
                 Fact { key: qsTr("Saved in"); value: App.prettyFolder(panel.t.savePath) }
                 RowLayout {
                     Layout.fillWidth: true
@@ -220,6 +232,32 @@ Rectangle {
                 }
                 Fact { key: qsTr("Added"); value: Logic.date(panel.t.added) }
                 Fact { key: qsTr("Hash"); value: App.selected }
+
+                Heading { text: qsTr("Last few minutes") }
+                StatGraph {
+                    objectName: "speedGraph"
+                    title: qsTr("Speed")
+                    // Fills the width from the first sample until it covers 6 minutes.
+                    span: Math.min(360, Math.max(20, (panel.hist.secs || [])[0] || 0))
+                    secs: panel.hist.secs || []
+                    first: panel.hist.down || []
+                    second: panel.hist.up || []
+                    firstLabel: "↓"
+                    secondLabel: "↑"
+                }
+                StatGraph {
+                    objectName: "peersGraph"
+                    title: qsTr("Connected")
+                    span: Math.min(360, Math.max(20, (panel.hist.secs || [])[0] || 0))
+                    kind: "count"
+                    secs: panel.hist.secs || []
+                    first: panel.hist.seeds || []
+                    second: panel.hist.peers || []
+                    firstLabel: qsTr("seeds")
+                    secondLabel: qsTr("peers")
+                    firstColor: Theme.success
+                    secondColor: Theme.warning
+                }
 
                 Heading { text: panel.files.length === 0 ? qsTr("Files") : panel.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.files.length) }
                 Label {

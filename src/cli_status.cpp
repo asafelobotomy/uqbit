@@ -85,6 +85,7 @@ static QJsonObject status(const Config &cfg)
     }
     out.insert("dl", dl);
     out.insert("up", up);
+    out.insert("slow", slowMode(c) == 1);
     out.insert("total", list.size());
     out.insert("downloading", downloading);
     out.insert("seeding", seeding);
