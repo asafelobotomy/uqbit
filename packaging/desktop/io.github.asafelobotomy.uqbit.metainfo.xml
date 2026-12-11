@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.12.2" date="2026-12-11">
+      <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
+    </release>
     <release version="0.12.1" date="2026-12-11">
       <description><p>uQ's shared controls, oysterAV scans through uQ's shared contract, and uQ's shared code for settings and the default app.</p></description>
     </release>
