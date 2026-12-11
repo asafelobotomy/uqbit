@@ -16,6 +16,7 @@ SettingsCard {
         page: card.page
         key: "max_active_downloads"
         label: "Download at most"
+        iconName: "go-down"
         max: 999
         after: "torrents at once"
     }
@@ -23,6 +24,7 @@ SettingsCard {
         page: card.page
         key: "max_active_uploads"
         label: "Seed at most"
+        iconName: "go-up"
         max: 999
         after: "torrents at once"
     }
@@ -30,6 +32,7 @@ SettingsCard {
         page: card.page
         key: "max_active_torrents"
         label: "Run at most"
+        iconName: "media-playback-start"
         max: 999
         after: "torrents at once in all"
         tip: "Torrents past these limits wait in a queue and start when one before them finishes."
@@ -44,6 +47,7 @@ SettingsCard {
         page: card.page
         key: "seed_ratio"
         label: "Stop seeding at ratio"
+        iconName: "media-playback-stop"
         max: 100
         tip: "A ratio of 2 stops a torrent once it has shared twice its size."
     }
@@ -51,12 +55,14 @@ SettingsCard {
         page: card.page
         key: "seed_time"
         label: "Stop seeding after (minutes)"
+        iconName: "chronometer"
         max: 525600
         after: Logic.minutesLabel(card.page.value("seed_time"))
     }
     SettingRow {
         settingId: "when_seeded"
         label: "When a torrent is done seeding"
+        iconName: "dialog-ok"
         highlight: card.page.highlight
         UqComboBox {
             objectName: "when_seeded-combo"

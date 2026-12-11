@@ -22,6 +22,7 @@ SettingsCard {
             Layout.fillWidth: true
             settingId: "tracker_sources"
             label: modelData.title
+            iconName: "network-server"
             help: modelData.about
             highlight: card.page.highlight
             value: modelData.on === true
@@ -32,6 +33,7 @@ SettingsCard {
     SwitchRow {
         settingId: "trackers_existing"
         label: "Sync the torrents already in the list"
+        iconName: "view-refresh"
         help: "They get the lists' trackers too, and lose the ones a list has dropped (unless that tracker is working for them)."
         highlight: card.page.highlight
         value: card.page.value("trackers_existing") === true
@@ -49,6 +51,7 @@ SettingsCard {
             Layout.fillWidth: true
             settingId: "tracker_lists"
             label: modelData
+            iconName: "text-x-generic"
             highlight: card.page.highlight
             QQC2.Button {
                 text: "Remove"
@@ -60,6 +63,7 @@ SettingsCard {
     SettingRow {
         settingId: "tracker_lists"
         label: "Add a list by its link"
+        iconName: "list-add"
         highlight: card.page.highlight
         QQC2.TextField {
             id: field

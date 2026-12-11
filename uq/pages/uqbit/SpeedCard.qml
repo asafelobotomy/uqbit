@@ -16,29 +16,34 @@ SettingsCard {
         page: card.page
         key: "download_limit"
         label: "Download limit (KiB/s)"
+        iconName: "go-down"
         after: Logic.limitLabel(card.page.value("download_limit"))
     }
     NumberRow {
         page: card.page
         key: "upload_limit"
         label: "Upload limit (KiB/s)"
+        iconName: "go-up"
         after: Logic.limitLabel(card.page.value("upload_limit"))
     }
     NumberRow {
         page: card.page
         key: "slow_download_limit"
         label: "Slow mode download (KiB/s)"
+        iconName: "go-down"
         after: Logic.limitLabel(card.page.value("slow_download_limit"))
     }
     NumberRow {
         page: card.page
         key: "slow_upload_limit"
         label: "Slow mode upload (KiB/s)"
+        iconName: "go-up"
         after: Logic.limitLabel(card.page.value("slow_upload_limit"))
     }
     SwitchRow {
         settingId: "slow_schedule"
         label: "Turn on slow mode by itself"
+        iconName: "chronometer"
         highlight: card.page.highlight
         value: card.page.value("slow_schedule") === true
         enabled: card.page.ready
@@ -50,6 +55,7 @@ SettingsCard {
         page: card.page
         key: "slow_from"
         label: "From"
+        iconName: "appointment-new"
         placeholder: "08:00"
         fieldWidth: 90
         clean: Logic.cleanClock
@@ -59,6 +65,7 @@ SettingsCard {
         page: card.page
         key: "slow_to"
         label: "Until"
+        iconName: "chronometer-pause"
         placeholder: "20:00"
         fieldWidth: 90
         clean: Logic.cleanClock
@@ -67,6 +74,7 @@ SettingsCard {
         visible: card.page.value("slow_schedule") === true
         settingId: "slow_days"
         label: "On"
+        iconName: "view-calendar"
         highlight: card.page.highlight
         UqComboBox {
             objectName: "slow_days-combo"

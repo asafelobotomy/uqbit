@@ -124,6 +124,13 @@ SettingsPage {
     readonly property color mutedColor: (page.ctx && page.ctx.theme.colors && page.ctx.theme.colors.text_muted) || "gray"
     readonly property bool ready: page.config !== null && page.workingKey === ""
 
+    headerItems: [
+        QQC2.Button {
+            text: "Open uQbit"
+            onClicked: page.ctx.openApp("io.github.asafelobotomy.uqbit.desktop")
+        }
+    ]
+
     banners: [
         ErrorCard {
             visible: page.configError !== ""
@@ -144,16 +151,13 @@ SettingsPage {
             SettingRow {
                 settingId: "default"
                 label: page.defaults && page.defaults.ok ? page.defaults.summary : "Checking…"
+                iconName: "emblem-default-symbolic"
                 highlight: page.highlight
                 QQC2.Button {
                     text: "Make uQbit the default"
                     visible: !!page.defaults && page.defaults.ok && !page.defaults.isDefault
                     enabled: page.workingKey === ""
                     onClicked: page.action("default-set", "default")
-                }
-                QQC2.Button {
-                    text: "Open uQbit"
-                    onClicked: page.ctx.openApp("io.github.asafelobotomy.uqbit.desktop")
                 }
             }
             UqLabel {
@@ -172,6 +176,7 @@ SettingsPage {
             SettingRow {
                 settingId: "engine"
                 label: page.engine.line
+                iconName: "network-transmit-receive"
                 highlight: page.highlight
                 QQC2.Button {
                     text: "Start"
@@ -202,6 +207,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "ask_before_adding"
                 label: "Show the torrent and its folder before adding it"
+                iconName: "dialog-question"
                 highlight: page.highlight
                 value: page.value("ask_before_adding") === true
                 enabled: page.ready
@@ -210,6 +216,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "start_added"
                 label: "Start new torrents right away"
+                iconName: "media-playback-start"
                 highlight: page.highlight
                 value: page.value("start_added") === true
                 enabled: page.ready
@@ -218,6 +225,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "auto_category"
                 label: "Category from the torrent itself"
+                iconName: "tag"
                 help: "uQbit looks at a new torrent's files (or a magnet link's name) and files it under Films, TV, Music, Books, Games, Software or Pictures."
                 highlight: page.highlight
                 value: page.value("auto_category") === true
@@ -227,6 +235,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "auto_management"
                 label: "Automatic torrent management"
+                iconName: "folder-sync"
                 help: "The category decides the folder: a torrent saves to its category's folder (a folder named after it inside the download folder, unless the category has its own) and moves there when its category changes. Categories are managed in uQbit's Settings."
                 highlight: page.highlight
                 value: page.value("auto_management") === true
@@ -236,6 +245,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "notify_finished"
                 label: "Notify me when a download finishes"
+                iconName: "preferences-desktop-notification"
                 highlight: page.highlight
                 value: page.value("notify_finished") === true
                 enabled: page.ready
@@ -244,6 +254,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "skip_files"
                 label: "Skip risky files"
+                iconName: "dialog-warning"
                 help: "Files matching the skip list are set to Skip when a torrent is added: Windows shortcuts and scripts, web shortcuts and .desktop launchers posing as videos. They can still be ticked in uQbit's add sheet."
                 highlight: page.highlight
                 value: page.value("skip_files") === true
@@ -255,6 +266,7 @@ SettingsPage {
                 page: page
                 key: "skip_patterns"
                 label: "Skip list"
+                iconName: "view-filter"
                 placeholder: "*.lnk, *.scr, *sample*"
                 fieldWidth: 320
                 tip: "Names separated by commas; * matches anything and ? one character. A folder that matches is skipped whole."
@@ -271,6 +283,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "import_plugins"
                 label: "Use qBittorrent's search plugins too"
+                iconName: "plugins"
                 help: "Plugins in qBittorrent's plugin folder (put there by qBittorrent or qbit-plugin-dl) are added to uQbit and kept up to date."
                 highlight: page.highlight
                 value: page.value("import_plugins") === true

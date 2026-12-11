@@ -17,6 +17,7 @@ SettingsCard {
     SwitchRow {
         settingId: "launch_on_login"
         label: "Open uQbit when you log in"
+        iconName: "system-run"
         highlight: card.page.highlight
         value: card.on("launch_on_login")
         enabled: card.page.ready
@@ -26,6 +27,7 @@ SettingsCard {
     SwitchRow {
         settingId: "start_in_tray"
         label: "Start in the tray, with the window closed"
+        iconName: "window-minimize"
         highlight: card.page.highlight
         value: card.on("start_in_tray")
         enabled: card.page.ready && card.on("launch_on_login")
@@ -34,6 +36,7 @@ SettingsCard {
     SwitchRow {
         settingId: "close_to_tray"
         label: "Closing the window keeps uQbit in the tray"
+        iconName: "window-close"
         highlight: card.page.highlight
         value: card.on("close_to_tray")
         enabled: card.page.ready
@@ -43,6 +46,7 @@ SettingsCard {
     SwitchRow {
         settingId: "minimize_to_tray"
         label: "Minimising the window hides it in the tray"
+        iconName: "window-minimize"
         highlight: card.page.highlight
         value: card.on("minimize_to_tray")
         enabled: card.page.ready
@@ -57,6 +61,7 @@ SettingsCard {
     SwitchRow {
         settingId: "start_on_login"
         label: "Start the torrent engine when you log in"
+        iconName: "network-transmit-receive"
         highlight: card.page.highlight
         value: card.on("start_on_login")
         enabled: card.page.ready && card.page.engine.canLogin
@@ -66,6 +71,7 @@ SettingsCard {
     SwitchRow {
         settingId: "keep_running"
         label: "Keep downloading and seeding after quitting uQbit"
+        iconName: "application-exit"
         highlight: card.page.highlight
         value: card.on("keep_running")
         enabled: card.page.ready
