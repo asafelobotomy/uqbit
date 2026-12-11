@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container: archlinux:latest
     steps:
       - run: pacman -Syu --noconfirm --needed base-devel git github-cli curl cmake ninja qt6-base qt6-declarative qt6-svg qt6-tools
@@ -57,6 +58,7 @@ jobs:
   aur:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: archlinux:base-devel
     permissions:
       contents: read

@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+# Only pull request runs cancel a superseded run; a release's run is never cancelled.
+concurrency:
+  group: flatpak-${{ github.event.pull_request.number || inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   APP_ID: io.github.asafelobotomy.uqbit
   BUNDLE: uqbit.flatpak
@@ -26,6 +31,7 @@ env:
 jobs:
   flatpak:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
