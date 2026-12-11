@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1 — 2026-12-11
+
+- Menus, drop-downs, buttons, switches and messages come from uQ's shared controls (uq-qml 1.0.0), so they look and behave as in the other uQ apps.
+- oysterAV scans follow uQ's shared contract (uq-handoff 1.0.0): a busy scanner is waited on for up to five minutes.
+- Settings and the default torrent app use uQ's shared code (uq-qtapp 1.0.0) to read and write the settings file and `mimeapps.list`; the keys are unchanged.
+
 ## 0.12.0 — 2026-12-10
 
 - **The queue, in your hands.** A torrent waiting its turn shows its place ("Queued #2"); Details and the right-click menu move it first, up, down or last, or start it now whatever the queue says (and put it back). The Downloading list is in queue order.
