@@ -11,6 +11,8 @@ ColumnLayout {
     property var page
     property string key
     property string label
+    /// The row\'s icon.
+    property string iconName
     property int max: 1000000
     property string tip
     /// Words after the field, e.g. what the number means now.
@@ -25,6 +27,7 @@ ColumnLayout {
         Layout.fillWidth: true
         settingId: row.key
         label: row.label
+        iconName: row.iconName
         highlight: row.page.highlight
         UqLabel {
             visible: text !== ""

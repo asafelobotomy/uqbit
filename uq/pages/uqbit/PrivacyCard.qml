@@ -26,6 +26,7 @@ SettingsCard {
     SwitchRow {
         settingId: "vpn_only"
         label: "Send torrents only through the VPN"
+        iconName: "network-vpn"
         highlight: card.page.highlight
         value: card.page.value("vpn_only") === true
         enabled: card.page.ready
@@ -36,6 +37,7 @@ SettingsCard {
         settingId: "vpn_interface"
         visible: card.page.value("vpn_only") === true
         label: "VPN connection (empty: whichever is connected)"
+        iconName: "network-vpn"
         highlight: card.page.highlight
         QQC2.TextField {
             id: iface
@@ -55,6 +57,7 @@ SettingsCard {
     SwitchRow {
         settingId: "encryption"
         label: "Connect only to peers that encrypt"
+        iconName: "security-high"
         highlight: card.page.highlight
         value: card.page.value("encryption") === "require"
         enabled: card.page.ready
@@ -63,6 +66,7 @@ SettingsCard {
     SwitchRow {
         settingId: "anonymous_mode"
         label: "Anonymous mode"
+        iconName: "user-identity"
         highlight: card.page.highlight
         value: card.page.value("anonymous_mode") === true
         enabled: card.page.ready
@@ -72,6 +76,7 @@ SettingsCard {
     SwitchRow {
         settingId: "blocklist"
         label: "Block known monitoring and anti-piracy peers"
+        iconName: "dialog-cancel"
         highlight: card.page.highlight
         value: card.page.value("blocklist") === true
         enabled: card.page.ready

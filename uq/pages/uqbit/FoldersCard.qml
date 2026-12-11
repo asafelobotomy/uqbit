@@ -17,11 +17,13 @@ SettingsCard {
         page: card.page
         key: "download_folder"
         label: "Save new torrents in"
+        iconName: "folder-download"
     }
     FolderRow {
         page: card.page
         key: "incomplete_folder"
         label: "Keep unfinished downloads in"
+        iconName: "folder-temp"
         placeholder: "Off: in the save folder"
         optional: true
         tip: "Finished torrents move to their save folder, so it only ever holds complete files."
@@ -30,6 +32,7 @@ SettingsCard {
         page: card.page
         key: "watch_folder"
         label: "Add .torrent files saved to"
+        iconName: "folder-open"
         placeholder: "Off"
         optional: true
         tip: "uQbit adds a .torrent file saved to this folder by itself and deletes the file once it's added."
@@ -37,6 +40,7 @@ SettingsCard {
     SettingRow {
         settingId: "content_layout"
         label: "Put each torrent's files"
+        iconName: "folder-new"
         highlight: card.page.highlight
         UqComboBox {
             id: layout
@@ -54,6 +58,7 @@ SettingsCard {
     SwitchRow {
         settingId: "incomplete_extension"
         label: "Mark unfinished files with .!qB"
+        iconName: "document-edit"
         highlight: card.page.highlight
         value: card.page.value("incomplete_extension") === true
         enabled: card.page.ready
@@ -62,6 +67,7 @@ SettingsCard {
     SwitchRow {
         settingId: "preallocate"
         label: "Reserve the disk space when a torrent is added"
+        iconName: "drive-harddisk"
         highlight: card.page.highlight
         value: card.page.value("preallocate") === true
         enabled: card.page.ready

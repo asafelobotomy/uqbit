@@ -11,6 +11,8 @@ ColumnLayout {
     property var page
     property string key
     property string label
+    /// The row\'s icon.
+    property string iconName
     property string placeholder: "~/Downloads"
     /// Empty turns the setting off.
     property bool optional: false
@@ -25,6 +27,7 @@ ColumnLayout {
         Layout.fillWidth: true
         settingId: row.key
         label: row.label
+        iconName: row.iconName
         highlight: row.page.highlight
         QQC2.TextField {
             id: field

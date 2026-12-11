@@ -15,6 +15,7 @@ SettingsCard {
     SwitchRow {
         settingId: "scan_downloads"
         label: "Scan finished downloads for viruses"
+        iconName: "security-high"
         help: "With oysterAV, or with ClamAV when oysterAV isn't installed. Each download is scanned when it completes, even with uQbit's window closed."
         highlight: card.page.highlight
         value: card.page.value("scan_downloads") === true
@@ -24,6 +25,7 @@ SettingsCard {
     SwitchRow {
         settingId: "when_threat"
         label: "Stop a torrent with a threat"
+        iconName: "media-playback-stop"
         help: "So an infected download isn't shared on. Off: uQbit only tells you."
         highlight: card.page.highlight
         value: card.page.value("when_threat") === "stop"
