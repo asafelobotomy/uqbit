@@ -38,6 +38,10 @@ AbstractButton {
     onClicked: App.selected = current ? "" : hash
     onDoubleClicked: App.openFolder(hash)
 
+    // The list has the keyboard (Up/Down pick, Menu opens this menu): see Main.qml.
+    UqFocusRing { target: row; shown: row.current && !!row.ListView.view && row.ListView.view.activeFocus }
+
+    // uq-nav: Menu or Shift+F10 on the torrent list
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: (point) => { App.selected = row.hash; row.menuRequested(point.position.x, point.position.y); }

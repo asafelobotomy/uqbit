@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.13.0" date="2026-12-14">
+      <description><p>The keyboard and a controller reach everything: the torrent list and the add sheet's torrents.</p></description>
+    </release>
     <release version="0.12.2" date="2026-12-11">
       <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
     </release>

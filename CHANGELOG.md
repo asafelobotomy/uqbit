@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 — 2026-12-14
+
+- **Keyboard and controller reach everything.** Tab into the torrent list and Up/Down (or a controller's d-pad) pick a torrent; Home/End jump to either end, Return opens its folder, and the Menu key or Shift+F10 opens its right-click menu. Space, Delete and Escape work on it as before. The add sheet's torrents take the keyboard too (Return or Space picks one). A focus ring shows where you are.
+- Every click target has a keyboard path, checked in CI by uQ's shared `check-uq-nav.sh` (uq-nav 1.0.0).
+
 ## 0.12.2 — 2026-12-11
 
 - **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.

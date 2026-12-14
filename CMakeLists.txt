@@ -65,6 +65,8 @@ qt_add_qml_module(uqbit
         qml/UqMenuItem.qml
         qml/UqPick.qml
         qml/UqCopy.qml
+        qml/UqTapArea.qml
+        qml/UqFocusRing.qml
         qml/UqThemeBase.qml
         qml/Sidebar.qml
         qml/TorrentRow.qml

@@ -153,6 +153,44 @@ ApplicationWindow {
                     model: App.torrents
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar {}
+                    // The keyboard (and a controller's d-pad) walks the list: the row in focus is the selected one.
+                    objectName: "torrentList"
+                    activeFocusOnTab: true
+                    keyNavigationEnabled: true
+                    currentIndex: -1
+                    onActiveFocusChanged: if (activeFocus) {
+                        const at = App.torrents.indexOf(App.selected);
+                        currentIndex = at >= 0 ? at : 0;
+                        pickCurrent();
+                    }
+                    onCurrentIndexChanged: if (activeFocus) pickCurrent()
+                    function pickCurrent() {
+                        positionViewAtIndex(currentIndex, ListView.Contain);
+                        if (currentItem && App.selected !== currentItem.hash)
+                            App.selected = currentItem.hash;
+                    }
+                    Connections {
+                        target: App
+                        function onSelectedChanged() {
+                            const at = App.torrents.indexOf(App.selected);
+                            if (at >= 0 && at !== list.currentIndex)
+                                list.currentIndex = at;
+                        }
+                    }
+                    Keys.onPressed: (event) => {
+                        const menu = event.key === Qt.Key_Menu
+                                     || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier);
+                        if (menu && currentItem) {
+                            rowMenu.popup(currentItem, 24, currentItem.height / 2);
+                            event.accepted = true;
+                        } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && currentItem) {
+                            App.openFolder(currentItem.hash);
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
+                            currentIndex = event.key === Qt.Key_Home ? 0 : count - 1;
+                            event.accepted = true;
+                        }
+                    }
                     delegate: TorrentRow {
                         width: ListView.view.width - 4
                         onMenuRequested: (x, y) => rowMenu.popup()

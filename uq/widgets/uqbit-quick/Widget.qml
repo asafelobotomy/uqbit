@@ -68,6 +68,7 @@ Item {
         text: root.v.warn ? root.v.vpn : root.v.speeds
         color: !root.ctx ? "grey" : root.v.warn ? root.ctx.Theme.warning : root.ctx.Theme.textMuted
     }
+    // uq-nav: uQ's bar walk (Super+B or a controller) reaches it
     MouseArea {
         id: textArea
         anchors.left: parent.left
@@ -101,6 +102,7 @@ Item {
             radius: 7
             color: !root.ctx ? "white" : root.on ? root.ctx.Theme.accentText : root.ctx.Theme.textMuted
         }
+        // uq-nav: uQ's bar walk (Super+B or a controller) reaches it
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
