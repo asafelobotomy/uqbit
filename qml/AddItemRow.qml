@@ -28,7 +28,12 @@ Rectangle {
     color: current ? Theme.selectFill : hover.hovered ? Theme.hoverFill : Theme.surfaceAlt
     border.color: current ? Theme.selectFrame : "transparent"
     HoverHandler { id: hover }
-    TapHandler { onTapped: entry.picked() }
+    UqTapArea {
+        objectName: "addItemTap"
+        anchors.fill: parent
+        name: entry.modelData.name || qsTr("Torrent")
+        onActivated: entry.picked()
+    }
 
     RowLayout {
         id: itemRow

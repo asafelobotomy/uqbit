@@ -111,6 +111,7 @@ Item {
         }
     }
 
+    // uq-nav: uQ's bar walk (Super+B or a controller) reaches it
     MouseArea {
         id: mouse
         anchors.fill: parent
