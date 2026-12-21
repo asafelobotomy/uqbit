@@ -2,7 +2,10 @@
 // while the torrent engine runs: an arrow over a tray, filled with the accent while anything
 // downloads, with a warning dot while the VPN rule holds torrents back. Clicking it opens the
 // speeds, the counts, the VPN state and pause/resume. Everything comes from `uqbit status
-// --json` (polled every 3 s on screen, every 20 s off it); all text goes through ctx.UqText.
+// --json`; all text goes through ctx.UqText. Asking starts a program each time, so it asks as
+// often as what is on screen needs: every 1.5 s with the popup's speeds open, every 3 s while the
+// VPN rule holds torrents back (asking also binds the engine to the VPN again), else every 10 s
+// for the arrow and the dot, and every 20 s off screen.
 import QtQuick
 import "logic.js" as L
 
@@ -50,11 +53,13 @@ Item {
             ctx.openPopup();
     }
 
+    readonly property int askEvery: popupShown ? 1500 : !onScreen ? 20000 : v.warn ? 3000 : 10000
+
     Component.onCompleted: refresh()
     onOnScreenChanged: if (onScreen) refresh()
 
     Timer {
-        interval: root.onScreen ? (root.popupShown ? 1500 : 3000) : 20000
+        interval: root.askEvery
         running: true
         repeat: true
         onTriggered: root.refresh()

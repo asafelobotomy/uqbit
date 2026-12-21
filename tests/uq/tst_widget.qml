@@ -117,6 +117,24 @@ Item {
             compare(w.v.busy, true);
         }
 
+        // Each look starts a program, so the widgets look only as often as what they show needs.
+        function test_how_often_the_widgets_ask() {
+            const w = load(bar, "../../uq/widgets/uqbit/Widget.qml");
+            compare(w.askEvery, 10000);
+            fake.status = Object.assign({}, root.running, { protected: false });
+            w.refresh();
+            compare(w.v.warn, true);
+            compare(w.askEvery, 3000, "held back by the VPN rule: asking binds the engine again");
+            const t = load(quick, "../../uq/widgets/uqbit-quick/Widget.qml");
+            compare(t.askEvery, 3000);
+            view.shown = false;
+            compare(w.askEvery, 20000);
+            compare(t.askEvery, 120000);
+            fake.calls = [];
+            view.shown = true;
+            compare(fake.calls.length, 2, "both ask at once when they are shown again");
+        }
+
         function test_bar_popup_pauses_and_opens() {
             const w = load(bar, "../../uq/widgets/uqbit/Widget.qml");
             mouseClick(w);

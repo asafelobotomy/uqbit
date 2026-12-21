@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.13.1" date="2026-12-21">
+      <description><p>The bar icon, the quick settings tile and the Settings page look at the torrents only as often as what they show needs.</p></description>
+    </release>
     <release version="0.13.0" date="2026-12-14">
       <description><p>The keyboard and a controller reach everything: the torrent list and the add sheet's torrents.</p></description>
     </release>

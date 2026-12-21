@@ -116,6 +116,17 @@ Item {
             tryVerify(() => label("1 h 30 min") !== null);
         }
 
+        // Settings keeps a page alive, hidden, while another is shown.
+        function test_a_hidden_page_asks_nothing() {
+            loader.visible = false;
+            wait(50);
+            fake.calls = [];
+            wait(5500);
+            compare(fake.calls, []);
+            loader.visible = true;
+            tryVerify(() => fake.calls.some(c => c[1] === "status"));
+        }
+
         function test_a_switch_sets_the_key() {
             tryCompare(row("notify_finished"), "value", true);
             row("notify_finished").chosen(false);
