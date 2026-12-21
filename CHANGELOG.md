@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 — 2026-12-21
+
+- **Lighter on the bar.** Every look at the torrents starts a program, so the bar icon now looks every 10 seconds instead of every 3 (still every 1.5 s with its popup open, and every 3 s while the VPN rule holds torrents back), and the quick settings tile every 2 minutes while quick settings is closed. Both look at once when they come into view.
+- The Settings page stops asking the engine while another page is shown.
+
 ## 0.13.0 — 2026-12-14
 
 - **Keyboard and controller reach everything.** Tab into the torrent list and Up/Down (or a controller's d-pad) pick a torrent; Home/End jump to either end, Return opens its folder, and the Menu key or Shift+F10 opens its right-click menu. Space, Delete and Escape work on it as before. The add sheet's torrents take the keyboard too (Return or Space picks one). A focus ring shows where you are.

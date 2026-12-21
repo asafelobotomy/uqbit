@@ -1,7 +1,8 @@
 // uQbit's quick settings tile (docs/integrating.md in the uQ repository): "Torrents", the
 // speeds or what holds them back, and a switch that pauses or resumes every torrent. Clicking
-// the text opens uQbit. Shown while the torrent engine runs; polls `uqbit status --json` every
-// 3 s while quick settings is open. All text goes through ctx.UqText.
+// the text opens uQbit. Shown while the torrent engine runs; asks `uqbit status --json` as
+// quick settings opens, every 3 s while it is open and every 2 minutes while it isn't. All text
+// goes through ctx.UqText.
 import QtQuick
 import "logic.js" as L
 
@@ -35,9 +36,10 @@ Item {
 
     Component.onCompleted: refresh()
     onOnScreenChanged: if (onScreen) refresh()
+    readonly property int askEvery: onScreen ? 3000 : 120000
 
     Timer {
-        interval: root.onScreen ? 3000 : 30000
+        interval: root.askEvery
         running: true
         repeat: true
         onTriggered: root.refresh()

@@ -27,6 +27,7 @@ SettingsPage {
     pageId: "uqbit"
 
     Component.onDestruction: dead = true
+    onVisibleChanged: if (visible && ctx) readEngine()
 
     onCtxChanged: {
         if (!ctx)
@@ -47,11 +48,11 @@ SettingsPage {
     }
 
     /// The engine has no file to watch, so it's read now and every few seconds while the page
-    /// is open.
+    /// is on screen (Settings keeps it alive, hidden, while another is shown).
     Timer {
         interval: 5000
         repeat: true
-        running: !!page.ctx && !page.dead
+        running: !!page.ctx && !page.dead && page.visible
         onTriggered: page.readEngine()
     }
 
