@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 — 2026-12-21
+
+The window opens about a fifth faster: Settings, the add sheet and the other dialogs are built when you first open them, not at start.
+
 ## 0.13.1 — 2026-12-21
 
 - **Lighter on the bar.** Every look at the torrents starts a program, so the bar icon now looks every 10 seconds instead of every 3 (still every 1.5 s with its popup open, and every 3 s while the VPN rule holds torrents back), and the quick settings tile every 2 minutes while quick settings is closed. Both look at once when they come into view.

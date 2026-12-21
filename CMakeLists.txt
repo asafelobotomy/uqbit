@@ -58,6 +58,7 @@ qt_add_qml_module(uqbit
     URI Uqbit
     VERSION 1.0
     QML_FILES
+        qml/Lazy.qml
         qml/Main.qml
         qml/Theme.qml
         qml/UqCombo.qml
