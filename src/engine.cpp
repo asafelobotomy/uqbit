@@ -259,7 +259,7 @@ static QStringList remembered()
 
 QStringList writableFolders(const Config &config)
 {
-    QStringList out{profileDir(), stateDir()};
+    QStringList out{profileDir()};
     // Never the home folder itself or a hidden folder in it (guard.h), wherever the name came
     // from: the settings file, or the list of remembered folders, which the engine can write.
     auto add = [&out](const QString &f) {
@@ -315,7 +315,15 @@ QString dropInPath()
     return base + "/systemd/user/" + QString::fromLatin1(kUnit) + ".d/folders.conf";
 }
 
-QString sandboxDropIn(const QStringList &folders)
+QString spoolDir() { return stateDir() + "/finished"; }
+
+static QString unitQuoted(QString p)
+{
+    p.replace('\\', QLatin1String("\\\\")).replace('"', QLatin1String("\\\""));
+    return p.replace('%', QLatin1String("%%"));
+}
+
+QString sandboxDropIn(const QStringList &folders, const QString &state)
 {
     QString out = QStringLiteral(
         "# Written by uQbit: the folders its sandboxed engine may see and write. uQbit rewrites this\n"
@@ -323,8 +331,7 @@ QString sandboxDropIn(const QStringList &folders)
         "[Service]\n");
     for (QString p : folders) {
         // "-": a folder that doesn't exist (an unplugged drive) doesn't stop the engine.
-        p.replace('\\', QLatin1String("\\\\")).replace('"', QLatin1String("\\\""));
-        p.replace('%', QLatin1String("%%"));
+        p = unitQuoted(p);
         // The unit hides the home folder (ProtectHome=tmpfs): BindPaths puts this folder back.
         // BindPaths reads "source:destination", and a colon splits it even inside the quotes
         // on newer systemd (seen on 262), so a folder such as "Show: Season 1" was dropped and its
@@ -332,6 +339,15 @@ QString sandboxDropIn(const QStringList &folders)
         QString bind = p;
         bind.replace(':', QLatin1String("\\:"));
         out += QStringLiteral("ReadWritePaths=\"-%1\"\nBindPaths=\"-%2\"\n").arg(p, bind);
+    }
+    if (!state.isEmpty()) {
+        // uQbit's own records (the folders above, the remembered VPN, scan results, its
+        // password) can be read by the engine and never changed by it. It writes only to
+        // finished/, where `uqbit finished` leaves a note for uqbit-finished.path.
+        const QString s = unitQuoted(state), spool = unitQuoted(state + "/finished");
+        out += QStringLiteral("BindReadOnlyPaths=\"-%1\"\nReadWritePaths=\"-%2\"\nBindPaths=\"-%3\"\n")
+                   .arg(QString(s).replace(':', QLatin1String("\\:")), spool,
+                        QString(spool).replace(':', QLatin1String("\\:")));
     }
     return out;
 }
@@ -346,13 +362,13 @@ QString updateSandbox(const Config &config, bool *changed)
     const QStringList folders = writableFolders(config);
     // Profile, state, downloads and the folders in uQbit's settings: systemd refuses to start
     // the unit over a missing one only without the "-", but the engine needs them anyway.
-    QStringList made{profileDir(), stateDir(), clean(config.text("download_folder"))};
+    QStringList made{profileDir(), stateDir(), spoolDir(), clean(config.text("download_folder"))};
     for (const char *key : {"incomplete_folder", "watch_folder"})
         if (!config.text(QString::fromLatin1(key)).isEmpty())
             made << clean(config.text(QString::fromLatin1(key)));
     for (const QString &f : made)
         QDir().mkpath(f);
-    const QString text = sandboxDropIn(folders);
+    const QString text = sandboxDropIn(folders, stateDir());
     const QString path = dropInPath();
     QFile old(path);
     if (old.open(QIODevice::ReadOnly) && old.readAll() == text.toUtf8())

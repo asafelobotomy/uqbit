@@ -1,0 +1,13 @@
+# Acts on the notes the sandboxed engine left (uqbit-finished.path): the "Download finished"
+# notification and the virus scan, outside the engine's sandbox because the scanner keeps its
+# own records in your home folder. A note only names a torrent and where it was saved; uQbit
+# checks that place is one of the engine's folders before anything looks at it.
+[Unit]
+Description=uQbit: notify about and scan finished downloads
+Documentation=https://github.com/asafelobotomy/uqbit
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/uqbit finished-spool
+Nice=10
+IOSchedulingClass=idle

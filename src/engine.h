@@ -57,7 +57,7 @@ QString startEngine(const Config &config, const QString &self);
 
 // ---- the sandbox (systemd unit only)
 
-/// The folders the sandboxed engine may write: its profile, uQbit's state dir, the download
+/// The folders the sandboxed engine may write: its profile, the download
 /// folder and every folder a torrent was saved to (remembered in <state>/folders).
 QStringList writableFolders(const Config &config);
 /// Whether `folder` is inside one of writableFolders().
@@ -68,7 +68,11 @@ bool allowFolder(const Config &config, const QString &folder);
 QString dropInPath();
 /// The drop-in's text: ReadWritePaths and BindPaths for each folder (the unit hides the rest
 /// of the home folder), quoted and escaped for systemd.
-QString sandboxDropIn(const QStringList &folders);
+/// `state` (uQbit's state folder) is bound read-only, with its finished/ folder writable.
+QString sandboxDropIn(const QStringList &folders, const QString &state = {});
+/// <state>/finished: where the sandboxed engine's `uqbit finished` leaves a note per finished
+/// download, for `uqbit finished-spool` (uqbit-finished.path) to act on outside the sandbox.
+QString spoolDir();
 /// Writes the drop-in (and makes the folders that should exist), then reloads systemd when
 /// it changed. Returns an error message or "".
 QString updateSandbox(const Config &config, bool *changed = nullptr);

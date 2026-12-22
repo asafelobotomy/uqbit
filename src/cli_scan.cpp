@@ -6,13 +6,13 @@
 #include "engine.h"
 #include "notify.h"
 #include "scan.h"
+#include "spool.h"
 #include "torrents.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QProcess>
-#include <QStandardPaths>
+#include <QFileInfo>
 
 namespace uqbit {
 
@@ -51,37 +51,14 @@ static QJsonObject scanTorrent(const Config &cfg, const Scanner &scanner, const 
     return rec;
 }
 
-/// Outside the engine's sandbox: the scanner keeps its own records in the home folder, which
-/// the engine's unit (and so anything it runs) sees read-only. A transient user unit runs
-/// `uqbit finished-run` instead; false when that can't be started (no systemd: run it here).
-static bool leaveSandbox(const QStringList &args)
+/// What a finished download gets, outside the engine's sandbox: the notification, then the
+/// scan (the scanner keeps its own records in the home folder). 1 when a threat was found.
+static int finished(const Config &cfg, const QString &name, const QString &path, const QString &id,
+                    QTextStream &err)
 {
-    if (!qEnvironmentVariableIsSet("INVOCATION_ID"))
-        return false;
-    const QString run = QStandardPaths::findExecutable(QStringLiteral("systemd-run"));
-    if (run.isEmpty())
-        return false;
-    QStringList a{QStringLiteral("--user"), QStringLiteral("--collect"), QStringLiteral("--quiet"),
-                  QStringLiteral("--property=Nice=10"), QStringLiteral("--property=IOSchedulingClass=idle")};
-    for (const char *var : {"UQBIT_CONFIG", "UQBIT_PROFILE", "UQBIT_OYST_CLI", "UQBIT_CLAMSCAN",
-                            "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME"})
-        if (qEnvironmentVariableIsSet(var))
-            a << QStringLiteral("--setenv=%1=%2").arg(QLatin1String(var), qEnvironmentVariable(var));
-    a << QStringLiteral("--") << self() << QStringLiteral("finished-run") << args.mid(1);
-    return QProcess::execute(run, a) == 0;
-}
-
-int cmdFinished(const QStringList &args, QTextStream &err)
-{
-    const Config cfg;
-    const QString name = args.value(1);
-    const QString path = args.value(2);
-    const QString id = args.value(3);
-    const bool inner = args.first() == QLatin1String("finished-run");
-    const bool scan = cfg.boolean("scan_downloads") && id.size() >= 32 && !path.isEmpty();
-    if (!inner && cfg.boolean("notify_finished"))
+    if (cfg.boolean("notify_finished"))
         notifyFinished(name, path);
-    if (!scan || (!inner && leaveSandbox(args)))
+    if (!cfg.boolean("scan_downloads") || id.size() < 32 || path.isEmpty())
         return 0;
     const Scanner scanner = findScanner();
     if (scanner.kind.isEmpty())
@@ -97,6 +74,43 @@ int cmdFinished(const QStringList &args, QTextStream &err)
     if (verdict == QLatin1String("error"))
         err << "uqbit: " << name << ": " << scanSentence(rec) << '\n';
     return 0;
+}
+
+int cmdFinished(const QStringList &args, QTextStream &err)
+{
+    const Config cfg;
+    const QString name = args.value(1);
+    const QString path = args.value(2);
+    const QString id = args.value(3);
+    // Run by the sandboxed engine (its unit): it has no session to notify and can't write the
+    // scanner's records, so it leaves a note and uqbit-finished.path takes over outside.
+    if (qEnvironmentVariableIsSet("INVOCATION_ID") && args.first() != QLatin1String("finished-run")
+        && leaveNote(spoolDir(), name, path, id))
+        return 0;
+    return finished(cfg, name, path, id, err);
+}
+
+int cmdFinishedSpool(QTextStream &err)
+{
+    const Config cfg;
+    int worst = 0;
+    // The notes are whatever the engine wrote: each is checked, and removed before it is acted
+    // on, so a bad one can't be met twice.
+    const QStringList roots = writableFolders(cfg);
+    auto allowed = [&](const QString &p) {
+        if (folderAllowed(cfg, p))
+            return true;
+        // A download folder that is itself a link (to another drive, say).
+        for (const QString &root : roots) {
+            const QString real = QFileInfo(root).canonicalFilePath();
+            if (!real.isEmpty() && (p == real || p.startsWith(real + '/')))
+                return true;
+        }
+        return false;
+    };
+    for (const Note &n : takeNotes(spoolDir(), allowed))
+        worst = qMax(worst, finished(cfg, n.name, n.path, n.id, err));
+    return worst;
 }
 
 int cmdScan(const QStringList &args, bool asJson, QTextStream &out, QTextStream &err)

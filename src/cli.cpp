@@ -64,7 +64,7 @@ bool isCliCommand(const QStringList &argsIn)
     static const QStringList cmds = {"config",    "default",   "engine",    "add",
                                      "list",      "status",    "pause-all", "resume-all", "slow",
                                      "show",      "blocklist", "trackers",  "plugins", "notify-finished",
-                                     "scan",      "finished",  "finished-run",
+                                     "scan",      "finished",  "finished-run", "finished-spool",
                                      "--version", "-V",        "--help",    "-h"};
     return cmds.contains(args.first());
 }
@@ -258,6 +258,7 @@ static int cmdEngine(const QStringList &args, bool asJson, QTextStream &out, QTe
         const QString e = updateSandbox(cfg, &changed);
         if (!e.isEmpty())
             err << "uqbit: " << e << '\n';
+        webPassword(); // made here: the engine itself can read uQbit's records, not write them
         return changed ? 75 : 0;
     }
     if (sub == "status" && args.size() == 2) {
@@ -386,6 +387,8 @@ int runCli(const QStringList &argsIn, QTextStream &out, QTextStream &err)
         return cmdScan(args, asJson, out, err);
     if ((cmd == "finished" || cmd == "finished-run") && args.size() >= 2)
         return cmdFinished(args, err);
+    if (cmd == "finished-spool" && args.size() == 1)
+        return cmdFinishedSpool(err);
     // What engines set up before 0.7.0 still run until the settings reach them.
     if (cmd == "notify-finished" && args.size() >= 2) {
         notifyFinished(args.at(1), args.value(2));

@@ -5,6 +5,7 @@
 #include "engine.h"
 #include "guard.h"
 #include "notify.h"
+#include "spool.h"
 #include "privacy.h"
 
 #include <QDir>
@@ -186,9 +187,9 @@ private slots:
         QVERIFY(!allowFolder(c, m_dir.filePath("Films 100%/sub"))); // already covered
         QVERIFY(!allowFolder(c, m_dir.filePath("bad\nname")));
         const QStringList w = writableFolders(c);
-        QCOMPARE(w.size(), 4);
+        QCOMPARE(w.size(), 3);
         QCOMPARE(w.at(0), profileDir());
-        QCOMPARE(w.at(1), stateDir());
+        QVERIFY(!w.contains(stateDir())); // its own records: read, never written
         QVERIFY(w.contains(m_dir.filePath("Films 100%")));
 
         const QString text = sandboxDropIn({"/home/a b/x", "/q\"uote\\d", "/p%c"});
@@ -205,6 +206,13 @@ private slots:
         QVERIFY(colon.contains("ReadWritePaths=\"-/tv/Show: Season 1\"\n"));
         QVERIFY(colon.contains("BindPaths=\"-/tv/Show\\: Season 1\"\n"));
         QVERIFY(colon.contains("BindPaths=\"-/a\\\\b\\: c\"\n"));
+        // uQbit's records are read-only for the engine; only the notes folder is writable.
+        QVERIFY(!text.contains("BindReadOnlyPaths"));
+        const QString withState = sandboxDropIn({"/d"}, "/s/uq: bit");
+        QVERIFY(withState.contains("BindReadOnlyPaths=\"-/s/uq\\: bit\"\n"));
+        QVERIFY(withState.contains("ReadWritePaths=\"-/s/uq: bit/finished\"\n"));
+        QVERIFY(withState.contains("BindPaths=\"-/s/uq\\: bit/finished\"\n"));
+        QVERIFY(!withState.contains("ReadWritePaths=\"-/s/uq: bit\"\n"));
         QVERIFY(dropInPath().endsWith("/systemd/user/uqbit-engine.service.d/folders.conf"));
     }
 
@@ -247,6 +255,31 @@ private slots:
         QCOMPARE(listenerUid(tcp, tcp6, 0x45B8), 1004);
         QCOMPARE(listenerUid(QString(), QString(), 17845), -1);
         QVERIFY(portStranger(1).isEmpty()); // nothing listens: nothing to refuse
+    }
+
+    void notesFromTheEngineAreChecked()
+    {
+        const QString spool = m_dir.filePath("spool"), dl = m_dir.filePath("notes-dl");
+        QDir().mkpath(dl + "/Film");
+        QDir().mkpath(m_dir.filePath("private"));
+        QFile::link(m_dir.filePath("private"), dl + "/sneaky");
+        const QString id(40, 'a'), id2(40, 'b'), id3(40, 'c'), id4(40, 'd');
+        auto allowed = [&](const QString &p) { return p == dl || p.startsWith(dl + "/"); };
+        QVERIFY(leaveNote(spool, "Film\n<b>", dl + "/Film", id.toUpper()));
+        QVERIFY(leaveNote(spool, "elsewhere", m_dir.filePath("private"), id2)); // not a download folder
+        QVERIFY(leaveNote(spool, "link", dl + "/sneaky", id3));                  // leads out of it
+        QVERIFY(leaveNote(spool, "gone", dl + "/missing", id4));
+        QVERIFY(!leaveNote(spool, "x", dl, "../../etc/passwd"));
+        QFile junk(spool + "/junk.json");
+        QVERIFY(junk.open(QIODevice::WriteOnly));
+        junk.write("{\"id\":\"" + id.toLatin1() + "\",\"path\":\"" + dl.toUtf8() + "\"}"); // name isn't its id
+        junk.close();
+        const QList<Note> notes = takeNotes(spool, allowed);
+        QCOMPARE(notes.size(), 1);
+        QCOMPARE(notes.first().id, id);
+        QCOMPARE(notes.first().name, "Film<b>");
+        QCOMPARE(notes.first().path, dl + "/Film");
+        QVERIFY(QDir(spool).isEmpty()); // every note is taken, sound or not
     }
 
     void notificationsShowNamesAsWritten()

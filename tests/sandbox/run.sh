@@ -5,8 +5,10 @@
 #   - it writes its profile and the download folder (a path with a space, as uQbit's
 #     folders.conf drop-in quotes it), and sees nothing else of the home folder;
 #   - Python's multiprocessing (search plugins) works inside it;
-#   - what it runs can start a transient user unit outside the sandbox (how `uqbit finished`
-#     runs the virus scanner, which keeps its own records in the home folder).
+#   - it has no way out: no session bus and no systemd socket, so what it runs can't start a
+#     unit outside the sandbox, and it can read uQbit's records but not change them;
+#   - a note left in <state>/finished (what `uqbit finished` does) has uqbit-finished.path
+#     start uqbit-finished.service outside the sandbox (the notification and the virus scan).
 # uqbit itself isn't needed: a drop-in runs qbittorrent-nox directly with a profile written here.
 # Needs: systemd --user (lingering), qbittorrent-nox, python3, curl. CI: the "sandbox" job.
 set -eu
@@ -27,17 +29,29 @@ mkdir -p "$cfg/uqbit-engine.service.d" "$profile/qBittorrent/config" "$state" "$
 rm -f "$colon/.written"
 echo secret > "$HOME/.uqbit-secret"
 rm -f "$dl"/.leak "$dl"/.home "$HOME/.forbidden" "$HOME/.uqbit-scan-probe" "$dl"/.written "$dl"/.python
+rm -f "$HOME/.uqbit-escaped" "$dl"/.records "$state/tampered"
+rm -rf "$state/finished"
+echo "$dl" > "$state/folders"
 cp "$unit" "$cfg/uqbit-engine.service"
+cp "$here/../../packaging/systemd/uqbit-finished.path" "$here/../../packaging/systemd/uqbit-finished.service" "$cfg/"
+mkdir -p "$cfg/uqbit-finished.service.d"
+# For the test only: what the service would do with the notes, without uqbit.
+cat > "$cfg/uqbit-finished.service.d/test.conf" <<CONF
+[Service]
+ExecStart=
+ExecStart=/bin/sh -c 'cat "$state"/finished/*.json > "$HOME/.uqbit-scan-probe"; rm -f "$state"/finished/*.json'
+CONF
 # What uQbit writes (src/engine.cpp, sandboxDropIn).
 cat > "$cfg/uqbit-engine.service.d/folders.conf" <<CONF
 [Service]
 ReadWritePaths="-$profile"
-ReadWritePaths="-$state"
+BindReadOnlyPaths="-$state"
+ReadWritePaths="-$state/finished"
 ReadWritePaths="-$dl"
 ReadWritePaths="-$HOME/Not There"
 ReadWritePaths="-$colon"
 BindPaths="-$profile"
-BindPaths="-$state"
+BindPaths="-$state/finished"
 BindPaths="-$dl"
 BindPaths="-$HOME/Not There"
 BindPaths="-$HOME/Show\\: Season 1"
@@ -52,7 +66,9 @@ ExecStartPost=/bin/sh -c 'touch "$colon/.written"; exit 0'
 ExecStartPost=/bin/sh -c 'touch "$dl/.written"; touch "$HOME/.forbidden" 2>/dev/null; touch /etc/uqbit-forbidden 2>/dev/null; exit 0'
 ExecStartPost=/bin/sh -c 'cat "$HOME/.uqbit-secret" > "$dl/.leak" 2>/dev/null; ls -A "$HOME" > "$dl/.home"; exit 0'
 ExecStartPost=/bin/sh -c 'python3 -c "import multiprocessing as m; q = m.SimpleQueue(); q.put(1); print(q.get())" > "$dl/.python" 2>&1; exit 0'
-ExecStartPost=/bin/sh -c 'systemd-run --user --collect --quiet -- /usr/bin/touch "$HOME/.uqbit-scan-probe"; exit 0'
+ExecStartPost=/bin/sh -c 'systemd-run --user --collect --quiet -- /usr/bin/touch "$HOME/.uqbit-escaped"; busctl --user list >/dev/null 2>&1 && touch "$dl/.bus"; exit 0'
+ExecStartPost=/bin/sh -c 'cat "$state/folders" > "$dl/.records"; echo /etc >> "$state/folders"; touch "$state/tampered"; exit 0'
+ExecStartPost=/bin/sh -c 'echo probe-note > "$state/finished/probe.json"; exit 0'
 CONF
 cat > "$profile/qBittorrent/config/qBittorrent.conf" <<CONF
 [LegalNotice]
@@ -82,8 +98,14 @@ echo "engine $(curl -s "http://127.0.0.1:$port/api/v2/app/version") answers insi
 grep -qx 1 "$dl/.python" || { cat "$dl/.python"; fail "Python multiprocessing works (search plugins)"; }
 i=0
 until [ -e "$HOME/.uqbit-scan-probe" ]; do
-    i=$((i + 1)); [ $i -lt 20 ] || fail "a transient unit started from inside the sandbox runs outside it (the virus scan)"; sleep 0.5
+    i=$((i + 1)); [ $i -lt 20 ] || fail "a note left in finished/ starts uqbit-finished.service outside the sandbox"; sleep 0.5
 done
+grep -q probe "$HOME/.uqbit-scan-probe" || fail "the service outside reads the note"
+[ ! -e "$HOME/.uqbit-escaped" ] || fail "nothing inside the sandbox can start a unit outside it"
+[ ! -e "$dl/.bus" ] || fail "the session bus isn't there inside the sandbox"
+grep -qxF "$dl" "$dl/.records" || fail "uQbit's records can be read inside the sandbox"
+[ "$(cat "$state/folders")" = "$dl" ] || fail "uQbit's records can't be changed from inside the sandbox"
+[ ! -e "$state/tampered" ] || fail "uQbit's state folder is read-only inside the sandbox"
 # The engine wrote its own profile (logs, settings) and nothing outside it.
 [ -d "$profile/qBittorrent/data" ] || ls -R "$profile" | head
 props=$(systemctl --user show uqbit-engine -p ProtectSystem -p ProtectHome -p NoNewPrivileges -p MemoryHigh -p Restart)
