@@ -67,6 +67,7 @@ ColumnLayout {
             id: field
             Layout.fillWidth: true
             placeholderText: qsTr("Find torrents on the sites your plugins search")
+            Accessible.name: qsTr("Search for torrents")
             leftPadding: 34
             color: Theme.text
             font.family: Theme.fontUi
