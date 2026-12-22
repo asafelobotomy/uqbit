@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "guard.h"
 #include "autostart.h"
 #include "scan.h"
 #include "trackers.h"
@@ -157,6 +158,9 @@ static int cmdConfig(const QStringList &args, bool asJson, QTextStream &out, QTe
     if ((sub == "set" && args.size() == 4) || (sub == "reset" && args.size() == 3)) {
         const QString key = args.at(2);
         const bool wasOn = cfg.boolean("start_on_login");
+        if (sub == "set" && key.endsWith(QLatin1String("_folder")) && !args.at(3).isEmpty()
+            && !folderRefusal(args.at(3)).isEmpty())
+            return fail(err, folderRefusal(args.at(3)), 2);
         const QString e = sub == "set" ? cfg.set(key, args.at(3)) : cfg.reset(key);
         if (!e.isEmpty())
             return fail(err, e, 2);

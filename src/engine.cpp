@@ -1,5 +1,7 @@
 #include "engine.h"
 
+#include "guard.h"
+
 #include "privacy.h"
 
 #include <QCryptographicHash>
@@ -110,6 +112,11 @@ QString prepareProfile(const Config &config, const QString &profile)
     put("Preferences/WebUI/Port", config.number("webui_port"));
     put("Preferences/WebUI/Username", QString::fromLatin1(kWebUser));
     put("Preferences/WebUI/LocalHostAuth", true);
+    // Only a request addressed to this machine by its own name is answered: a web page that
+    // points a name of its own at 127.0.0.1 (DNS rebinding) gets nothing.
+    put("Preferences/WebUI/ServerDomains", QStringLiteral("127.0.0.1;localhost"));
+    put("Preferences/WebUI/HostHeaderValidation", true);
+    put("Preferences/WebUI/CSRFProtection", true);
     put("Preferences/WebUI/UseUPnP", false);
     put("Preferences/WebUI/HTTPS/Enabled", false);
     // A torrent client that stays in the background shouldn't also nag about itself.
@@ -252,17 +259,23 @@ static QStringList remembered()
 
 QStringList writableFolders(const Config &config)
 {
-    QStringList out{profileDir(), stateDir(), clean(config.text("download_folder"))};
+    QStringList out{profileDir(), stateDir()};
+    // Never the home folder itself or a hidden folder in it (guard.h), wherever the name came
+    // from: the settings file, or the list of remembered folders, which the engine can write.
+    auto add = [&out](const QString &f) {
+        if (!out.contains(f) && folderRefusal(f).isEmpty())
+            out << f;
+    };
+    add(clean(config.text("download_folder")));
     // Unfinished downloads, and the watched folder (the engine deletes the .torrent files it
     // has added from there).
     for (const char *key : {"incomplete_folder", "watch_folder"}) {
         const QString f = config.text(QString::fromLatin1(key));
-        if (!f.isEmpty() && !out.contains(clean(f)))
-            out << clean(f);
+        if (!f.isEmpty())
+            add(clean(f));
     }
     for (const QString &p : remembered())
-        if (!out.contains(p))
-            out << p;
+        add(p);
     return out;
 }
 
@@ -282,7 +295,7 @@ bool folderAllowed(const Config &config, const QString &folder)
 
 bool allowFolder(const Config &config, const QString &folder)
 {
-    if (folderAllowed(config, folder)
+    if (folderAllowed(config, folder) || !folderRefusal(folder).isEmpty()
         || QRegularExpression("[\\x00-\\x1f]").match(folder).hasMatch())
         return false;
     QStringList list = remembered();
@@ -313,7 +326,12 @@ QString sandboxDropIn(const QStringList &folders)
         p.replace('\\', QLatin1String("\\\\")).replace('"', QLatin1String("\\\""));
         p.replace('%', QLatin1String("%%"));
         // The unit hides the home folder (ProtectHome=tmpfs): BindPaths puts this folder back.
-        out += QStringLiteral("ReadWritePaths=\"-%1\"\nBindPaths=\"-%1\"\n").arg(p);
+        // BindPaths reads "source:destination", and a colon splits it even inside the quotes
+        // on newer systemd (seen on 262), so a folder such as "Show: Season 1" was dropped and its
+        // torrents failed. "\:" is a plain colon there, for older systemd too.
+        QString bind = p;
+        bind.replace(':', QLatin1String("\\:"));
+        out += QStringLiteral("ReadWritePaths=\"-%1\"\nBindPaths=\"-%2\"\n").arg(p, bind);
     }
     return out;
 }
@@ -322,6 +340,9 @@ QString updateSandbox(const Config &config, bool *changed)
 {
     if (changed)
         *changed = false;
+    const QString refused = folderRefusal(config.text("download_folder"));
+    if (!refused.isEmpty())
+        return refused;
     const QStringList folders = writableFolders(config);
     // Profile, state, downloads and the folders in uQbit's settings: systemd refuses to start
     // the unit over a missing one only without the "-", but the engine needs them anyway.

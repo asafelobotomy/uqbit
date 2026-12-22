@@ -1,6 +1,7 @@
 // The App's side of categories, virus scans and tracker lists (the Settings dialog), and the
 // sending of what's in the add sheet, each torrent with its category.
 #include "app.h"
+#include "guard.h"
 #include "cli_util.h"
 #include "categories.h"
 #include "scan.h"
@@ -60,6 +61,8 @@ QString App::saveCategory(const QString &nameIn, const QString &folderIn)
                                                                          : expandHome(folderIn.trimmed());
     if (!folder.isEmpty() && !QDir::isAbsolutePath(folder))
         return tr("The folder must be a full path, such as ~/Films.");
+    if (!folder.isEmpty() && !folderRefusal(folder).isEmpty())
+        return folderRefusal(folder);
     auto send = [this, name, folder] {
         if (m_client)
             m_client->saveCategory(name, folder, [this](const Reply &r) { done(r, tr("Couldn't save the category")); });

@@ -7,6 +7,8 @@
 
 namespace uqbit {
 
+/// The body as the notification service should get it: escaped when it reads markup.
+QString notificationBody(const QString &text, bool markup);
 void notifyFinished(const QString &name, const QString &path);
 /// A scan found something: a critical notification that stays until dismissed.
 void notifyThreat(const QString &name, const QString &what);

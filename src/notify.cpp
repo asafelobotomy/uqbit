@@ -6,8 +6,26 @@
 
 namespace uqbit {
 
-static void send(const QString &summary, const QString &body, QVariantMap hints, int timeout)
+// Whether the notification service reads the body as markup: then a torrent's name is escaped,
+// so "<b>" in it shows as written and an <img> in it is never fetched.
+static bool bodyIsMarkup()
 {
+    const QDBusMessage ask = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("GetCapabilities"));
+    const QDBusMessage r = QDBusConnection::sessionBus().call(ask, QDBus::Block, 3000);
+    return r.type() == QDBusMessage::ReplyMessage && !r.arguments().isEmpty()
+           && r.arguments().constFirst().toStringList().contains(QLatin1String("body-markup"));
+}
+
+QString notificationBody(const QString &text, bool markup)
+{
+    return markup ? text.toHtmlEscaped() : text;
+}
+
+static void send(const QString &summary, const QString &plainBody, QVariantMap hints, int timeout)
+{
+    const QString body = notificationBody(plainBody, bodyIsMarkup());
     QDBusMessage m = QDBusMessage::createMethodCall(
         QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
         QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));

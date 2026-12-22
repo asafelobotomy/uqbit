@@ -1,4 +1,6 @@
 #include "client.h"
+
+#include "guard.h"
 #include "trackers.h"
 #include "speedlimits.h"
 
@@ -44,6 +46,13 @@ static QUrl apiUrl(int port, const QString &path)
 
 void Client::login(const std::function<void(bool, const QString &)> &then)
 {
+    // The password goes only to this user's own engine, never to whoever took the port first.
+    const QString stranger = portStranger(m_port);
+    if (!stranger.isEmpty()) {
+        m_loggedIn = false;
+        then(false, stranger);
+        return;
+    }
     QNetworkRequest req(apiUrl(m_port, QStringLiteral("auth/login")));
     req.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
     QUrlQuery form;

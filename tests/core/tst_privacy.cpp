@@ -3,6 +3,8 @@
 #include "client.h"
 #include "config.h"
 #include "engine.h"
+#include "guard.h"
+#include "notify.h"
 #include "privacy.h"
 
 #include <QDir>
@@ -198,7 +200,59 @@ private slots:
         QVERIFY(text.contains("BindPaths=\"-/home/a b/x\"\n"));
         QVERIFY(text.contains("BindPaths=\"-/q\\\"uote\\\\d\"\n"));
         QVERIFY(text.contains("BindPaths=\"-/p%%c\"\n"));
+        // A colon would split a BindPaths line into source and destination, even in quotes.
+        const QString colon = sandboxDropIn({"/tv/Show: Season 1", "/a\\b: c"});
+        QVERIFY(colon.contains("ReadWritePaths=\"-/tv/Show: Season 1\"\n"));
+        QVERIFY(colon.contains("BindPaths=\"-/tv/Show\\: Season 1\"\n"));
+        QVERIFY(colon.contains("BindPaths=\"-/a\\\\b\\: c\"\n"));
         QVERIFY(dropInPath().endsWith("/systemd/user/uqbit-engine.service.d/folders.conf"));
+    }
+
+    void tooWideFoldersAreRefused()
+    {
+        const QString home = QDir::homePath();
+        QVERIFY(!folderRefusal("/").isEmpty());
+        QVERIFY(!folderRefusal(home).isEmpty());
+        QVERIFY(!folderRefusal("~").isEmpty());
+        QVERIFY(!folderRefusal(home + "/").isEmpty());
+        QVERIFY(!folderRefusal(QFileInfo(home).absolutePath()).isEmpty()); // /home
+        QVERIFY(!folderRefusal(home + "/.ssh").isEmpty());
+        QVERIFY(folderRefusal(home + "/.config/x").contains("~/.config"));
+        QVERIFY(folderRefusal(home + "/Downloads").isEmpty());
+        QVERIFY(folderRefusal(home + "/Films/.extras").isEmpty());
+        QVERIFY(folderRefusal("/mnt/big").isEmpty());
+        QVERIFY(folderRefusal(home + "2/x").isEmpty()); // a neighbour whose name starts the same
+
+        // The sandbox never lists one, even when the settings or the remembered list name it.
+        Config c;
+        c.set("download_folder", "~");
+        QVERIFY(!writableFolders(c).contains(home));
+        QVERIFY(!allowFolder(c, home + "/.ssh"));
+        QVERIFY(!folderAllowed(c, home + "/.ssh"));
+        c.set("download_folder", "~/Downloads");
+    }
+
+    void thePasswordGoesOnlyToOurOwnEngine()
+    {
+        const QString tcp =
+            "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+            "   0: 0100007F:45B5 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1001        0 2975 1 0 100 0 0 10 0\n"
+            "   1: 0500A8C0:45B6 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1002        0 2976 1 0 100 0 0 10 0\n"
+            "   2: 0100007F:45B7 0100007F:9999 01 00000000:00000000 00:00000000 00000000  1003        0 2977 1 0 100 0 0 10 0\n";
+        const QString tcp6 =
+            "   0: 00000000000000000000000000000000:45B8 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  1004        0 2978 1 0 100 0 0 2 0\n";
+        QCOMPARE(listenerUid(tcp, tcp6, 0x45B5), 1001);
+        QCOMPARE(listenerUid(tcp, tcp6, 0x45B6), -1); // another address: 127.0.0.1 doesn't reach it
+        QCOMPARE(listenerUid(tcp, tcp6, 0x45B7), -1); // a connection, not a listener
+        QCOMPARE(listenerUid(tcp, tcp6, 0x45B8), 1004);
+        QCOMPARE(listenerUid(QString(), QString(), 17845), -1);
+        QVERIFY(portStranger(1).isEmpty()); // nothing listens: nothing to refuse
+    }
+
+    void notificationsShowNamesAsWritten()
+    {
+        QCOMPARE(notificationBody("<img src=x> A & B", true), "&lt;img src=x&gt; A &amp; B");
+        QCOMPARE(notificationBody("<img src=x> A & B", false), "<img src=x> A & B");
     }
 
     void privateRangesStayOpen()
