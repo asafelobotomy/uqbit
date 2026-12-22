@@ -282,6 +282,23 @@ private slots:
         QVERIFY(QDir(spool).isEmpty()); // every note is taken, sound or not
     }
 
+    void vpnOnlyHoldsWhatIsNotATorrent()
+    {
+        Config c(m_dir.filePath("held.json"));
+        QCOMPARE(offVpnRefusal(c), QString()); // not asked for: nothing is held
+        c.set("vpn_only", "true");
+        c.set("vpn_interface", "uqbit-none0");
+        QVERIFY(offVpnRefusal(c).contains("VPN is down"));
+        c.set("vpn_interface", "lo");
+        QCOMPARE(offVpnRefusal(c), QString());
+        // Nothing is announced to the home network either.
+        QCOMPARE(preferencesFor(c, "/usr/bin/uqbit").value("upnp").toBool(), false);
+        QCOMPARE(preferencesFor(c, "/usr/bin/uqbit").value("lsd").toBool(), false);
+        c.set("vpn_only", "false");
+        QCOMPARE(preferencesFor(c, "/usr/bin/uqbit").value("upnp").toBool(), true);
+        QCOMPARE(preferencesFor(c, "/usr/bin/uqbit").value("resolve_peer_countries").toBool(), false);
+    }
+
     void notificationsShowNamesAsWritten()
     {
         QCOMPARE(notificationBody("<img src=x> A & B", true), "&lt;img src=x&gt; A &amp; B");

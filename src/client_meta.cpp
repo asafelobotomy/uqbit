@@ -1,6 +1,8 @@
 // The magnet side of the Web API client: adding by magnet link with the metadata the engine
 // already has, and asking the engine for a torrent's metadata before it is added.
 #include "client.h"
+#include "config.h"
+#include "privacy.h"
 #include "torrentfile.h"
 
 #include <QJsonArray>
@@ -71,6 +73,32 @@ void Client::addTorrentFile(const QByteArray &torrent, const AddOptions &how, Do
                 if (--*left == 0)
                     done(added);
             });
+    });
+}
+
+void updateBlocklist(Client *client, const Config &config,
+                     std::function<void(const QString &)> done)
+{
+    const QUrl url(config.text("blocklist_url"));
+    client->download(url, 64 << 20, [client, done](const Reply &r) {
+        if (!r.ok()) {
+            done(QStringLiteral("couldn't download the blocklist: %1").arg(r.error));
+            return;
+        }
+        QString error;
+        const QString path = storeBlocklist(r.body, &error);
+        if (path.isEmpty()) {
+            done(error);
+            return;
+        }
+        // Off and on again: the engine reads the file only when filtering turns on or the
+        // path changes.
+        client->setPreferences({{"ip_filter_enabled", false}}, [client, path, done](const Reply &) {
+            client->setPreferences({{"ip_filter_enabled", true},
+                                    {"ip_filter_path", path},
+                                    {"ip_filter_trackers", true}},
+                                   [done](const Reply &r) { done(r.ok() ? QString() : r.error); });
+        });
     });
 }
 

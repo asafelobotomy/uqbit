@@ -1,10 +1,12 @@
 #include "guard.h"
 
 #include "config.h"
+#include "privacy.h"
 
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
+#include <QUrlQuery>
 
 #include <unistd.h>
 
@@ -76,6 +78,26 @@ QString portStranger(int port)
                           "`uqbit config set webui_port PORT`.")
         .arg(uid)
         .arg(port);
+}
+
+// What makes the engine itself fetch from the web, outside libtorrent and so outside its
+// binding to the VPN: searches and plugins, and http links to add or read.
+static bool engineGoesOnline(const QString &path, const QUrlQuery &query)
+{
+    static const QRegularExpression web("(^|\\n)\\s*https?://", QRegularExpression::CaseInsensitiveOption);
+    if (path == QLatin1String("search/start") || path == QLatin1String("search/installPlugin")
+        || path == QLatin1String("search/updatePlugins"))
+        return true;
+    if (path == QLatin1String("torrents/add"))
+        return web.match(query.queryItemValue(QStringLiteral("urls"), QUrl::FullyDecoded)).hasMatch();
+    if (path == QLatin1String("torrents/fetchMetadata"))
+        return web.match(query.queryItemValue(QStringLiteral("source"), QUrl::FullyDecoded)).hasMatch();
+    return false;
+}
+
+QString heldOffVpn(const QString &path, const QUrlQuery &query)
+{
+    return engineGoesOnline(path, query) ? offVpnRefusal(Config()) : QString();
 }
 
 } // namespace uqbit

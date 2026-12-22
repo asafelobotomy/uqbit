@@ -7,6 +7,7 @@
 // writing only to <state>/fetch. When it can't run, the engine fetches and adds it
 // (search/downloadTorrent) without the sheet, as before.
 #include "app.h"
+#include "privacy.h"
 #include "engine.h"
 #include "plugins.h"
 
@@ -70,6 +71,12 @@ void App::addResult(int index)
 
 void App::fetchResult(const QVariantMap &r)
 {
+    // The plugin fetches the result's page itself, not through the engine's VPN binding.
+    const QString held = offVpnRefusal(m_config);
+    if (!held.isEmpty()) {
+        emit notice(held);
+        return;
+    }
     const QString engine = r.value("engine").toString();
     const QString script = QDir(enginePluginDir()).absoluteFilePath("../nova2dl.py");
     const QString py = python();

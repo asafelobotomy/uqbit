@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.9 — 2026-12-22
+
+- **"VPN only" now holds everything, not just torrents.** With the VPN down, torrents already sent nothing, but a search, a web link to a torrent, a plugin install and the blocklist and tracker list updates still went out by your ordinary connection. uQbit now holds those too and says why; magnet links are still taken, and wait for the VPN like any torrent. (With the VPN up they go by your system's default route, which is the VPN unless you set up split tunnelling.)
+- With "VPN only" on, the engine no longer asks your router to open a port (UPnP, NAT-PMP) or looks for peers on your home network.
+- The engine no longer downloads a country database it had no use for.
+
 ## 0.13.8 — 2026-12-22
 
 - **The torrent engine's sandbox has no way out.** The engine could reach your session's message bus, and through it start a program outside its sandbox, with the whole home folder in reach. It needed the bus only to tell you a download had finished and to start the virus scan. Now it leaves a note in one folder and a small service outside the sandbox does both, after checking that the note points into one of the engine's own folders. The engine no longer sees the bus at all.

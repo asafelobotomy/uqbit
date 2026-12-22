@@ -3,6 +3,8 @@
 
 #include <QString>
 
+class QUrlQuery;
+
 namespace uqbit {
 
 /// Why the engine may not be given `folder` to save to, or "": the root, the home folder
@@ -16,5 +18,9 @@ int listenerUid(const QString &tcp, const QString &tcp6, int port);
 
 /// Why uQbit won't send its password to `port`, or "": another user's program listens there.
 QString portStranger(int port);
+
+/// Why a Web API call (`path`, `query`) is held back, or "": it would make the engine fetch
+/// from the web outside its VPN binding while "VPN only" is on and the VPN is down.
+QString heldOffVpn(const QString &path, const QUrlQuery &query);
 
 } // namespace uqbit

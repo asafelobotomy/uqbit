@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.13.9" date="2026-12-22">
+      <description><p>With "VPN only" on and the VPN down, searches, web links and list updates are held too, not just torrents.</p></description>
+    </release>
     <release version="0.13.8" date="2026-12-22">
       <description><p>The torrent engine's sandbox is tighter: it no longer reaches the session's message bus and can't change uQbit's own records.</p></description>
     </release>

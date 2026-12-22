@@ -38,6 +38,11 @@ struct VpnState {
     bool up = false;        // that interface exists and is up
 };
 
+/// Why uQbit won't use the network for something that isn't a torrent's own traffic (a search,
+/// a link to fetch, a list to update), or "": "VPN only" is on and the VPN is down. Torrents
+/// are held by the engine's binding; these would go out by whatever connection is left.
+QString offVpnRefusal(const Config &config);
+
 /// What the engine should be bound to now. With vpn_only: the configured interface, else the
 /// detected VPN, else the last one seen (kept in the state dir, so the engine waits for it to
 /// come back), else kNoVpn. `detected` overrides detection (tests).
