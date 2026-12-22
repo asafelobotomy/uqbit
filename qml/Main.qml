@@ -152,7 +152,7 @@ ApplicationWindow {
                     spacing: 8
                     model: App.torrents
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: UqScrollBar {}
                     // The keyboard (and a controller's d-pad) walks the list: the row in focus is the selected one.
                     objectName: "torrentList"
                     activeFocusOnTab: true
@@ -192,7 +192,7 @@ ApplicationWindow {
                         }
                     }
                     delegate: TorrentRow {
-                        width: ListView.view.width - 4
+                        width: ListView.view.width - Math.max(4, ListView.view.ScrollBar.vertical.room)
                         onMenuRequested: (x, y) => rowMenu.popup()
                     }
                 }

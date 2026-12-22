@@ -40,7 +40,7 @@ Popup {
             font.family: Theme.fontUi
             font.pointSize: Theme.smallSize
         }
-        ScrollView {
+        UqScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: 110
             TextArea {

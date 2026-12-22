@@ -11,7 +11,7 @@ import "results.js" as Results
 Rectangle {
     id: row
     required property var modelData
-    width: ListView.view ? ListView.view.width - 4 : 400
+    width: ListView.view ? ListView.view.width - Math.max(4, ListView.view.ScrollBar.vertical.room) : 400
     height: rowLayout.implicitHeight + 18
     radius: Theme.radius
     color: hover.hovered ? Qt.alpha(Theme.text, 0.05) : Theme.surface

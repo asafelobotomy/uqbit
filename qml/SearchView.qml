@@ -233,7 +233,7 @@ ColumnLayout {
             spacing: 6
             model: view.rows
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
             delegate: SearchRow {}
         }
 
