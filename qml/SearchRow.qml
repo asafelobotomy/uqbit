@@ -20,7 +20,9 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.motionFast } }
     border.color: current ? Theme.accent : modelData.badges.indexOf("top") >= 0 ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.5)
     HoverHandler { id: hover }
+    // uq-nav: the Menu key on the list's current row opens the same menu
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: row.menuRequested() }
+    // uq-nav: Enter on the list's current row adds it, and the Add button is a Tab stop
     TapHandler { onDoubleTapped: App.addResult(row.modelData.index) }
     /// The torrent is in the list already (only a magnet link says which torrent it is).
     readonly property string hash: Results.hashOf(modelData.url)
