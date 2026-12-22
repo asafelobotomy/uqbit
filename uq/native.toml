@@ -14,7 +14,7 @@ codes = "uq/diag/uqbit.toml"
 sources = ["src", "qml"]
 
 [uq-loc]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-loc.sh"]
 
 [uq-pagetest]
@@ -46,7 +46,7 @@ version = "1.0.0"
 files = ["scripts/aur-files.sh"]
 
 [uq-nav]
-version = "1.0.0"
+version = "1.0.1"
 files = ["qml/UqTapArea.qml", "qml/UqFocusRing.qml", "scripts/check-uq-nav.sh"]
 
 [uq-page]
@@ -56,3 +56,7 @@ files = ["uq/pages/uqbit/uq-page.js"]
 [uq-changed]
 version = "1.0.0"
 files = ["qml/UqChangedMark.qml"]
+
+[uq-speed]
+version = "1.0.0"
+files = ["scripts/check-uq-speed.py"]
