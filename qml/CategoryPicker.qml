@@ -47,7 +47,7 @@ ComboBox {
         id: item
         required property string modelData
         required property int index
-        width: ListView.view.width
+        width: ListView.view.width - ListView.view.ScrollBar.vertical.room
         height: 32
         highlighted: box.highlightedIndex === index
         contentItem: Label {
@@ -74,7 +74,7 @@ ComboBox {
             implicitHeight: contentHeight
             model: box.delegateModel
             currentIndex: box.highlightedIndex
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
         }
         background: Rectangle {
             color: Theme.overlay

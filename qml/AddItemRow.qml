@@ -22,7 +22,7 @@ Rectangle {
     readonly property string metaText: Tree.metaLine(modelData, now)
     readonly property string swarm: Tree.swarmLine(modelData)
 
-    width: ListView.view ? ListView.view.width : 400
+    width: ListView.view ? ListView.view.width - ListView.view.ScrollBar.vertical.room : 400
     height: itemRow.implicitHeight + 16
     radius: Theme.radius
     color: current ? Theme.selectFill : hover.hovered ? Theme.hoverFill : Theme.surfaceAlt

@@ -121,7 +121,7 @@ Popup {
             // Only the open tab decides how far it scrolls.
             contentHeight: pages.children[pages.currentIndex] ? pages.children[pages.currentIndex].implicitHeight : 0
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: scroll.contentHeight > scroll.height + 1 ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+            ScrollBar.vertical: UqScrollBar {}
 
             StackLayout {
                 id: pages

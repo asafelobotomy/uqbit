@@ -93,11 +93,11 @@ ColumnLayout {
         clip: true
         model: picker.rows
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: UqScrollBar {}
         delegate: Rectangle {
             id: row
             required property var modelData
-            width: ListView.view.width - 6
+            width: ListView.view.width - Math.max(6, ListView.view.ScrollBar.vertical.room)
             height: 34
             radius: Theme.radius
             color: rowHover.hovered ? Theme.hoverFill : "transparent"

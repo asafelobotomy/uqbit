@@ -92,7 +92,7 @@ Popup {
             spacing: 6
             model: sheet.items
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
             delegate: AddItemRow {
                 current: sheet.items.length > 1 && index === Math.min(sheet.current, sheet.items.length - 1)
                 now: sheet.now

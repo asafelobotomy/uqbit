@@ -65,16 +65,17 @@ Popup {
         }
 
         Flickable {
+            id: scroller
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             contentHeight: body.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
 
             ColumnLayout {
                 id: body
-                width: parent.width - 6
+                width: scroller.width - Math.max(6, scroller.ScrollBar.vertical.room)
                 spacing: 8
 
                 Heading { text: qsTr("Installed"); visible: App.plugins.length > 0 }

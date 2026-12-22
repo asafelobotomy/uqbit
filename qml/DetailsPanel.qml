@@ -143,16 +143,17 @@ Rectangle {
         }
 
         Flickable {
+            id: scroller
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             contentHeight: body.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
 
             ColumnLayout {
                 id: body
-                width: parent.width
+                width: scroller.width - scroller.ScrollBar.vertical.room
                 spacing: 6
 
                 Heading { text: qsTr("Details"); Layout.topMargin: 4 }
