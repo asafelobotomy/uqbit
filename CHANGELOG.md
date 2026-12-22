@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15.0 — 2026-12-22
+
+Search, after an audit of the page and of what people ask of search in qBittorrent and its web interfaces.
+
+- **The same torrent from several sites is one result.** It shows every site that has it ("a.org and 2 more") and the highest seed count any of them gave.
+- **The best results are kept, not the first.** Past 500 results uQbit kept whichever arrived first, though it said "the best seeded". It now keeps the best seeded 1,000 of everything the plugins send.
+- **Filter the results you have.** A box narrows the list by words in the name: every word must be there, a minus in front leaves a word out, quotes keep words together (`1080p -cam "season 2"`). Beside it, the fewest seeds and a size range in GB, both remembered for the next search. "Hide ones with no seeds" became "seeds at least 1". One button clears the filters.
+- **Newest first.** Results show when the site published them (where the plugin says) and sort by it.
+- **Earlier searches.** The arrow in the search box (or the Down key) lists your last 15 searches; "Forget earlier searches" empties it. Kept on this computer only.
+- **One plugin at a time.** Beside the category, pick a single plugin to ask instead of all of them. The category is remembered.
+- **A right-click menu on results**: Add, open its page, copy the magnet link or the name, only this source. A double-click adds; the arrow keys move through the results and Enter adds.
+- When a search is done, the line under the box names the plugins that sent nothing back, since a plugin whose site has gone looks just like one with no matches.
+- The list is redrawn only when new results arrive, not every second while a search runs.
+- The note about searches and the VPN says what 0.13.9 made true: searches are held while the VPN is down.
+
 ## 0.14.1 — 2026-12-22
 
 - Screen readers say what the search field and the box for links are.

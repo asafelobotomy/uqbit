@@ -63,7 +63,8 @@ class App : public QObject {
     /// engine, page}], best seeded first.
     Q_PROPERTY(QString searchState READ searchState NOTIFY searchChanged)
     Q_PROPERTY(QString searchError READ searchError NOTIFY searchChanged)
-    Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchChanged)
+    // Its own signal: the list is big, and the window re-sorts it whenever it changes.
+    Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchResultsChanged)
     Q_PROPERTY(int searchTotal READ searchTotal NOTIFY searchChanged)
     /// The installed search plugins: [{name, fullName, version, enabled, url, categories}].
     Q_PROPERTY(QVariantList plugins READ plugins NOTIFY pluginsChanged)
@@ -189,7 +190,9 @@ public:
     /// Downloads the tracker lists now and brings the torrents in line.
     Q_INVOKABLE void updateTrackers();
 
-    Q_INVOKABLE void search(const QString &pattern, const QString &category);
+    Q_INVOKABLE void search(const QString &pattern, const QString &category, const QString &plugin = {});
+    /// A search result's link or name on the clipboard: `what` is "link" or "name".
+    Q_INVOKABLE void copyResult(int index, const QString &what);
     Q_INVOKABLE void stopSearch();
     Q_INVOKABLE void clearSearch();
     /// Adds a search result the way a pasted link is added: through the add sheet. A link to a
@@ -211,6 +214,7 @@ signals:
     void detailsChanged();
     void pendingChanged();
     void protectionChanged();
+    void searchResultsChanged();
     void addressChanged();
     void trayChanged();
     void searchChanged();

@@ -11,7 +11,9 @@
 #include "engine.h"
 #include "plugins.h"
 
+#include <QClipboard>
 #include <QDir>
+#include <QGuiApplication>
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
@@ -39,6 +41,17 @@ QString python()
     return p3.isEmpty() ? QStandardPaths::findExecutable("python") : p3;
 }
 } // namespace
+
+void App::copyResult(int index, const QString &what)
+{
+    if (index < 0 || index >= m_results.size())
+        return;
+    const QVariantMap r = m_results.at(index).toMap();
+    const bool link = what == "link";
+    QGuiApplication::clipboard()->setText(r.value(link ? "url" : "name").toString());
+    emit notice(!link ? tr("Name copied")
+                : r.value("url").toString().startsWith("magnet:") ? tr("Magnet link copied") : tr("Link copied"));
+}
 
 void App::addResult(int index)
 {

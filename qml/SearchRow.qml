@@ -11,13 +11,17 @@ import "results.js" as Results
 Rectangle {
     id: row
     required property var modelData
+    signal menuRequested()
+    readonly property bool current: ListView.isCurrentItem && ListView.view && ListView.view.activeFocus
     width: ListView.view ? ListView.view.width - Math.max(4, ListView.view.ScrollBar.vertical.room) : 400
     height: rowLayout.implicitHeight + 18
     radius: Theme.radius
     color: hover.hovered ? Qt.alpha(Theme.text, 0.05) : Theme.surface
     Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-    border.color: modelData.badges.indexOf("top") >= 0 ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.5)
+    border.color: current ? Theme.accent : modelData.badges.indexOf("top") >= 0 ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.5)
     HoverHandler { id: hover }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: row.menuRequested() }
+    TapHandler { onDoubleTapped: App.addResult(row.modelData.index) }
     /// The torrent is in the list already (only a magnet link says which torrent it is).
     readonly property string hash: Results.hashOf(modelData.url)
     readonly property bool have: hash !== "" && App.torrents.counts !== undefined && App.torrents.get(hash).name !== undefined
@@ -91,7 +95,8 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
                 Label {
-                    text: Logic.resultLine(row.modelData) + (Results.sourceOf(row.modelData) ? " ·" : "")
+                    readonly property string age: Results.ago(row.modelData.date, Date.now() / 1000)
+                    text: Logic.resultLine(row.modelData) + (age ? " · " + age : "") + (Results.sourceOf(row.modelData) ? " ·" : "")
                     textFormat: Text.PlainText
                     color: Theme.textMuted
                     font.family: Theme.fontUi
@@ -100,7 +105,7 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     // The recommended source shows in the accent colour with a star.
-                    text: (row.modelData.recommended ? "★ " : "") + Results.sourceOf(row.modelData)
+                    text: (row.modelData.recommended ? "★ " : "") + Results.sourceText(row.modelData)
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: row.modelData.recommended ? Theme.accent : Theme.textMuted
