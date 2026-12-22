@@ -2,6 +2,7 @@
 // the plugins themselves (install, turn on or off, update, remove).
 #include "app.h"
 #include "plugins.h"
+#include "searchmerge.h"
 
 #include <QDesktopServices>
 #include <QJsonArray>
@@ -33,7 +34,7 @@ constexpr Official kOfficial[] = {
 };
 constexpr auto kOfficialBase =
     "https://raw.githubusercontent.com/qbittorrent/search-plugins/master/nova3/engines/";
-constexpr int kMaxResults = 500;
+constexpr int kMaxResults = 1000;
 } // namespace
 
 static bool havePython()
@@ -60,7 +61,7 @@ QVariantList App::officialPlugins() const
     return out;
 }
 
-void App::search(const QString &patternIn, const QString &category)
+void App::search(const QString &patternIn, const QString &category, const QString &plugin)
 {
     const QString pattern = patternIn.simplified();
     if (!m_client || pattern.isEmpty())
@@ -77,12 +78,15 @@ void App::search(const QString &patternIn, const QString &category)
                                   "anime", "software", "pictures", "books"};
     QUrlQuery form;
     form.addQueryItem("pattern", pattern.left(200));
-    form.addQueryItem("plugins", "enabled");
+    // One plugin by name, else every one that is turned on.
+    static const QRegularExpression name("^[A-Za-z0-9_]{1,64}$");
+    form.addQueryItem("plugins", name.match(plugin).hasMatch() ? plugin : QStringLiteral("enabled"));
     form.addQueryItem("category", cats.contains(category) ? category : "all");
     m_results.clear();
     m_searchTotal = 0;
     m_searchError.clear();
     m_searchState = "running";
+    emit searchResultsChanged();
     emit searchChanged();
     m_client->post("search/start", form, [this](const Reply &r) {
         if (!r.ok()) {
@@ -123,26 +127,14 @@ void App::pollSearch()
         const QJsonObject o = QJsonDocument::fromJson(r.body).object();
         const QJsonArray list = o.value("results").toArray();
         m_searchTotal += int(list.size());
-        for (const QJsonValue &v : list) {
-            if (m_results.size() >= kMaxResults)
-                break;
-            const QJsonObject x = v.toObject();
-            const QString url = x.value("fileUrl").toString();
-            if (url.isEmpty())
-                continue;
-            m_results << QVariantMap{{"name", x.value("fileName").toString()},
-                                     {"url", url},
-                                     {"size", x.value("fileSize").toDouble()},
-                                     {"seeds", x.value("nbSeeders").toInt()},
-                                     {"leechers", x.value("nbLeechers").toInt()},
-                                     {"site", QUrl(x.value("siteUrl").toString()).host()},
-                                     {"engine", x.value("engineName").toString()},
-                                     {"page", x.value("descrLink").toString()}};
-        }
-        std::stable_sort(m_results.begin(), m_results.end(), [](const QVariant &a, const QVariant &b) {
-            return a.toMap().value("seeds").toInt() > b.toMap().value("seeds").toInt();
-        });
-        if (o.value("status").toString() == "Stopped") {
+        // Nothing new and still running: the list isn't touched, so the window doesn't redraw it.
+        const bool changed = mergeResults(m_results, list, kMaxResults);
+        const bool stopped = o.value("status").toString() == "Stopped";
+        if (!changed && !stopped && list.isEmpty())
+            return;
+        if (changed)
+            emit searchResultsChanged();
+        if (stopped) {
             m_searchTimer.stop();
             m_searchState = "done";
             QUrlQuery del;
@@ -178,6 +170,7 @@ void App::clearSearch()
     m_searchTotal = 0;
     m_searchState = "idle";
     m_searchError.clear();
+    emit searchResultsChanged();
     emit searchChanged();
 }
 

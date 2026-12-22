@@ -28,7 +28,7 @@ add_library(uqbit_core STATIC
     src/theme.h src/uqtheme.cpp src/uqtheme.h
     src/uqdiag.cpp src/uqdiag.h
     src/privacy.cpp src/privacy.h
-    src/natpmp.cpp src/natpmp.h src/forward.cpp src/forward.h src/address.cpp src/address.h
+    src/searchmerge.cpp src/searchmerge.h src/natpmp.cpp src/natpmp.h src/forward.cpp src/forward.h src/address.cpp src/address.h
     src/guard.cpp src/guard.h
     src/spool.cpp src/spool.h
     src/autostart.cpp src/autostart.h
@@ -94,6 +94,8 @@ qt_add_qml_module(uqbit
         qml/ProgressLine.qml
         qml/Toast.qml
         qml/SearchRow.qml
+        qml/SearchFilters.qml
+        qml/SourceStrip.qml
         qml/SearchView.qml
         qml/PluginsSheet.qml
         qml/PrivacySheet.qml
@@ -153,6 +155,9 @@ if(UQBIT_TESTS)
     add_executable(tst_vpn tests/core/tst_vpn.cpp)
     target_link_libraries(tst_vpn PRIVATE uqbit_core Qt6::Test)
     add_test(NAME vpn COMMAND tst_vpn)
+    add_executable(tst_search tests/core/tst_search.cpp)
+    target_link_libraries(tst_search PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME search COMMAND tst_search)
     add_executable(tst_manage tests/core/tst_manage.cpp)
     target_link_libraries(tst_manage PRIVATE uqbit_core Qt6::Test)
     add_test(NAME manage COMMAND tst_manage)

@@ -8,9 +8,10 @@ import "logic.js" as Logic
 import "results.js" as Results
 
 // Search: qBittorrent's search plugins, run by the engine. Results come in while the plugins
-// work. They sort by best match, seeds, leechers, size, name or source; the source strip shows
-// where they came from (the recommended one starred) and narrows the list to one. "Add…" opens
-// the usual add sheet.
+// work; the same torrent from several sites is one result. They sort by best match, seeds,
+// leechers, size, date, name or source, and narrow by words, seeds and size (SearchFilters);
+// the source strip shows where they came from (the recommended one starred) and narrows the
+// list to one. "Add…" opens the usual add sheet; a right-click has the rest.
 ColumnLayout {
     id: view
     spacing: 12
@@ -20,14 +21,32 @@ ColumnLayout {
     function go() {
         if (field.text.trim() === "")
             return;
-        query = field.text;
+        query = field.text.trim();
         source = "";
-        App.search(field.text, Logic.categories[category.currentIndex].id);
+        filters.text = "";
+        asked = plugin.currentIndex > 0 ? view.pluginChoices[plugin.currentIndex - 1].name : "";
+        prefs.history = JSON.stringify(Results.remember(view.history, query));
+        prefs.kind = Logic.categories[category.currentIndex].id;
+        App.search(query, prefs.kind, asked);
+    }
+    function clearFilters() {
+        source = "";
+        prefs.minSeeds = 0;
+        prefs.minSize = "";
+        prefs.maxSize = "";
+    }
+    function menuFor(row, item) {
+        rowMenu.r = row;
+        rowMenu.popup(item);
     }
 
     /// What was searched for (Best match weighs names by it) and the source picked in the strip.
     property string query
     property string source
+    /// The one plugin the search asked ("" for every one that is on).
+    property string asked
+    readonly property var history: { try { return JSON.parse(prefs.history) || []; } catch (e) { return []; } }
+    readonly property var pluginChoices: App.plugins.filter(p => p.enabled)
     Settings {
         id: prefs
         // ~/.config/uqbit/window.conf: how the window was left, not a setting of uQbit's own.
@@ -36,10 +55,21 @@ ColumnLayout {
         property string sort: "best"
         property bool reverse: false
         property bool hideDead: false
+        property int minSeeds: 0
+        property string minSize: ""
+        property string maxSize: ""
+        property string kind: "all"
+        /// The past searches, newest first, as JSON (this computer only; the menu clears it).
+        property string history: "[]"
+        // "Hide ones with no seeds" from before 0.15 is "seeds at least 1" now.
+        Component.onCompleted: if (hideDead) { minSeeds = Math.max(1, minSeeds); hideDead = false; }
     }
     readonly property var sources: Results.sources(App.searchResults)
     readonly property var rows: Results.view(App.searchResults, {
-        sort: prefs.sort, reverse: prefs.reverse, source: view.source, hideDead: prefs.hideDead, query: view.query })
+        sort: prefs.sort, reverse: prefs.reverse, source: view.source, query: view.query,
+        filter: filters.text, minSeeds: prefs.minSeeds,
+        minSize: Results.gigabytes(prefs.minSize), maxSize: Results.gigabytes(prefs.maxSize) })
+    readonly property var silent: App.searchState === "done" ? Results.silent(App.plugins, App.searchResults, view.asked) : []
 
     readonly property int enabledPlugins: App.plugins.filter(p => p.enabled).length
 
@@ -73,7 +103,20 @@ ColumnLayout {
             font.family: Theme.fontUi
             selectByMouse: true
             onAccepted: view.go()
+            rightPadding: view.history.length > 0 ? 38 : 12
             Keys.onEscapePressed: { if (App.searchState === "running") App.stopSearch(); else text = ""; }
+            Keys.onDownPressed: if (view.history.length > 0) historyMenu.popup(field, 0, field.height + 4); else results.forceActiveFocus()
+            IconButton {
+                objectName: "historyButton"
+                anchors.right: parent.right
+                anchors.rightMargin: 3
+                anchors.verticalCenter: parent.verticalCenter
+                size: 32
+                iconName: "chevron"
+                tip: qsTr("Earlier searches")
+                visible: view.history.length > 0
+                onClicked: historyMenu.popup(field, 0, field.height + 4)
+            }
             background: Rectangle {
                 implicitHeight: 38
                 color: Theme.surface
@@ -91,6 +134,8 @@ ColumnLayout {
         UqCombo {
             id: category
             model: Logic.categories.map(c => c.label)
+            Accessible.name: qsTr("Kind of torrent")
+            Component.onCompleted: currentIndex = Math.max(0, Logic.categories.findIndex(c => c.id === prefs.kind))
             font.family: Theme.fontUi
             implicitHeight: 38
             Layout.preferredWidth: 140
@@ -109,10 +154,37 @@ ColumnLayout {
                 verticalAlignment: Text.AlignVCenter
             }
         }
+        UqCombo {
+            id: plugin
+            objectName: "pluginBox"
+            visible: view.pluginChoices.length > 1
+            model: [qsTr("All plugins")].concat(view.pluginChoices.map(p => p.fullName || p.name))
+            Accessible.name: qsTr("Which plugin searches")
+            font.family: Theme.fontUi
+            implicitHeight: 38
+            Layout.preferredWidth: 150
+            background: Rectangle {
+                color: Theme.surface
+                radius: Theme.radius
+                border.color: plugin.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
+            }
+            contentItem: Label {
+                textFormat: Text.PlainText
+                leftPadding: 12
+                text: plugin.displayText
+                elide: Text.ElideRight
+                color: Theme.text
+                font.family: Theme.fontUi
+                font.pointSize: Theme.bodySize
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
         PillButton {
             primary: App.searchState !== "running"
             iconName: App.searchState === "running" ? "stop" : "search"
             text: App.searchState === "running" ? qsTr("Stop") : qsTr("Search")
+            // One width for both, so the row doesn't shift when a search starts.
+            Layout.preferredWidth: Math.max(implicitWidth, 104)
             enabled: App.status === "ready" && (App.searchState === "running" || field.text.trim() !== "")
             onClicked: App.searchState === "running" ? App.stopSearch() : view.go()
         }
@@ -124,9 +196,9 @@ ColumnLayout {
         visible: App.searchState === "running" || App.searchState === "done"
         text: App.searchState === "running"
               ? qsTr("Searching… %1 found so far").arg(App.searchTotal)
-              : App.searchTotal === 0 ? qsTr("Nothing found") : App.searchTotal > App.searchResults.length
-                ? qsTr("%1 found, keeping the best seeded %2").arg(App.searchTotal).arg(App.searchResults.length)
-                : qsTr("%1 found").arg(App.searchTotal)
+              : App.searchTotal === 0 ? qsTr("Nothing found")
+                : Results.summary(App.searchTotal, App.searchResults.length, view.rows.length, view.silent)
+        wrapMode: Text.Wrap
         color: Theme.textMuted
         font.family: Theme.fontUi
         font.pointSize: Theme.smallSize
@@ -178,53 +250,24 @@ ColumnLayout {
                  : (desc ? qsTr("Highest first: click for lowest first") : qsTr("Lowest first: click for highest first"))
             onClicked: prefs.reverse = !prefs.reverse
         }
-        Item { Layout.fillWidth: true }
-        ThemedCheck {
-            objectName: "hideDead"
-            text: qsTr("Hide ones with no seeds")
-            font.pointSize: Theme.smallSize
-            checked: prefs.hideDead
-            onToggled: prefs.hideDead = checked
+        SearchFilters {
+            id: filters
+            Layout.fillWidth: true
+            minSeeds: prefs.minSeeds
+            minSize: prefs.minSize
+            maxSize: prefs.maxSize
+            sourcePicked: view.source !== ""
+            onSeedsEdited: v => prefs.minSeeds = v
+            onSizeEdited: (min, max) => { prefs.minSize = min; prefs.maxSize = max; }
+            onCleared: view.clearFilters()
         }
     }
 
-    Flow {
-        objectName: "sourceStrip"
+    SourceStrip {
         Layout.fillWidth: true
-        visible: view.sources.length > 1
-        spacing: 6
-        Repeater {
-            model: [{ id: "", all: true }].concat(view.sources)
-            AbstractButton {
-                id: chip
-                required property var modelData
-                readonly property bool picked: view.source === modelData.id
-                hoverEnabled: true
-                implicitHeight: 28
-                implicitWidth: chipText.implicitWidth + 22
-                Accessible.name: chipText.text
-                onClicked: view.source = modelData.id
-                ToolTip.visible: hovered && !!modelData.recommended
-                ToolTip.text: qsTr("Recommended: the best seeded results and the fewest dead ones")
-                background: Rectangle {
-                    radius: height / 2
-                    color: chip.picked ? Theme.selectFill : chip.hovered ? Theme.hoverFill : Theme.surface
-                    border.color: chip.picked ? Theme.selectFrame : chip.hovered ? Theme.hoverFrame
-                                  : chip.modelData.recommended ? Qt.alpha(Theme.accent, 0.7) : Qt.alpha(Theme.border, 0.6)
-                }
-                contentItem: Label {
-                    id: chipText
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: chip.modelData.all ? qsTr("All sources (%1)").arg(App.searchResults.length)
-                          : (chip.modelData.recommended ? "★ " : "") + Results.sourceLine(chip.modelData)
-                    textFormat: Text.PlainText
-                    color: chip.picked ? Theme.selectText : chip.modelData.recommended ? Theme.accent : Theme.text
-                    font.family: Theme.fontUi
-                    font.pointSize: Theme.smallSize
-                }
-            }
-        }
+        sources: view.sources
+        picked: view.source
+        onPick: id => view.source = id
     }
 
     Item {
@@ -240,16 +283,32 @@ ColumnLayout {
             model: view.rows
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: UqScrollBar {}
-            delegate: SearchRow {}
+            activeFocusOnTab: true
+            keyNavigationEnabled: true
+            highlightMoveDuration: 0
+            // Enter adds the row the arrow keys are on; the Menu key opens its menu.
+            Keys.onReturnPressed: if (currentItem) App.addResult(currentItem.modelData.index)
+            Keys.onEnterPressed: if (currentItem) App.addResult(currentItem.modelData.index)
+            Keys.onMenuPressed: if (currentItem) view.menuFor(currentItem.modelData, currentItem)
+            delegate: SearchRow { onMenuRequested: view.menuFor(modelData, this) }
         }
 
-        Label {
-            textFormat: Text.PlainText
+        ColumnLayout {
             anchors.centerIn: parent
             visible: !results.visible && App.searchResults.length > 0
-            text: qsTr("None of these have seeds yet. Untick \"Hide ones with no seeds\" to see them.")
-            color: Theme.textMuted
-            font.family: Theme.fontUi
+            spacing: 10
+            Label {
+                textFormat: Text.PlainText
+                Layout.alignment: Qt.AlignHCenter
+                text: qsTr("None of the %1 results pass the filters.").arg(App.searchResults.length)
+                color: Theme.textMuted
+                font.family: Theme.fontUi
+            }
+            PillButton {
+                Layout.alignment: Qt.AlignHCenter
+                text: qsTr("Clear the filters")
+                onClicked: { filters.text = ""; view.clearFilters(); }
+            }
         }
 
         EmptyState {
@@ -282,10 +341,53 @@ ColumnLayout {
         textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: App.protection.required === true
-        text: qsTr("Searches go straight to the sites, like a web browser does. Only the torrents themselves are held to the VPN.")
+        text: qsTr("Searches use this computer's ordinary route to the sites, like a web browser, and are held while the VPN is down. Only the torrents themselves are bound to the VPN.")
         wrapMode: Text.Wrap
         color: Theme.textMuted
         font.family: Theme.fontUi
         font.pointSize: Theme.smallSize
+    }
+
+    Menu {
+        id: historyMenu
+        objectName: "historyMenu"
+        width: Math.max(240, field.width)
+        // Put in above the line as they are made (a Repeater would add them after it).
+        Instantiator {
+            model: view.history
+            delegate: UqMenuItem {
+                required property string modelData
+                text: modelData
+                onTriggered: { field.text = modelData; view.go(); }
+            }
+            onObjectAdded: (i, item) => historyMenu.insertItem(i, item)
+            onObjectRemoved: (i, item) => historyMenu.removeItem(item)
+        }
+        MenuSeparator {}
+        UqMenuItem { text: qsTr("Forget earlier searches"); onTriggered: prefs.history = "[]" }
+    }
+    Menu {
+        id: rowMenu
+        objectName: "resultMenu"
+        width: 300
+        property var r: ({})
+        UqMenuItem { text: qsTr("Add…"); onTriggered: App.addResult(rowMenu.r.index) }
+        UqMenuItem {
+            text: qsTr("Open its page")
+            enabled: !!rowMenu.r.page
+            onTriggered: App.openPage(rowMenu.r.index)
+        }
+        MenuSeparator {}
+        UqMenuItem {
+            text: String(rowMenu.r.url || "").indexOf("magnet:") === 0 ? qsTr("Copy magnet link") : qsTr("Copy link")
+            onTriggered: App.copyResult(rowMenu.r.index, "link")
+        }
+        UqMenuItem { text: qsTr("Copy name"); onTriggered: App.copyResult(rowMenu.r.index, "name") }
+        UqMenuItem {
+            text: qsTr("Only results from %1").arg(Results.sourceOf(rowMenu.r))
+            visible: view.sources.length > 1 && Results.sourceOf(rowMenu.r) !== ""
+            height: visible ? implicitHeight : 0
+            onTriggered: view.source = Results.sourcesOf(rowMenu.r)[0]
+        }
     }
 }
