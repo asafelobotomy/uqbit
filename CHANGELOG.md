@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 — 2026-12-22
+
+- Screen readers say what the search field and the box for links are.
+
 ## 0.14.0 — 2026-12-22
 
 - **A port through the VPN.** New switch in Privacy (and `vpn_port_forward`): uQbit asks the VPN for a port that lets peers reach you through it, keeps asking every 45 seconds as the VPN wants, and has the engine listen on whatever port it is given. That finds more peers and seeds better behind a VPN. It speaks NAT-PMP the way Proton VPN's port forwarding does (a P2P server, with NAT-PMP turned on for the connection); the request can only leave by the VPN's own connection, never by your router. A small service beside the engine does it, so it works with the window closed; `uqbit forward status` shows the port. With a VPN whose gateway isn't the first address of its network, set `vpn_gateway`.

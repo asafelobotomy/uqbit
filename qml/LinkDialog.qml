@@ -48,6 +48,7 @@ Popup {
             TextArea {
                 id: field
                 placeholderText: "magnet:?xt=urn:btih:…"
+                Accessible.name: qsTr("Links, one per line")
                 wrapMode: TextEdit.WrapAnywhere
                 color: Theme.text
                 font.family: Theme.fontMono
