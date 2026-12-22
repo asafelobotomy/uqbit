@@ -71,6 +71,15 @@ int main(int argc, char **argv)
         return 1;
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     app.setWindow(window);
+    // Hidden in the tray or minimised, uQbit asks the engine far less often.
+    if (window) {
+        auto seen = [&app, window] {
+            app.setWindowShown(window->isVisible() && window->visibility() != QWindow::Minimized);
+        };
+        QObject::connect(window, &QWindow::visibleChanged, &app, seen);
+        QObject::connect(window, &QWindow::visibilityChanged, &app, seen);
+        seen();
+    }
     uqbit::Tray tray(&app, window);
     // Started for the tray but there is none to wait in: show the window after all.
     if (hidden && !tray.shown())

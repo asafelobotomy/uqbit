@@ -76,7 +76,7 @@ App::App(const QStringList &initial, QObject *parent) : QObject(parent), m_initi
     connect(&m_protectTimer, &QTimer::timeout, this, &App::checkProtection);
     m_protectTimer.start();
     // qBittorrent's plugin folder: a quick look (sizes and times) every 10 s.
-    m_importTimer.setInterval(10000);
+    m_importTimer.setInterval(60000);
     connect(&m_importTimer, &QTimer::timeout, this, &App::importQbtPlugins);
     m_importTimer.start();
     m_searchTimer.setInterval(1000);
@@ -233,6 +233,7 @@ void App::select(const QString &hash)
         return;
     m_selected = hash;
     m_details = {};
+    m_detailsTick = 0;
     emit selectedChanged();
     emit detailsChanged();
     if (hash.isEmpty()) {
@@ -240,7 +241,8 @@ void App::select(const QString &hash)
         return;
     }
     refreshDetails();
-    m_detailsTimer.start();
+    if (m_windowShown)
+        m_detailsTimer.start();
 }
 
 void App::refreshDetails()
@@ -261,9 +263,37 @@ void App::refreshDetails()
             emit detailsChanged();
         };
     };
+    // The numbers every time; the lists less often, and a very long file list (a 20,000-file
+    // torrent is megabytes of text to read and compare) less often still.
+    const int tick = m_detailsTick++;
+    const bool longList = m_details.value("files").toList().size() > 2000;
     m_client->get("torrents/properties", {{"hash", hash}}, store("props"));
-    m_client->get("torrents/files", {{"hash", hash}}, store("files"));
-    m_client->get("torrents/trackers", {{"hash", hash}}, store("trackers"));
+    if (tick % (longList ? 8 : 2) == 0)
+        m_client->get("torrents/files", {{"hash", hash}}, store("files"));
+    if (tick % 3 == 0)
+        m_client->get("torrents/trackers", {{"hash", hash}}, store("trackers"));
+}
+
+void App::setWindowShown(bool shown)
+{
+    if (shown == m_windowShown)
+        return;
+    m_windowShown = shown;
+    // Hidden (in the tray): only the tray's numbers need the engine, so everything slows down.
+    m_poll.setInterval(shown ? 1000 : 5000);
+    m_protectTimer.setInterval(shown ? 5000 : 30000);
+    m_importTimer.setInterval(shown ? 60000 : 600000);
+    if (!shown) {
+        m_detailsTimer.stop();
+        return;
+    }
+    if (!m_selected.isEmpty()) {
+        refreshDetails();
+        m_detailsTimer.start();
+    }
+    if (m_poll.isActive())
+        poll();
+    checkProtection();
 }
 
 void App::setRunning(const QStringList &hashes, bool run)
