@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.13.8" date="2026-12-22">
+      <description><p>The torrent engine's sandbox is tighter: it no longer reaches the session's message bus and can't change uQbit's own records.</p></description>
+    </release>
     <release version="0.13.7" date="2026-12-22">
       <description><p>Folders with a colon in their name work, the engine is never given the whole home folder, and uQbit's password goes only to your own engine.</p></description>
     </release>

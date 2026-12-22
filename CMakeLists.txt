@@ -29,6 +29,7 @@ add_library(uqbit_core STATIC
     src/uqdiag.cpp src/uqdiag.h
     src/privacy.cpp src/privacy.h
     src/guard.cpp src/guard.h
+    src/spool.cpp src/spool.h
     src/autostart.cpp src/autostart.h
     src/trackers.cpp src/trackers.h src/trackersync.cpp src/trackersources.h
     src/categories.cpp src/categories.h
@@ -126,7 +127,8 @@ install(FILES packaging/desktop/io.github.asafelobotomy.uqbit.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES packaging/desktop/io.github.asafelobotomy.uqbit.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-install(FILES packaging/systemd/uqbit-engine.service
+install(FILES packaging/systemd/uqbit-engine.service packaging/systemd/uqbit-finished.path
+              packaging/systemd/uqbit-finished.service
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(FILES icons/uqbit.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
     RENAME io.github.asafelobotomy.uqbit.svg)

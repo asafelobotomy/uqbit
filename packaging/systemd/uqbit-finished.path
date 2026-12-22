@@ -1,0 +1,13 @@
+# Watches the one folder uQbit's sandboxed torrent engine can leave notes in: one per finished
+# download. uqbit-engine.service wants this unit, so it runs whenever the engine does.
+[Unit]
+Description=uQbit: downloads that just finished
+Documentation=https://github.com/asafelobotomy/uqbit
+
+[Path]
+DirectoryNotEmpty=%S/uqbit/finished
+MakeDirectory=yes
+DirectoryMode=0700
+
+[Install]
+WantedBy=default.target

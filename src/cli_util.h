@@ -34,6 +34,8 @@ int cmdPlugins(const QStringList &args, bool asJson, QTextStream &out, QTextStre
 int cmdAdd(QStringList args, QTextStream &out, QTextStream &err);
 int cmdScan(const QStringList &args, bool asJson, QTextStream &out, QTextStream &err);
 int cmdFinished(const QStringList &args, QTextStream &err);
+/// `uqbit finished-spool`: acts on the notes the sandboxed engine left (uqbit-finished.service).
+int cmdFinishedSpool(QTextStream &err);
 QJsonObject scanJson(const Config &cfg);
 QJsonObject trackersJson(const Config &cfg);
 QString refreshTrackers(const Config &cfg);

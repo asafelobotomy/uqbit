@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.8 — 2026-12-22
+
+- **The torrent engine's sandbox has no way out.** The engine could reach your session's message bus, and through it start a program outside its sandbox, with the whole home folder in reach. It needed the bus only to tell you a download had finished and to start the virus scan. Now it leaves a note in one folder and a small service outside the sandbox does both, after checking that the note points into one of the engine's own folders. The engine no longer sees the bus at all.
+- **The engine can read uQbit's records and not change them.** The list of folders it may use, the remembered VPN and the scan results were writable from inside the sandbox, so a broken-into engine could have added folders for itself or wiped a scan's verdict.
+
 ## 0.13.7 — 2026-12-22
 
 - **A folder with a colon in its name works.** Saving to a folder such as "Show: Season 1" left its torrents failing with an error on newer systemd, because the colon cut the folder's name in two where uQbit tells the engine's sandbox which folders it may use.

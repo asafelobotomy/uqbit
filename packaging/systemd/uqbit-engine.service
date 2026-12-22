@@ -3,18 +3,21 @@
 # uQ Settings page) enables it so seeding resumes at login.
 #
 # Sandboxed: the engine sees the system read-only and, of your home folder, only its profile,
-# uQbit's state folder and settings, the download folder and the folders you added torrents
-# to. The rest of your home (keys, browser profiles, documents) is not there for it at all.
+# the download folder and the folders you added torrents to, plus uQbit's settings and records,
+# which it can read and not change. The rest of your home (keys, browser profiles, documents)
+# is not there for it at all, and neither is your session: no D-Bus, no systemd, no Wayland.
 # uQbit lists those folders in the drop-in uqbit-engine.service.d/folders.conf (in
 # ~/.config/systemd/user) and keeps it up to date. `uqbit engine prepare` runs first, outside
 # the sandbox: when the drop-in is out of date (after an update, say) it writes it again and
 # has systemd start the unit once more, so the engine never starts without its folders.
-# The virus scan of a finished download runs outside this sandbox: `uqbit finished` hands it
-# to a transient user unit (systemd-run --user), because the scanner keeps its own records.
+# A finished download's notification and virus scan happen outside this sandbox: the engine's
+# `uqbit finished` only leaves a note in ~/.local/state/uqbit/finished, the one place of
+# uQbit's it can write, and uqbit-finished.path has uqbit-finished.service act on it.
 [Unit]
 Description=uQbit torrent engine (qBittorrent-nox)
 Documentation=https://github.com/asafelobotomy/uqbit
-After=network-online.target
+After=network-online.target uqbit-finished.path
+Wants=uqbit-finished.path
 # At most 5 crashes in 5 minutes, then it stays down until started again.
 StartLimitIntervalSec=300
 StartLimitBurst=5
@@ -44,9 +47,8 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=tmpfs
 BindReadOnlyPaths=-%h/.config/uqbit
-# ProtectHome also empties /run/user: give back the session bus (notifications, the scan's
-# transient unit) and nothing else from there (no Wayland, keyring or ssh-agent sockets).
-BindPaths=-%t/bus -%t/systemd/private
+# ProtectHome also empties /run/user, and nothing is given back from there: with the session
+# bus or systemd's socket, whatever runs in here could start a program outside the sandbox.
 PrivateTmp=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
@@ -58,7 +60,8 @@ RestrictNamespaces=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
-# Netlink: the engine lists network interfaces (the VPN binding); Unix: D-Bus notifications.
+# Netlink: the engine lists network interfaces (the VPN binding); Unix: Python's
+# multiprocessing (search plugins).
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
