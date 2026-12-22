@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+
 ## 0.13.2 — 2026-12-21
 
 The window opens about a fifth faster: Settings, the add sheet and the other dialogs are built when you first open them, not at start.
