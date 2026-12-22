@@ -44,7 +44,7 @@ ApplicationWindow {
     Connections {
         target: App
         function onNotice(text) { toast.show(text); }
-        function onAddRequested() { if (!addSheet.opened) addSheet.open(); }
+        function onAddRequested() { if (!addSheet.get().opened) addSheet.get().open(); }
     }
 
     // Closing hides to the tray when the settings say so and there is a tray; otherwise it
@@ -71,8 +71,8 @@ ApplicationWindow {
         Sidebar {
             Layout.fillHeight: true
             Layout.preferredWidth: 230
-            onAddFiles: fileDialog.open()
-            onAddLink: linkDialog.open()
+            onAddFiles: fileDialog.get().open()
+            onAddLink: linkDialog.get().open()
             view: win.view
             onViewRequested: v => {
                 win.view = v;
@@ -82,8 +82,8 @@ ApplicationWindow {
                     searchView.focusField();
                 }
             }
-            onPrivacyRequested: privacySheet.open()
-            onSettingsRequested: settingsDialog.open()
+            onPrivacyRequested: privacySheet.get().open()
+            onSettingsRequested: settingsDialog.get().open()
         }
 
         SearchView {
@@ -92,7 +92,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.margins: 16
             visible: win.view === "search"
-            onPluginsRequested: pluginsSheet.open()
+            onPluginsRequested: pluginsSheet.get().open()
         }
 
         // ---- the list
@@ -217,13 +217,13 @@ ApplicationWindow {
                         primary: true
                         iconName: "add"
                         text: qsTr("Open torrent")
-                        onClicked: fileDialog.open()
+                        onClicked: fileDialog.get().open()
                     }
                     PillButton {
                         visible: App.status === "ready" && App.torrents.total === 0
                         iconName: "magnet"
                         text: qsTr("Add magnet link")
-                        onClicked: linkDialog.open()
+                        onClicked: linkDialog.get().open()
                     }
                     UqCopy {
                         objectName: "engineCopy"
@@ -284,8 +284,8 @@ ApplicationWindow {
             Layout.bottomMargin: 16
             Layout.rightMargin: 16
             visible: App.selected !== "" && win.ready && win.view === "torrents"
-            onRemoveRequested: (hash, name) => removeDialog.ask(hash, name)
-            onLimitsRequested: (hash, name) => limitsDialog.ask(hash, name)
+            onRemoveRequested: (hash, name) => removeDialog.get().ask(hash, name)
+            onLimitsRequested: (hash, name) => limitsDialog.get().ask(hash, name)
         }
     }
 
@@ -306,7 +306,7 @@ ApplicationWindow {
         UqMenuItem { text: qsTr("Copy magnet link"); onTriggered: App.copyMagnet(App.selected) }
         UqMenuItem { text: qsTr("Check the files again"); onTriggered: App.recheck(App.selected) }
         UqMenuItem { text: qsTr("Ask for more peers"); onTriggered: App.reannounce(App.selected) }
-        UqMenuItem { text: qsTr("Limits…"); onTriggered: limitsDialog.ask(App.selected, win.selectedName()) }
+        UqMenuItem { text: qsTr("Limits…"); onTriggered: limitsDialog.get().ask(App.selected, win.selectedName()) }
         MenuSeparator { visible: rowMenu.queued }
         UqMenuItem { text: qsTr("First in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "top") }
         UqMenuItem { text: qsTr("Up in the queue"); visible: rowMenu.queued; height: visible ? implicitHeight : 0; onTriggered: App.moveInQueue([App.selected], "up") }
@@ -324,7 +324,7 @@ ApplicationWindow {
             onTriggered: App.scanTorrent(App.selected)
         }
         MenuSeparator {}
-        UqMenuItem { text: qsTr("Remove…"); onTriggered: removeDialog.ask(App.selected, win.selectedName()) }
+        UqMenuItem { text: qsTr("Remove…"); onTriggered: removeDialog.get().ask(App.selected, win.selectedName()) }
     }
 
     Toast {
@@ -335,22 +335,45 @@ ApplicationWindow {
         z: 10
     }
 
-    AddSheet { id: addSheet }
-    RemoveDialog { id: removeDialog }
-    LimitsDialog { id: limitsDialog }
-    LinkDialog { id: linkDialog }
-    PluginsSheet { id: pluginsSheet }
-    PrivacySheet { id: privacySheet }
-    SettingsDialog { id: settingsDialog }
+    Lazy {
+        id: addSheet
+        AddSheet {}
+    }
+    Lazy {
+        id: removeDialog
+        RemoveDialog {}
+    }
+    Lazy {
+        id: limitsDialog
+        LimitsDialog {}
+    }
+    Lazy {
+        id: linkDialog
+        LinkDialog {}
+    }
+    Lazy {
+        id: pluginsSheet
+        PluginsSheet {}
+    }
+    Lazy {
+        id: privacySheet
+        PrivacySheet {}
+    }
+    Lazy {
+        id: settingsDialog
+        SettingsDialog {}
+    }
 
-    FileDialog {
+    Lazy {
         id: fileDialog
-        title: qsTr("Open torrent files")
-        fileMode: FileDialog.OpenFiles
-        // Where a browser saves .torrent files, not wherever the window was started from.
-        currentFolder: StandardPaths.standardLocations(StandardPaths.DownloadLocation)[0]
-        nameFilters: [qsTr("Torrent files (*.torrent)"), qsTr("All files (*)")]
-        onAccepted: App.openInputs(selectedFiles.map(u => u.toString()))
+        FileDialog {
+            title: qsTr("Open torrent files")
+            fileMode: FileDialog.OpenFiles
+            // Where a browser saves .torrent files, not wherever the window was started from.
+            currentFolder: StandardPaths.standardLocations(StandardPaths.DownloadLocation)[0]
+            nameFilters: [qsTr("Torrent files (*.torrent)"), qsTr("All files (*)")]
+            onAccepted: App.openInputs(selectedFiles.map(u => u.toString()))
+        }
     }
 
     DropArea {
@@ -386,8 +409,8 @@ ApplicationWindow {
     }
 
     // ---- keys
-    Shortcut { sequences: [StandardKey.Open]; enabled: win.ready; onActivated: fileDialog.open() }
-    Shortcut { sequence: "Ctrl+L"; enabled: win.ready; onActivated: linkDialog.open() }
+    Shortcut { sequences: [StandardKey.Open]; enabled: win.ready; onActivated: fileDialog.get().open() }
+    Shortcut { sequence: "Ctrl+L"; enabled: win.ready; onActivated: linkDialog.get().open() }
     Shortcut {
         sequences: [StandardKey.Paste]
         enabled: win.ready && !win.typing
@@ -405,7 +428,7 @@ ApplicationWindow {
     Shortcut {
         sequence: "Delete"
         enabled: App.selected !== "" && !win.typing
-        onActivated: removeDialog.ask(App.selected, win.selectedName())
+        onActivated: removeDialog.get().ask(App.selected, win.selectedName())
     }
     Shortcut {
         sequence: "Space"
@@ -416,6 +439,6 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+2"]; onActivated: { App.torrents.filter = "downloading"; win.view = "torrents"; } }
     Shortcut { sequences: ["Ctrl+3"]; onActivated: { App.torrents.filter = "seeding"; win.view = "torrents"; } }
     Shortcut { sequences: ["Ctrl+4"]; onActivated: { App.torrents.filter = "finished"; win.view = "torrents"; } }
-    Shortcut { sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
+    Shortcut { sequence: "Ctrl+,"; onActivated: settingsDialog.get().open() }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
 }
