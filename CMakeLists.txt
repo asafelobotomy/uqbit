@@ -63,6 +63,8 @@ qt_add_qml_module(uqbit
         qml/Theme.qml
         qml/UqCombo.qml
         qml/Spinner.qml
+        qml/UqChangedMark.qml
+        qml/DropToAdd.qml
         qml/UqMenuItem.qml
         qml/UqPick.qml
         qml/UqCopy.qml

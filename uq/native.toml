@@ -4,7 +4,7 @@ version = "1.2.0"
 files = ["qml/UqThemeBase.qml", "qml/UqPick.qml"]
 
 [uq-theme]
-version = "1.2.0"
+version = "1.3.0"
 files = ["src/uqtheme.h", "src/uqtheme.cpp"]
 
 [uq-diag]
@@ -48,3 +48,11 @@ files = ["scripts/aur-files.sh"]
 [uq-nav]
 version = "1.0.0"
 files = ["qml/UqTapArea.qml", "qml/UqFocusRing.qml", "scripts/check-uq-nav.sh"]
+
+[uq-page]
+version = "1.1.0"
+files = ["uq/pages/uqbit/uq-page.js"]
+
+[uq-changed]
+version = "1.0.0"
+files = ["qml/UqChangedMark.qml"]

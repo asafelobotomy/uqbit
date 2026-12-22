@@ -83,16 +83,30 @@ ColumnLayout {
         font.pointSize: Theme.bodySize
         font.weight: Font.DemiBold
     }
-    ThemedField {
-        id: custom
+    RowLayout {
         Layout.fillWidth: true
-        text: App.settings.tracker_lists || ""
-        placeholderText: qsTr("https:// links to more lists, separated by spaces")
-        Accessible.name: qsTr("Other tracker lists")
-        onEditingFinished: if (text.trim() !== (App.settings.tracker_lists || "")) page.changed("tracker_lists", text.trim())
+        spacing: 8
+        ThemedField {
+            id: custom
+            Layout.fillWidth: true
+            text: App.settings.tracker_lists || ""
+            placeholderText: qsTr("https:// links to more lists, separated by spaces")
+            Accessible.name: qsTr("Other tracker lists")
+            onEditingFinished: if (text.trim() !== (App.settings.tracker_lists || "")) page.changed("tracker_lists", text.trim())
+        }
+        UqChangedMark {
+            on: Theme.tokens.highlightChanged !== false
+            changed: (App.settings.tracker_lists || "") !== (App.defaults.tracker_lists || "")
+            defaultText: qsTr("None")
+            settingName: qsTr("Other tracker lists")
+            accent: Theme.accent
+            radius: Theme.radius
+            onPutBack: page.changed("tracker_lists", App.defaults.tracker_lists || "")
+        }
     }
 
     SettingRow {
+        key: "trackers_existing"
         Layout.topMargin: 6
         title: qsTr("Sync the torrents already in the list")
         detail: qsTr("They get the lists' trackers too, and lose the ones a list has dropped (unless that tracker is working for them). Off: only new torrents get them.")
