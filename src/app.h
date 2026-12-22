@@ -97,6 +97,8 @@ public:
     QVariantMap details() const { return m_details; }
     QVariantList pending() const { return m_pending; }
     void setWindow(QQuickWindow *w) { m_window = w; }
+    /// Whether the window can be seen: hidden, the engine is asked far less often.
+    void setWindowShown(bool shown);
     bool trayShown() const { return m_trayShown; }
     void setTrayShown(bool on)
     {
@@ -313,6 +315,8 @@ private:
     qint64 m_rid = 0;
     int m_tries = 0;
     bool m_polling = false;
+    bool m_windowShown = true;
+    int m_detailsTick = 0;
     bool m_startedEngine = false;
     bool m_isDefault = false;
     bool m_trayShown = false;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.10 — 2026-12-22
+
+- **Lighter on the processor.** With the window hidden in the tray or minimised, uQbit asks the engine for news every five seconds, not every second, and stops reading the open torrent's details. With the window open, the list repaints only the torrents that changed and is re-sorted only when the order can have changed, and a torrent's file and tracker lists are read less often than its numbers. Measured with 3,000 torrents: about a fifth less work for the list, and about 40% less with a 20,000-file torrent open.
+- uQbit looks for qBittorrent's own search plugins once a minute, not every ten seconds.
+
 ## 0.13.9 — 2026-12-22
 
 - **"VPN only" now holds everything, not just torrents.** With the VPN down, torrents already sent nothing, but a search, a web link to a torrent, a plugin install and the blocklist and tracker list updates still went out by your ordinary connection. uQbit now holds those too and says why; magnet links are still taken, and wait for the VPN like any torrent. (With the VPN up they go by your system's default route, which is the VPN unless you set up split tunnelling.)

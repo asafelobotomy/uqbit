@@ -97,26 +97,30 @@ void TorrentModel::relayout()
     m_rank.clear();
     for (int i = 0; i < queued.size(); ++i)
         m_rank.insert(queued.at(i).second, i + 1);
-    QStringList next;
+    // Downloading: in queue order (the engine's priority, 1 first; 0 is not queued), the rest
+    // newest first. The keys are read once, not at every comparison.
+    const bool byQueue = m_filter == QLatin1String("downloading");
+    struct Key {
+        int queue;
+        qint64 added;
+        QString hash;
+    };
+    QList<Key> keys;
     for (auto it = m_all.cbegin(); it != m_all.cend(); ++it)
         if (shown(it.value()))
-            next.append(it.key());
-    // Downloading: in queue order (the engine's priority, 1 first; 0 is not queued), the rest
-    // newest first.
-    const bool byQueue = m_filter == QLatin1String("downloading");
-    std::sort(next.begin(), next.end(), [this, byQueue](const QString &a, const QString &b) {
-        if (byQueue) {
-            const int qa = m_all.value(a).value("priority").toInt();
-            const int qb = m_all.value(b).value("priority").toInt();
-            if ((qa > 0) != (qb > 0))
-                return qa > 0;
-            if (qa != qb)
-                return qa < qb;
-        }
-        const qint64 ta = m_all.value(a).value("added_on").toLongLong();
-        const qint64 tb = m_all.value(b).value("added_on").toLongLong();
-        return ta != tb ? ta > tb : a < b;
+            keys.append({byQueue ? it.value().value("priority").toInt() : 0,
+                         it.value().value("added_on").toLongLong(), it.key()});
+    std::sort(keys.begin(), keys.end(), [](const Key &a, const Key &b) {
+        if ((a.queue > 0) != (b.queue > 0))
+            return a.queue > 0;
+        if (a.queue != b.queue)
+            return a.queue < b.queue;
+        return a.added != b.added ? a.added > b.added : a.hash < b.hash;
     });
+    QStringList next;
+    next.reserve(keys.size());
+    for (const Key &k : std::as_const(keys))
+        next.append(k.hash);
     if (next == m_rows) {
         if (!m_rows.isEmpty())
             emit dataChanged(index(0), index(int(m_rows.size()) - 1));
@@ -125,6 +129,9 @@ void TorrentModel::relayout()
     const int before = int(m_rows.size());
     beginResetModel();
     m_rows = next;
+    m_rowOf.clear();
+    for (int i = 0; i < m_rows.size(); ++i)
+        m_rowOf.insert(m_rows.at(i), i);
     endResetModel();
     if (before != m_rows.size())
         emit countChanged();
@@ -133,19 +140,29 @@ void TorrentModel::relayout()
 qint64 TorrentModel::apply(const QJsonObject &md)
 {
     const bool full = md.value("full_update").toBool();
+    const QJsonObject torrents = md.value("torrents").toObject();
+    const QJsonArray removed = md.value("torrents_removed").toArray();
+    // Only what this update names is looked at: with thousands of torrents, most updates
+    // name a handful. `moved`: something that decides which rows show, or their order.
     QHash<QString, bool> wasDone;
-    for (auto it = m_all.cbegin(); it != m_all.cend(); ++it)
-        wasDone.insert(it.key(), it.value().value("progress").toDouble() >= 1.0);
+    for (auto it = torrents.begin(); it != torrents.end(); ++it)
+        if (m_all.contains(it.key()))
+            wasDone.insert(it.key(), m_all.value(it.key()).value("progress").toDouble() >= 1.0);
+    bool moved = full || !removed.isEmpty();
     if (full)
         m_all.clear();
-    const QJsonObject torrents = md.value("torrents").toObject();
     for (auto it = torrents.begin(); it != torrents.end(); ++it) {
+        moved = moved || !m_all.contains(it.key());
         QVariantMap &t = m_all[it.key()];
         const QVariantMap changes = it.value().toObject().toVariantMap();
+        for (const char *key : {"state", "priority", "added_on", "name"})
+            moved = moved || changes.contains(QLatin1String(key));
         for (auto c = changes.cbegin(); c != changes.cend(); ++c)
             t.insert(c.key(), c.value());
+        moved = moved || (wasDone.contains(it.key())
+                          && wasDone.value(it.key()) != (t.value("progress").toDouble() >= 1.0));
     }
-    for (const QJsonValue &gone : md.value("torrents_removed").toArray())
+    for (const QJsonValue &gone : removed)
         m_all.remove(gone.toString());
     const QJsonObject server = md.value("server_state").toObject();
     if (!server.isEmpty() || full) {
@@ -165,8 +182,18 @@ qint64 TorrentModel::apply(const QJsonObject &md)
     }
     m_haveFull = m_haveFull || full;
     record();
-    relayout();
-    emit countsChanged();
+    if (moved) {
+        relayout();
+    } else {
+        // Same rows in the same order: repaint only the ones that were named.
+        for (auto it = torrents.begin(); it != torrents.end(); ++it) {
+            const int row = m_rowOf.value(it.key(), -1);
+            if (row >= 0)
+                emit dataChanged(index(row), index(row));
+        }
+    }
+    if (moved || !torrents.isEmpty())
+        emit countsChanged();
     return md.value("rid").toInteger();
 }
 

@@ -55,7 +55,7 @@ public:
 
     /// One torrent's fields as the engine names them, plus `group` (empty map when it's gone).
     Q_INVOKABLE QVariantMap get(const QString &hash) const;
-    Q_INVOKABLE int indexOf(const QString &hash) const { return int(m_rows.indexOf(hash)); }
+    Q_INVOKABLE int indexOf(const QString &hash) const { return m_rowOf.value(hash, -1); }
     /// The last few minutes of a torrent, oldest first, one sample every 2 s or so while the
     /// window polls: {secs (before now), down, up (bytes/s), seeds, peers (connected)}.
     Q_INVOKABLE QVariantMap history(const QString &hash) const;
@@ -80,6 +80,7 @@ private:
     QStringList m_rows;
     /// Each queued torrent's place in line, 1 first (the engine's numbers can have gaps).
     QHash<QString, int> m_rank;
+    QHash<QString, int> m_rowOf; // where each shown torrent is in m_rows
     QVariantMap m_server;
     struct Sample {
         qint64 at; // ms since the epoch
