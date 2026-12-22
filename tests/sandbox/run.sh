@@ -16,12 +16,15 @@ cfg="$HOME/.config/systemd/user"
 profile="$HOME/.local/share/uqbit"
 state="$HOME/.local/state/uqbit"
 dl="$HOME/My Downloads"
+# A colon splits a BindPaths line in two unless it is written "\:" (sandboxDropIn does).
+colon="$HOME/Show: Season 1"
 port=17846
 
 fail() { echo "FAIL: $*"; systemctl --user status uqbit-engine --no-pager || true;
          journalctl --user -u uqbit-engine --no-pager | tail -40 || true; exit 1; }
 
-mkdir -p "$cfg/uqbit-engine.service.d" "$profile/qBittorrent/config" "$state" "$dl"
+mkdir -p "$cfg/uqbit-engine.service.d" "$profile/qBittorrent/config" "$state" "$dl" "$colon"
+rm -f "$colon/.written"
 echo secret > "$HOME/.uqbit-secret"
 rm -f "$dl"/.leak "$dl"/.home "$HOME/.forbidden" "$HOME/.uqbit-scan-probe" "$dl"/.written "$dl"/.python
 cp "$unit" "$cfg/uqbit-engine.service"
@@ -32,10 +35,12 @@ ReadWritePaths="-$profile"
 ReadWritePaths="-$state"
 ReadWritePaths="-$dl"
 ReadWritePaths="-$HOME/Not There"
+ReadWritePaths="-$colon"
 BindPaths="-$profile"
 BindPaths="-$state"
 BindPaths="-$dl"
 BindPaths="-$HOME/Not There"
+BindPaths="-$HOME/Show\\: Season 1"
 CONF
 # For the test only: the engine without uqbit, then probes run inside the same sandbox.
 cat > "$cfg/uqbit-engine.service.d/test.conf" <<CONF
@@ -43,6 +48,7 @@ cat > "$cfg/uqbit-engine.service.d/test.conf" <<CONF
 ExecStartPre=
 ExecStart=
 ExecStart=/usr/bin/qbittorrent-nox --profile=$profile --webui-port=$port
+ExecStartPost=/bin/sh -c 'touch "$colon/.written"; exit 0'
 ExecStartPost=/bin/sh -c 'touch "$dl/.written"; touch "$HOME/.forbidden" 2>/dev/null; touch /etc/uqbit-forbidden 2>/dev/null; exit 0'
 ExecStartPost=/bin/sh -c 'cat "$HOME/.uqbit-secret" > "$dl/.leak" 2>/dev/null; ls -A "$HOME" > "$dl/.home"; exit 0'
 ExecStartPost=/bin/sh -c 'python3 -c "import multiprocessing as m; q = m.SimpleQueue(); q.put(1); print(q.get())" > "$dl/.python" 2>&1; exit 0'
@@ -68,6 +74,7 @@ done
 echo "engine $(curl -s "http://127.0.0.1:$port/api/v2/app/version") answers inside the sandbox"
 
 [ -f "$dl/.written" ] || fail "the download folder (with a space in its name) is writable"
+[ -f "$colon/.written" ] || fail "a folder with a colon in its name is writable"
 [ ! -e "$HOME/.forbidden" ] || fail "the rest of the home folder is read-only"
 [ ! -e /etc/uqbit-forbidden ] || fail "the system is read-only"
 [ ! -s "$dl/.leak" ] || fail "the rest of the home folder can't be read"
