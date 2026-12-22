@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.4 — 2026-12-22
 
 - Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
 
