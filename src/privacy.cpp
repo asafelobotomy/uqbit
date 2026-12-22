@@ -129,6 +129,15 @@ VpnState vpnState(const Config &config, const QString *detected)
     return s;
 }
 
+QString offVpnRefusal(const Config &config)
+{
+    const VpnState s = vpnState(config);
+    if (!s.required || s.up)
+        return {};
+    return QStringLiteral("VPN only is on and the VPN is down, so uQbit didn't go online for this. Connect "
+                          "the VPN and try again.");
+}
+
 QJsonObject vpnJson(const VpnState &state, const QString &engineInterface, bool engineKnown)
 {
     const bool bound = engineKnown && state.required && engineInterface == state.interface;

@@ -78,6 +78,13 @@ void Client::login(const std::function<void(bool, const QString &)> &then)
 void Client::send(const QString &method, const QString &path, const QUrlQuery &query,
                   const QList<Upload> &uploads, Done done, bool retried)
 {
+    if (!retried) {
+        const QString held = heldOffVpn(path, query);
+        if (!held.isEmpty()) {
+            QTimer::singleShot(0, this, [done, held] { done({0, {}, held}); });
+            return;
+        }
+    }
     if (!m_loggedIn) {
         login([=, this](bool ok, const QString &why) {
             if (!ok) {
@@ -284,6 +291,11 @@ void Client::preferences(Done done) { get(QStringLiteral("app/preferences"), {},
 
 void Client::download(const QUrl &url, qint64 limit, Done done)
 {
+    const QString held = offVpnRefusal(Config());
+    if (!held.isEmpty()) {
+        QTimer::singleShot(0, this, [done, held] { done({0, {}, held}); });
+        return;
+    }
     if (!m_web) {
         m_web = new QNetworkAccessManager(this);
         m_web->setAutoDeleteReplies(true);
@@ -349,32 +361,6 @@ void bindEngine(Client *client, const QString &interface, std::function<void(con
     });
 }
 
-void updateBlocklist(Client *client, const Config &config,
-                     std::function<void(const QString &)> done)
-{
-    const QUrl url(config.text("blocklist_url"));
-    client->download(url, 64 << 20, [client, done](const Reply &r) {
-        if (!r.ok()) {
-            done(QStringLiteral("couldn't download the blocklist: %1").arg(r.error));
-            return;
-        }
-        QString error;
-        const QString path = storeBlocklist(r.body, &error);
-        if (path.isEmpty()) {
-            done(error);
-            return;
-        }
-        // Off and on again: the engine reads the file only when filtering turns on or the
-        // path changes.
-        client->setPreferences({{"ip_filter_enabled", false}}, [client, path, done](const Reply &) {
-            client->setPreferences({{"ip_filter_enabled", true},
-                                    {"ip_filter_path", path},
-                                    {"ip_filter_trackers", true}},
-                                   [done](const Reply &r) { done(r.ok() ? QString() : r.error); });
-        });
-    });
-}
-
 QJsonObject preferencesFor(const Config &config, const QString &self)
 {
     const int ratio = config.number("seed_ratio");
@@ -427,6 +413,12 @@ QJsonObject preferencesFor(const Config &config, const QString &self)
         {"torrent_changed_tmm_enabled", true},
         {"save_path_changed_tmm_enabled", false},
         {"category_changed_tmm_enabled", false},
+        // With "VPN only" nothing is announced to the home network: no port opened on the
+        // router (UPnP, NAT-PMP) and no local peer discovery. uQbit shows no peer countries,
+        // so the engine needn't download a database for them either.
+        {"upnp", !config.boolean("vpn_only")},
+        {"lsd", !config.boolean("vpn_only")},
+        {"resolve_peer_countries", false},
         {"encryption", encryptionMode(config)},
         {"anonymous_mode", config.boolean("anonymous_mode")},
         {"ip_filter_enabled", !list.isEmpty()},
