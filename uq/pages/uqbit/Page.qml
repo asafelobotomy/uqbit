@@ -14,6 +14,10 @@ SettingsPage {
     property string highlight
     /// What the last reads said: null until the first answer.
     property var config: null
+    /// The same with their defaults, as `config show` lists them.
+    property var settings: []
+    /// The rows that aren't at their default: Settings marks them and puts one back.
+    readonly property var changedSettings: Logic.changed(page.settings)
     property var defaults: null
     property var engine: Logic.engineLine(null, null)
     /// `uqbit status --json`: the VPN binding and the blocklist.
@@ -37,8 +41,10 @@ SettingsPage {
                 return;
             const c = Logic.parseConfig(r);
             page.configError = c.ok ? "" : c.error;
-            if (c.ok)
+            if (c.ok) {
                 page.config = c.values;
+                page.settings = c.settings;
+            }
         });
         ctx.command.watch("default-status", r => {
             if (!page.dead)
@@ -72,6 +78,10 @@ SettingsPage {
             else
                 page.engine = Logic.engineLine(s, null);
         });
+    }
+
+    function resetSetting(settingId) {
+        page.setKey(settingId, settingId === "skip_patterns" ? Logic.defaultArg(page.settings, settingId) : "");
     }
 
     function value(key) {

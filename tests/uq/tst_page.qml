@@ -104,6 +104,19 @@ Item {
             loader.item.ctx = fake.ctx;
         }
 
+        function test_marks_what_was_changed_and_puts_it_back() {
+            fake.commands = Object.assign({}, root.answers, { config: { code: 0, output: { settings: [
+                            { key: "encryption", value: "prefer", default: "require" }] } } });
+            fake.calls = [];
+            loader.source = "";
+            loader.source = root.pageUrl;
+            loader.item.ctx = fake.ctx;
+            tryVerify(() => loader.item.changedSettings["encryption"] === "On");
+            loader.item.resetSetting("encryption");
+            tryVerify(() => fake.calls.some(c => c[1] === "config-reset"));
+            compare(fake.calls.find(c => c[1] === "config-reset")[2], ["encryption"]);
+        }
+
         function test_reads_and_shows() {
             tryCompare(row("default"), "label", "Torrent files and magnet links open in qBittorrent.");
             compare(fake.calls[0], ["watch", "config"]);

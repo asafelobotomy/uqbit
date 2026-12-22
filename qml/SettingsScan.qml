@@ -62,6 +62,7 @@ ColumnLayout {
     }
 
     SettingRow {
+        key: "scan_downloads"
         title: qsTr("Scan finished downloads")
         detail: qsTr("Each download is scanned when it completes, even with this window closed. uQbit only looks: it never deletes or moves a file.")
         ThemedSwitch {
@@ -71,6 +72,8 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "when_threat"
+        defaultText: qsTr("On")
         title: qsTr("Stop a torrent with a threat")
         detail: qsTr("So an infected download isn't shared on. Off: uQbit only tells you.")
         enabled: App.settings.scan_downloads === true

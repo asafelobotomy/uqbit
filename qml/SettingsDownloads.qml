@@ -10,6 +10,7 @@ ColumnLayout {
     spacing: 16
 
     SettingRow {
+        key: "ask_before_adding"
         title: qsTr("Ask before adding")
         detail: qsTr("Show each torrent, its category and its folder first.")
         ThemedSwitch {
@@ -19,6 +20,7 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "start_added"
         title: qsTr("Start downloading at once")
         detail: qsTr("Off: a new torrent waits until you start it.")
         ThemedSwitch {
@@ -28,6 +30,7 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "auto_category"
         title: qsTr("Category from the torrent itself")
         detail: qsTr("uQbit looks at a new torrent's files (or a magnet link's name) and files it under Films, TV, Music, Books, Games, Software or Pictures. You can still pick another when adding.")
         ThemedSwitch {
@@ -37,6 +40,7 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "auto_management"
         title: qsTr("Automatic torrent management")
         detail: qsTr("The category decides the folder: a torrent saves to its category's folder (%1/Films and so on, unless the category has a folder of its own) and moves there when you change its category.").arg(App.prettyFolder(App.downloadFolder()))
         ThemedSwitch {
@@ -46,6 +50,7 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "notify_finished"
         title: qsTr("Say when a download finishes")
         detail: qsTr("A desktop notification, even with this window closed.")
         ThemedSwitch {
@@ -55,6 +60,7 @@ ColumnLayout {
         }
     }
     SettingRow {
+        key: "skip_files"
         title: qsTr("Skip risky files")
         detail: qsTr("Files whose names match the skip list are set to Skip when a torrent is added: Windows shortcuts and scripts, web shortcuts and .desktop launchers that pose as videos. You can still tick one in the add sheet.")
         ThemedSwitch {
@@ -77,6 +83,15 @@ ColumnLayout {
             font.pointSize: Theme.smallSize
             onAccepted: page.changed("skip_patterns", text)
             Accessible.name: qsTr("Skip list")
+        }
+        UqChangedMark {
+            on: Theme.tokens.highlightChanged !== false
+            changed: (App.settings.skip_patterns || "") !== (App.defaults.skip_patterns || "")
+            defaultText: App.defaults.skip_patterns
+            settingName: qsTr("Skip list")
+            accent: Theme.accent
+            radius: Theme.radius
+            onPutBack: page.changed("skip_patterns", App.defaults.skip_patterns || "")
         }
         PillButton {
             objectName: "skipSave"
