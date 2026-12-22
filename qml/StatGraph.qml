@@ -30,6 +30,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: graph.title
             color: Theme.textMuted
@@ -37,12 +38,14 @@ ColumnLayout {
             font.pointSize: Theme.smallSize
         }
         Label {
+            textFormat: Text.PlainText
             text: graph.firstLabel + " " + graph.show(graph.first[graph.first.length - 1])
             color: graph.firstColor
             font.family: Theme.fontUi
             font.pointSize: Theme.smallSize
         }
         Label {
+            textFormat: Text.PlainText
             text: graph.secondLabel + " " + graph.show(graph.second[graph.second.length - 1])
             color: graph.secondColor
             font.family: Theme.fontUi
@@ -94,6 +97,7 @@ ColumnLayout {
             }
         }
         Label {
+            textFormat: Text.PlainText
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 4

@@ -37,6 +37,7 @@ Popup {
 
         RowLayout {
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: qsTr("Search plugins")
                 color: Theme.text
@@ -158,12 +159,14 @@ Popup {
                                 Layout.fillWidth: true
                                 spacing: 2
                                 Label {
+                                    textFormat: Text.PlainText
                                     text: o.modelData.title
                                     color: Theme.text
                                     font.family: Theme.fontUi
                                     font.pointSize: Theme.bodySize
                                 }
                                 Label {
+                                    textFormat: Text.PlainText
                                     Layout.fillWidth: true
                                     text: o.modelData.about
                                     elide: Text.ElideRight
@@ -208,6 +211,7 @@ Popup {
                     }
                 }
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: (App.settings.import_plugins
                            ? qsTr("Plugins in qBittorrent's plugin folder (put there by qBittorrent or qbit-plugin-dl) show up here by themselves. ")

@@ -44,6 +44,7 @@ Popup {
 
         RowLayout {
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: qsTr("Settings")
                 color: Theme.text
@@ -99,6 +100,7 @@ Popup {
                                     color: pick.inkMuted
                                 }
                                 Label {
+                                    textFormat: Text.PlainText
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tabButton.modelData.label
                                     color: tabButton.current ? pick.ink : Theme.textMuted

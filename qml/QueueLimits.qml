@@ -18,6 +18,7 @@ ColumnLayout {
         spacing: 4
         visible: box.t.queue > 0 || box.t.forced
         Label {
+            textFormat: Text.PlainText
             Layout.preferredWidth: 96
             text: qsTr("Queue")
             color: Theme.textMuted
@@ -25,6 +26,7 @@ ColumnLayout {
             font.pointSize: Theme.smallSize
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: box.t.forced ? qsTr("Skips the queue") : qsTr("#%1 in line").arg(box.t.queue)
             color: Theme.text
@@ -48,6 +50,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         Label {
+            textFormat: Text.PlainText
             Layout.preferredWidth: 96
             text: qsTr("Limits")
             color: Theme.textMuted
@@ -55,6 +58,7 @@ ColumnLayout {
             font.pointSize: Theme.smallSize
         }
         Label {
+            textFormat: Text.PlainText
             objectName: "limitsLine"
             Layout.fillWidth: true
             text: Logic.limitsLine(box.limits)

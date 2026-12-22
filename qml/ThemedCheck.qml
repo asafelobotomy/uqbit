@@ -39,6 +39,7 @@ CheckBox {
         }
     }
     contentItem: Label {
+        textFormat: Text.PlainText
         leftPadding: box.text !== "" ? box.indicator.width + box.spacing : box.indicator.width
         verticalAlignment: Text.AlignVCenter
         text: box.text

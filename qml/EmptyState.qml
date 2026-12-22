@@ -35,6 +35,7 @@ ColumnLayout {
         color: Theme.textMuted
     }
     Label {
+        textFormat: Text.PlainText
         Layout.alignment: Qt.AlignHCenter
         text: empty.title
         color: Theme.text
@@ -43,6 +44,7 @@ ColumnLayout {
         font.weight: Font.DemiBold
     }
     Label {
+        textFormat: Text.PlainText
         Layout.alignment: Qt.AlignHCenter
         Layout.maximumWidth: 420
         horizontalAlignment: Text.AlignHCenter

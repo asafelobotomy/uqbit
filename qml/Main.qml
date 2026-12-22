@@ -106,6 +106,7 @@ ApplicationWindow {
             RowLayout {
                 spacing: 10
                 Label {
+                    textFormat: Text.PlainText
                     text: Logic.filters.find(f => f.id === App.torrents.filter).label
                     color: Theme.text
                     font.family: Theme.fontUi
@@ -255,6 +256,7 @@ ApplicationWindow {
                     anchors.margins: 8
                     anchors.leftMargin: 14
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: qsTr("Open magnet links and .torrent files with uQbit?")
                         color: Theme.text

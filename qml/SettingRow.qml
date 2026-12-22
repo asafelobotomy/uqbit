@@ -21,6 +21,7 @@ RowLayout {
         Layout.fillWidth: true
         spacing: 2
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: r.title
             wrapMode: Text.Wrap
@@ -29,6 +30,7 @@ RowLayout {
             font.pointSize: Theme.bodySize
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: r.detail
             visible: text !== ""

@@ -35,6 +35,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         Label {
+            textFormat: Text.PlainText
             objectName: "contentSummary"
             Layout.fillWidth: true
             text: (picker.sum.chosen === picker.sum.count
@@ -73,6 +74,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         objectName: "skipNote"
         Layout.fillWidth: true
         visible: (picker.item.skipped_names || 0) > 0
@@ -139,6 +141,7 @@ ColumnLayout {
                     font.pointSize: Theme.smallSize
                 }
                 Label {
+                    textFormat: Text.PlainText
                     text: row.modelData.state === 1 ? qsTr("%1 of %2").arg(Logic.bytes(row.modelData.chosenSize)).arg(Logic.bytes(row.modelData.size))
                                                     : Logic.bytes(row.modelData.size)
                     color: Theme.textMuted
@@ -164,6 +167,7 @@ ColumnLayout {
                         border.color: prio.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
                     }
                     contentItem: Label {
+                        textFormat: Text.PlainText
                         leftPadding: 10
                         text: prio.displayText
                         color: row.modelData.prio === 0 ? Theme.textMuted : row.modelData.prio >= 6 ? Theme.accent : Theme.text

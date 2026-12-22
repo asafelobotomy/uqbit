@@ -33,6 +33,7 @@ Rectangle {
                 sourceSize: Qt.size(30, 30)
             }
             Label {
+                textFormat: Text.PlainText
                 text: "uQbit"
                 color: Theme.text
                 font.family: Theme.fontUi
@@ -88,6 +89,7 @@ Rectangle {
                         color: pick.inkMuted
                     }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: f.modelData.label
                         color: f.current ? pick.ink : Theme.textMuted
@@ -96,6 +98,7 @@ Rectangle {
                         font.weight: f.current ? Font.DemiBold : Font.Normal
                     }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.rightMargin: 10
                         visible: f.n > 0
                         text: f.n
@@ -157,6 +160,7 @@ Rectangle {
                     color: shield.tone
                 }
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     Layout.rightMargin: 8
                     text: shield.said.title
@@ -184,6 +188,7 @@ Rectangle {
                     spacing: 6
                     Impl.IconImage { source: "qrc:/qt/qml/Uqbit/icons/down.svg"; sourceSize: Qt.size(14, 14); color: Theme.accent }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: Logic.speed(side.server.dl_info_speed) || "0 B/s"
                         color: Theme.text
@@ -192,6 +197,7 @@ Rectangle {
                     }
                     Impl.IconImage { source: "qrc:/qt/qml/Uqbit/icons/up.svg"; sourceSize: Qt.size(14, 14); color: Theme.success }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: Logic.speed(side.server.up_info_speed) || "0 B/s"
                         color: Theme.text
@@ -210,6 +216,7 @@ Rectangle {
                     }
                 }
                 Label {
+                    textFormat: Text.PlainText
                     objectName: "slowLine"
                     visible: side.server.use_alt_speed_limits === true
                     text: qsTr("Slow mode: at most %1 down, %2 up").arg(Logic.speed(side.server.dl_rate_limit) || qsTr("any"))
@@ -221,6 +228,7 @@ Rectangle {
                     Layout.fillWidth: true
                 }
                 Label {
+                    textFormat: Text.PlainText
                     visible: side.server.free_space_on_disk !== undefined
                     text: qsTr("%1 free").arg(Logic.bytes(side.server.free_space_on_disk))
                     color: Theme.textMuted
@@ -228,6 +236,7 @@ Rectangle {
                     font.pointSize: Theme.smallSize
                 }
                 Label {
+                    textFormat: Text.PlainText
                     text: side.server.connection_status === "firewalled" ? qsTr("Firewalled: fewer peers can reach you")
                           : side.server.connection_status === "disconnected" ? qsTr("Not connected")
                           : qsTr("qBittorrent %1").arg(App.engineVersion.replace(/^v/, ""))

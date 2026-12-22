@@ -77,6 +77,7 @@ Popup {
         spacing: 12
 
         Label {
+            textFormat: Text.PlainText
             text: sheet.items.length === 1 ? qsTr("Add this torrent?") : qsTr("Add %1 torrents?").arg(sheet.items.length)
             color: Theme.text
             font.family: Theme.fontUi
@@ -147,6 +148,7 @@ Popup {
                 visible: running
             }
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: Tree.metaLine(sheet.item, sheet.now)
                 wrapMode: Text.Wrap
@@ -165,6 +167,7 @@ Popup {
         }
 
         Label {
+            textFormat: Text.PlainText
             text: sheet.managed ? qsTr("Save in (each category gets a folder of its own inside it)") : qsTr("Save in")
             color: Theme.textMuted
             font.family: Theme.fontUi
@@ -220,6 +223,7 @@ Popup {
                 }
             }
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: sheet.room.text
                 wrapMode: Text.Wrap
@@ -237,6 +241,7 @@ Popup {
             RowLayout {
                 spacing: 8
                 Label {
+                    textFormat: Text.PlainText
                     text: qsTr("Queue")
                     color: Theme.textMuted
                     font.family: Theme.fontUi
@@ -257,6 +262,7 @@ Popup {
                         border.color: queue.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
                     }
                     contentItem: Label {
+                        textFormat: Text.PlainText
                         leftPadding: 10
                         text: queue.displayText
                         color: Theme.text

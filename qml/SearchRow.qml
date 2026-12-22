@@ -32,6 +32,7 @@ Rectangle {
         border.color: Qt.alpha(tone, 0.6)
         Label {
             id: badgeText
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: Results.badgeLabel(parent.kind)
             color: parent.tone
@@ -70,6 +71,7 @@ Rectangle {
                     font.pointSize: Theme.bodySize
                 }
                 Label {
+                    textFormat: Text.PlainText
                     objectName: "haveBadge"
                     visible: row.have
                     text: qsTr("In your list")

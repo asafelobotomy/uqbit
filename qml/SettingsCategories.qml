@@ -27,6 +27,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: App.settings.auto_management === true
               ? qsTr("Automatic torrent management is on: a torrent saves to its category's folder.")
@@ -57,6 +58,7 @@ ColumnLayout {
                     color: Theme.accent
                 }
                 Label {
+                    textFormat: Text.PlainText
                     Layout.preferredWidth: 150
                     text: cat.modelData.name
                     elide: Text.ElideRight
@@ -65,6 +67,7 @@ ColumnLayout {
                     font.pointSize: Theme.bodySize
                 }
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: cat.modelData.folder !== "" ? cat.modelData.folder
                           : App.prettyFolder(App.downloadFolder()) + "/" + cat.modelData.name
@@ -83,6 +86,7 @@ ColumnLayout {
         }
     }
     Label {
+        textFormat: Text.PlainText
         visible: App.categories.length === 0
         Layout.fillWidth: true
         text: qsTr("No categories yet. uQbit makes Films, TV, Music and the others the first time a torrent needs one.")
@@ -93,6 +97,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         Layout.topMargin: 8
         text: qsTr("New category")
         color: Theme.text

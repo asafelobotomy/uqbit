@@ -31,6 +31,7 @@ AbstractButton {
             color: pick.inkMuted
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: nav.text
             color: nav.current ? pick.ink : Theme.textMuted

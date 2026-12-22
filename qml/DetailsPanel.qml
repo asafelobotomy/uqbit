@@ -58,6 +58,7 @@ Rectangle {
         spacing: 8
         Label {
             id: k
+            textFormat: Text.PlainText
             Layout.preferredWidth: 96
             color: Theme.textMuted
             font.family: Theme.fontUi
@@ -65,6 +66,7 @@ Rectangle {
         }
         Label {
             id: v
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             elide: Text.ElideMiddle
             color: Theme.text
@@ -87,6 +89,7 @@ Rectangle {
 
         RowLayout {
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: panel.t.name
                 wrapMode: Text.Wrap
@@ -184,6 +187,7 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 8
                     Label {
+                        textFormat: Text.PlainText
                         Layout.preferredWidth: 96
                         text: qsTr("Category")
                         color: Theme.textMuted
@@ -202,6 +206,7 @@ Rectangle {
                     spacing: 8
                     visible: panel.scan.text !== "" || (App.scanner.kind || "") !== ""
                     Label {
+                        textFormat: Text.PlainText
                         Layout.preferredWidth: 96
                         Layout.alignment: Qt.AlignTop
                         text: qsTr("Virus scan")
@@ -210,6 +215,7 @@ Rectangle {
                         font.pointSize: Theme.smallSize
                     }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: panel.scan.text !== "" ? panel.scan.text : qsTr("Not scanned yet")
                         wrapMode: Text.Wrap
@@ -262,6 +268,7 @@ Rectangle {
 
                 Heading { text: panel.files.length === 0 ? qsTr("Files") : panel.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.files.length) }
                 Label {
+                    textFormat: Text.PlainText
                     visible: panel.files.length === 0
                     text: qsTr("Its files show once peers send its details.")
                     color: Theme.textMuted
@@ -287,6 +294,7 @@ Rectangle {
                             Layout.fillWidth: true
                             spacing: 2
                             Label {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 // Its path inside the torrent's folder, so S01/e01 and S02/e01 differ.
                                 text: Logic.innerPath(modelData.name)
@@ -303,6 +311,7 @@ Rectangle {
                             }
                         }
                         Label {
+                            textFormat: Text.PlainText
                             text: Logic.bytes(modelData.size)
                             color: Theme.textMuted
                             font.family: Theme.fontUi
@@ -325,6 +334,7 @@ Rectangle {
                                 border.color: filePrio.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
                             }
                             contentItem: Label {
+                                textFormat: Text.PlainText
                                 leftPadding: 8
                                 text: filePrio.displayText
                                 color: modelData.priority >= 6 ? Theme.accent : Theme.text
@@ -343,6 +353,7 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 0
                         Label {
+                            textFormat: Text.PlainText
                             Layout.fillWidth: true
                             text: modelData.url
                             elide: Text.ElideMiddle
@@ -354,6 +365,7 @@ Rectangle {
                             Layout.fillWidth: true
                             spacing: 6
                             Label {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 text: Logic.trackerStatus(modelData.status) + (modelData.msg ? " · " + modelData.msg : "")
                                 elide: Text.ElideRight

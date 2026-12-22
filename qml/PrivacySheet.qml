@@ -37,6 +37,7 @@ Popup {
 
         RowLayout {
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: qsTr("Privacy")
                 color: Theme.text
@@ -74,6 +75,7 @@ Popup {
                     Layout.fillWidth: true
                     spacing: 2
                     Label {
+                        textFormat: Text.PlainText
                         text: sheet.said.title
                         color: Theme.text
                         font.family: Theme.fontUi
@@ -81,6 +83,7 @@ Popup {
                         font.weight: Font.DemiBold
                     }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: sheet.said.detail
                         wrapMode: Text.Wrap
