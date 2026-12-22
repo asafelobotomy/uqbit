@@ -1,6 +1,7 @@
 // The App's privacy side: the VPN kill switch kept bound to the right interface, the
 // blocklist kept fresh, the sandboxed engine given the folders torrents are added to.
 #include "app.h"
+#include "guard.h"
 #include "engine.h"
 #include "privacy.h"
 
@@ -117,6 +118,8 @@ void App::updateBlocklist()
 
 QString App::setSetting(const QString &key, const QString &value)
 {
+    if (key.endsWith(QLatin1String("_folder")) && !value.isEmpty() && !folderRefusal(value).isEmpty())
+        return folderRefusal(value);
     const QString e = m_config.set(key, value);
     if (!e.isEmpty())
         return e;

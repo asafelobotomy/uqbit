@@ -6,6 +6,7 @@
 // While the sheet is open uQbit keeps asking (torrents/fetchMetadata) until the files are known,
 // so they can be picked and given priorities before anything downloads.
 #include "app.h"
+#include "guard.h"
 #include "speedlimits.h"
 #include "categories.h"
 #include "torrentfile.h"
@@ -261,6 +262,11 @@ void App::setPendingPriority(int index, const QVariantList &files, int priority)
 
 void App::sendPending(const QString &folder, bool start, const QVariantMap &options)
 {
+    const QString wide = folderRefusal(folder);
+    if (!wide.isEmpty()) {
+        emit notice(wide);
+        return;
+    }
     struct One {
         QString magnet, input, kind, category;
         QByteArray torrent;

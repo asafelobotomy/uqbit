@@ -105,11 +105,14 @@ VpnState vpnState(const Config &config, const QString *detected)
     if (!found.isEmpty()) {
         s.interface = found;
         s.up = true;
-        if (!detected) {
+        // Written only when it changes: this runs every few seconds while the window is open.
+        const QByteArray line = found.toUtf8() + '\n';
+        if (!detected && !(last.open(QIODevice::ReadOnly) && last.read(64) == line)) {
+            last.close();
             QDir().mkpath(stateDir());
             QSaveFile out(lastVpnPath());
             if (out.open(QIODevice::WriteOnly)) {
-                out.write(found.toUtf8() + '\n');
+                out.write(line);
                 out.commit();
             }
         }

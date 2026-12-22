@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.7 — 2026-12-22
+
+- **A folder with a colon in its name works.** Saving to a folder such as "Show: Season 1" left its torrents failing with an error on newer systemd, because the colon cut the folder's name in two where uQbit tells the engine's sandbox which folders it may use.
+- **The engine is never given your whole home folder.** uQbit refuses your home folder itself, a folder that holds it, and hidden folders such as ~/.ssh or ~/.config as a place to save, and says why. Any of them would have let the sandboxed engine into everything the sandbox hides.
+- uQbit sends its password only to an engine of your own: if another user's program has taken the engine's port, it says so and sends nothing.
+- The engine answers only requests addressed to 127.0.0.1 or localhost, which shuts out web pages that point a name of their own at this machine.
+- A torrent's name is shown as written in notifications, too.
+- The remembered VPN name is saved only when it changes, not every few seconds.
+
 ## 0.13.6 — 2026-12-22
 
 - **A torrent's name can no longer make uQbit contact a web address.** A torrent name, a file name or a tracker's message written as web markup made the window fetch a picture from any address it named, directly and outside the VPN, which showed your real address to whoever wrote it. Every text in the window is now shown exactly as written, and a check keeps it so.

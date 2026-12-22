@@ -28,6 +28,7 @@ add_library(uqbit_core STATIC
     src/theme.h src/uqtheme.cpp src/uqtheme.h
     src/uqdiag.cpp src/uqdiag.h
     src/privacy.cpp src/privacy.h
+    src/guard.cpp src/guard.h
     src/autostart.cpp src/autostart.h
     src/trackers.cpp src/trackers.h src/trackersync.cpp src/trackersources.h
     src/categories.cpp src/categories.h

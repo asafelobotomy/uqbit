@@ -1,5 +1,6 @@
 // `uqbit add`: torrents into the engine without the window.
 #include "categories.h"
+#include "guard.h"
 #include "cli_util.h"
 #include "client.h"
 #include "config.h"
@@ -31,6 +32,9 @@ int cmdAdd(QStringList args, QTextStream &out, QTextStream &err)
         folder = expandHome(args.at(f + 1));
         args.remove(f, 2);
     }
+    const QString wide = folderRefusal(folder);
+    if (!wide.isEmpty())
+        return fail(err, wide, 2);
     // --category NAME: every torrent gets it; else auto_category works one out for each.
     QString fixed;
     const int cat = int(args.indexOf("--category"));
