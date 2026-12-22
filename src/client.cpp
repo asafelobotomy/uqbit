@@ -305,7 +305,7 @@ void Client::download(const QUrl &url, qint64 limit, Done done)
     // The system's proxy (http_proxy / https_proxy), when there is one.
     m_web->setProxy(QNetworkProxyFactory::systemProxyForQuery(QNetworkProxyQuery(url)).value(0));
     QNetworkRequest req(url);
-    req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("uQbit/" UQBIT_VERSION));
+    // No User-Agent of uQbit's own: a site needn't learn that this address runs a torrent app.
     QNetworkReply *r = m_web->get(req);
     connect(r, &QNetworkReply::downloadProgress, r, [r, limit](qint64 got, qint64) {
         if (got > limit)
@@ -416,7 +416,7 @@ QJsonObject preferencesFor(const Config &config, const QString &self)
         // With "VPN only" nothing is announced to the home network: no port opened on the
         // router (UPnP, NAT-PMP) and no local peer discovery. uQbit shows no peer countries,
         // so the engine needn't download a database for them either.
-        {"upnp", !config.boolean("vpn_only")},
+        {"upnp", !config.boolean("vpn_only") && !config.boolean("vpn_port_forward")},
         {"lsd", !config.boolean("vpn_only")},
         {"resolve_peer_countries", false},
         {"encryption", encryptionMode(config)},

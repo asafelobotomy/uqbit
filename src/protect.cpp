@@ -3,6 +3,7 @@
 #include "app.h"
 #include "guard.h"
 #include "engine.h"
+#include "forward.h"
 #include "privacy.h"
 
 #include <QCoreApplication>
@@ -57,6 +58,7 @@ void App::checkProtection()
             p.remove("vpn");
             p.insert("encryption", app->m_config.text("encryption"));
             p.insert("anonymous", app->m_config.boolean("anonymous_mode"));
+            p.insert("forward", forwardStatus(app->m_config).toVariantMap());
             const QString list = blocklistPath();
             p.insert("blocklist",
                      QVariantMap{{"on", app->m_config.boolean("blocklist")},
@@ -83,6 +85,8 @@ void App::engineReady()
         m_boundKnown = true;
         checkProtection();
     });
+    if (m_config.boolean("vpn_port_forward"))
+        startForwarder();
     if (m_config.boolean("blocklist") && blocklistStale())
         updateBlocklist();
     refreshTrackers();
@@ -129,6 +133,8 @@ QString App::setSetting(const QString &key, const QString &value)
     checkProtection();
     if (key == "blocklist" && m_config.boolean("blocklist") && blocklistStale())
         updateBlocklist();
+    if (key == "vpn_port_forward" && m_config.boolean(key))
+        startForwarder();
     if (key == "import_plugins")
         importQbtPlugins();
     if (key == "tracker_sources" || key == "tracker_lists" || key == "trackers_existing")

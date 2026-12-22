@@ -2,6 +2,7 @@
 // its VPN island and scripts ask for.
 #include "cli_util.h"
 #include "engine.h"
+#include "forward.h"
 #include "privacy.h"
 #include "torrents.h"
 
@@ -43,7 +44,8 @@ static QJsonObject status(const Config &cfg)
                     {"anonymous_mode", cfg.boolean("anonymous_mode")},
                     {"blocklist", blocklistJson(cfg)},
                     {"trackers", trackersJson(cfg)},
-                    {"scan", scanJson(cfg)}};
+                    {"scan", scanJson(cfg)},
+                    {"forward", forwardStatus(cfg)}};
     auto finish = [&](const QString &engine, const QString &bound, bool known) {
         out.insert("engine", engine);
         const QJsonObject v = vpnJson(vpn, bound, known);

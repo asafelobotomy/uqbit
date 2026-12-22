@@ -285,7 +285,7 @@ var WORDS = {
     download_limit: [["0"], ["No limit"]],
     upload_limit: [["0"], ["No limit"]]
 };
-var ELSEWHERE = ["webui_port", "blocklist_url", "tracker_lists"];
+var ELSEWHERE = ["webui_port", "blocklist_url", "tracker_lists", "vpn_gateway", "address_check_url"];
 
 /// The rows of the page that aren't at their default, {key: the default in words}, from the
 /// settings `config show` lists: Settings marks them.

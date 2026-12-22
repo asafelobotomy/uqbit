@@ -67,6 +67,14 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
   OpenVPN, Proton, Mullvad and the like, found by itself or fixed with `vpn_interface`). When
   the VPN drops, the engine is bound to an interface that doesn't exist, so nothing leaks;
   torrents carry on when it comes back. The window and the uQ icon show the state.
+- **A port through the VPN** (off by default): asks the VPN's gateway for a public port
+  (NAT-PMP, the way Proton VPN's port forwarding works: a P2P server, with NAT-PMP turned on),
+  renews it every 45 seconds and has the engine listen on it, so peers can reach you through
+  the VPN. The request leaves only by the VPN's interface. `uqbit-forward.service` does it
+  beside the engine (without systemd, a process uQbit starts).
+- **Check my torrent address**: the address peers and trackers see for your torrents, and
+  whether it is the VPN's or your own. Your connection's own address is remembered on this
+  computer only, so uQbit can warn when torrents still show it while a VPN is connected.
 - **uQ Status icon and quick tile**: speeds, counts and the VPN state in uQ's bar, with pause
   and resume all.
 - **uQ Settings page** (Apps › Torrents): default app, engine status with start and stop,
@@ -114,6 +122,8 @@ uqbit config reset KEY
 uqbit default status [--json]         does uQbit open .torrent files and magnet links?
 uqbit default set
 uqbit status [--json]                 engine, speeds, counts, VPN and privacy (what uQ polls)
+uqbit address [--json]                the address peers see for your torrents (exit 1: your own, with a VPN on)
+uqbit forward status [--json]         the port open through the VPN
 uqbit pause-all | resume-all
 uqbit slow on|off|toggle|status [--json]   slow mode (slow_download_limit, slow_upload_limit)
 uqbit show                            open the window
@@ -139,7 +149,9 @@ newtrackon-stable, adysec-best), `tracker_lists` (up to 10 https:// links, space
 weekends, monday … sunday). Skipped files: `skip_files`, `skip_patterns` (comma-separated,
 `*` and `?` wildcards). Virus scan: `scan_downloads`, `when_threat` (stop/warn). `uqbit config show` lists every setting with its help.
 
-Privacy settings: `vpn_only`, `vpn_interface` (empty = find it), `encryption`
+Privacy settings: `vpn_only`, `vpn_interface` (empty = find it), `vpn_port_forward`,
+`vpn_gateway` (empty = the first address of the VPN's network), `address_check_url`
+(the site asked for the computer's ordinary address; empty = none), `encryption`
 (require/prefer/allow), `anonymous_mode`, `blocklist`, `blocklist_url`.
 
 ## How it runs the engine

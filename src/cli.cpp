@@ -7,7 +7,9 @@
 #include "client.h"
 #include "config.h"
 #include "defaultapp.h"
+#include "address.h"
 #include "engine.h"
+#include "forward.h"
 #include "notify.h"
 #include "privacy.h"
 #include "torrentfile.h"
@@ -39,6 +41,9 @@ static const char *kUsage =
     "  uqbit show                          open the window\n"
     "  uqbit blocklist status|update [--json]\n"
     "                                      the peer blocklist; update downloads it now\n"
+    "  uqbit address [--json]              the address peers see for your torrents (VPN's or yours?)\n"
+    "  uqbit forward status [--json]       the port open through the VPN (vpn_port_forward)\n"
+    "  uqbit forward run|once              keep that port open (the systemd unit does) / ask once\n"
     "  uqbit trackers status|update|sync [--json]\n"
     "                                      the tracker lists kept in sync (tracker_sources)\n"
     "  uqbit scan status [--json]          the virus scanner and what it found\n"
@@ -61,7 +66,7 @@ bool isCliCommand(const QStringList &argsIn)
     args.removeAll(QStringLiteral("--json"));
     if (args.isEmpty())
         return false;
-    static const QStringList cmds = {"config",    "default",   "engine",    "add",
+    static const QStringList cmds = {"config",    "default",   "engine",    "add", "forward", "address",
                                      "list",      "status",    "pause-all", "resume-all", "slow",
                                      "show",      "blocklist", "trackers",  "plugins", "notify-finished",
                                      "scan",      "finished",  "finished-run", "finished-spool",
@@ -210,6 +215,8 @@ static int cmdConfig(const QStringList &args, bool asJson, QTextStream &out, QTe
                                             "start_in_tray", "close_to_tray", "minimize_to_tray"};
         if (!windowOnly.contains(key))
             applyToEngine(cfg);
+        if (key == "vpn_port_forward" && cfg.boolean(key))
+            startForwarder();
         out << key << " = " << cfg.value(key).toString() << (sub == "reset" ? " (default)\n" : "\n");
         return 0;
     }
@@ -383,6 +390,10 @@ int runCli(const QStringList &argsIn, QTextStream &out, QTextStream &err)
         return cmdTrackers(args, asJson, out, err);
     if (cmd == "plugins")
         return cmdPlugins(args, asJson, out, err);
+    if (cmd == "forward")
+        return cmdForward(args, asJson, out, err);
+    if (cmd == "address" && args.size() == 1)
+        return cmdAddress(asJson, out, err);
     if (cmd == "scan")
         return cmdScan(args, asJson, out, err);
     if ((cmd == "finished" || cmd == "finished-run") && args.size() >= 2)

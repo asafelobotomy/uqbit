@@ -127,6 +127,28 @@ Popup {
             }
         }
         SettingRow {
+            readonly property var line: Logic.forwardLine(sheet.p.forward)
+            title: qsTr("A port through the VPN")
+            detail: line.text
+            warn: line.warn
+            ThemedSwitch {
+                checked: App.settings.vpn_port_forward === true
+                Accessible.name: qsTr("A port through the VPN")
+                onToggled: sheet.set("vpn_port_forward", checked)
+            }
+        }
+        SettingRow {
+            readonly property var line: Logic.addressLine(App.address, App.settings.address_check_url)
+            title: qsTr("Check my torrent address")
+            detail: line.text
+            warn: line.warn
+            PillButton {
+                text: qsTr("Check")
+                enabled: App.status === "ready" && App.address.busy !== true
+                onClicked: App.checkAddress()
+            }
+        }
+        SettingRow {
             title: qsTr("Encrypted connections only")
             detail: qsTr("Talk only to peers that encrypt, so your network can't see what you share.")
             ThemedSwitch {

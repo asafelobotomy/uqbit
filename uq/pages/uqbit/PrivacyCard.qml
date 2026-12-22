@@ -55,6 +55,16 @@ SettingsCard {
         }
     }
     SwitchRow {
+        settingId: "vpn_port_forward"
+        label: "A port through the VPN"
+        iconName: "network-connect"
+        highlight: card.page.highlight
+        value: card.page.value("vpn_port_forward") === true
+        enabled: card.page.ready
+        onChosen: v => card.page.setKey("vpn_port_forward", Logic.boolArg(v))
+        HelpTip { tip: "Asks the VPN for a port that lets peers reach you through it, and keeps the engine listening on it. The VPN has to offer port forwarding (Proton VPN: a P2P server, with NAT-PMP turned on)." }
+    }
+    SwitchRow {
         settingId: "encryption"
         label: "Connect only to peers that encrypt"
         iconName: "security-high"
@@ -99,7 +109,7 @@ SettingsCard {
     }
     UqLabel {
         visible: text !== ""
-        text: card.page.notes["vpn_only"] || card.page.notes["vpn_interface"] || card.page.notes["encryption"]
+        text: card.page.notes["vpn_only"] || card.page.notes["vpn_interface"] || card.page.notes["vpn_port_forward"] || card.page.notes["encryption"]
               || card.page.notes["anonymous_mode"] || card.page.notes["blocklist"] || ""
         color: card.page.errorColor
         wrapMode: Text.Wrap

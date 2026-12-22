@@ -17,7 +17,7 @@ Item {
                             { key: "keep_running", value: true }, { key: "start_on_login", value: false },
                             { key: "download_limit", value: 0 }, { key: "upload_limit", value: 512 },
                             { key: "seed_ratio", value: 0 }, { key: "vpn_only", value: false },
-                            { key: "vpn_interface", value: "" }, { key: "encryption", value: "require" },
+                            { key: "vpn_interface", value: "" }, { key: "vpn_port_forward", value: false }, { key: "encryption", value: "require" },
                             { key: "anonymous_mode", value: true }, { key: "blocklist", value: true },
                             { key: "incomplete_folder", value: "" }, { key: "watch_folder", value: "~/Torrents/watch" },
                             { key: "content_layout", value: "original" }, { key: "incomplete_extension", value: false },

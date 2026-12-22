@@ -1,0 +1,41 @@
+# A port through the VPN for uQbit's torrent engine (the vpn_port_forward setting; off unless
+# you turn it on, and then this exits at once when it is off). While the engine runs, it asks
+# the VPN's gateway every 45 s for a public port (NAT-PMP, as Proton VPN's port forwarding)
+# and has the engine listen on it. The request leaves only by the VPN's interface. It runs
+# outside the engine's sandbox, with one of its own: your home is read-only to it except for
+# uQbit's records.
+[Unit]
+Description=uQbit: a port through the VPN for the torrent engine
+Documentation=https://github.com/asafelobotomy/uqbit
+PartOf=uqbit-engine.service
+After=uqbit-engine.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/uqbit forward run
+Restart=on-failure
+RestartSec=30
+Nice=5
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=-%h/.local/state/uqbit
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# Netlink: the list of network interfaces; Unix: the system bus (NetworkManager names the VPN).
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+UMask=0077

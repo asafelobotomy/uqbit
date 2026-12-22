@@ -106,6 +106,21 @@ test("privacy status in words", () => {
   assert.match(L.protection({ required: true, up: true, bound: false, interface: "tun0" }).title, /Binding/);
 });
 
+test("port through the VPN and address check in words", () => {
+  assert.match(L.forwardLine({}).text, /port forwarding/);
+  assert.match(L.forwardLine({ on: true, port: 51234, interface: "wg0" }).text, /Port 51234 is open through wg0/);
+  const refused = L.forwardLine({ on: true, port: 0, error: "this VPN server doesn't allow port forwarding" });
+  assert.equal(refused.warn, true);
+  assert.match(refused.text, /No port yet: this VPN/);
+  assert.match(L.forwardLine({ on: true, port: 0 }).text, /Asking/);
+  assert.match(L.addressLine({}, "https://icanhazip.com/x?y").text, /Asks icanhazip\.com which/);
+  assert.doesNotMatch(L.addressLine({}, "").text, /Asks/);
+  assert.equal(L.addressLine({ busy: true }).text, "Checking…");
+  const leak = L.addressLine({ level: "warn", title: "Peers see your home address", detail: "Torrents last used 198.51.100.7." });
+  assert.equal(leak.warn, true);
+  assert.match(leak.text, /^Peers see your home address\. Torrents last used/);
+});
+
 test("search result lines and categories", () => {
   assert.equal(L.resultLine({ size: 1536, seeds: 12, leechers: 1, site: "example.org" }),
     "1.50 KB · 12 seeds · 1 leecher");

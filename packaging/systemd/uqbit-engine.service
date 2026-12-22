@@ -17,7 +17,7 @@
 Description=uQbit torrent engine (qBittorrent-nox)
 Documentation=https://github.com/asafelobotomy/uqbit
 After=network-online.target uqbit-finished.path
-Wants=uqbit-finished.path
+Wants=uqbit-finished.path uqbit-forward.service
 # At most 5 crashes in 5 minutes, then it stays down until started again.
 StartLimitIntervalSec=300
 StartLimitBurst=5
