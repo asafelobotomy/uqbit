@@ -64,6 +64,7 @@ AbstractButton {
             RowLayout {
                 spacing: 8
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: row.name
                     elide: Text.ElideMiddle
@@ -80,6 +81,7 @@ AbstractButton {
                     color: Qt.alpha(Theme.error, 0.15)
                     Label {
                         id: threatLabel
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: qsTr("Threat found")
                         color: Theme.error
@@ -95,6 +97,7 @@ AbstractButton {
                     color: Qt.alpha(Theme.text, 0.07)
                     Label {
                         id: categoryLabel
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: row.category
                         color: Theme.textMuted
@@ -109,6 +112,7 @@ AbstractButton {
                     color: Qt.alpha(row.toneColor, 0.15)
                     Label {
                         id: stateLabel
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: Logic.statePill(row.state, row.progress, row.queue, row.forced)
                         color: row.toneColor
@@ -124,6 +128,7 @@ AbstractButton {
             }
             RowLayout {
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: Logic.summary({ progress: row.progress, size: row.size, downloaded: row.downloaded,
                                           dlspeed: row.dlspeed, upspeed: row.upspeed, eta: row.eta, ratio: row.ratio })
@@ -133,6 +138,7 @@ AbstractButton {
                     font.pointSize: Theme.smallSize
                 }
                 Label {
+                    textFormat: Text.PlainText
                     text: Logic.percent(row.progress)
                     color: Theme.textMuted
                     font.family: Theme.fontUi

@@ -13,6 +13,7 @@ ColumnLayout {
     readonly property var t: App.trackers
 
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: qsTr("Public torrents find more peers with more trackers. uQbit downloads the lists you pick every day and gives their trackers to your public torrents. Private torrents keep only their own.")
         wrapMode: Text.Wrap
@@ -57,12 +58,14 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 1
                     Label {
+                        textFormat: Text.PlainText
                         text: src.modelData.title
                         color: Theme.text
                         font.family: Theme.fontUi
                         font.pointSize: Theme.bodySize
                     }
                     Label {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: src.modelData.about
                         wrapMode: Text.Wrap
@@ -76,6 +79,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         Layout.topMargin: 6
         text: qsTr("Other lists")
         color: Theme.text

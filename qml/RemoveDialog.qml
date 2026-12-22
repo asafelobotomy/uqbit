@@ -30,6 +30,7 @@ Popup {
         anchors.fill: parent
         spacing: 12
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: qsTr("Remove “%1”?").arg(dialog.name)
             wrapMode: Text.Wrap
@@ -39,6 +40,7 @@ Popup {
             font.weight: Font.DemiBold
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: withFiles.checked ? qsTr("The torrent and everything it downloaded go. This can't be undone.")

@@ -60,6 +60,7 @@ Popup {
         anchors.fill: parent
         spacing: 12
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: qsTr("Limits for “%1”").arg(dialog.name)
             wrapMode: Text.Wrap
@@ -71,6 +72,7 @@ Popup {
             font.weight: Font.DemiBold
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: qsTr("Empty speed fields mean no limit of its own; the limits in Settings still apply to all torrents together.")

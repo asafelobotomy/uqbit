@@ -34,6 +34,7 @@ DropArea {
         border.color: Theme.accent
         border.width: 2
         Label {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: qsTr("Drop to add")
             color: Theme.accent

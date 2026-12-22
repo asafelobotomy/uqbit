@@ -101,6 +101,7 @@ ColumnLayout {
         }
     }
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: App.settings.skip_files === true
         text: qsTr("Names separated by commas; * matches anything and ? one character. A folder that matches is skipped whole.")
@@ -110,6 +111,7 @@ ColumnLayout {
         font.pointSize: Theme.smallSize
     }
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         Layout.topMargin: 4
         text: qsTr("Folders, speed limits, slow mode, the queue, seeding and startup are on the Torrents page of uQ Settings.")

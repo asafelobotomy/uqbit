@@ -46,6 +46,7 @@ ColumnLayout {
     RowLayout {
         spacing: 10
         Label {
+            textFormat: Text.PlainText
             text: qsTr("Search")
             color: Theme.text
             font.family: Theme.fontUi
@@ -98,6 +99,7 @@ ColumnLayout {
                 border.color: category.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
             }
             contentItem: Label {
+                textFormat: Text.PlainText
                 leftPadding: 12
                 text: category.displayText
                 color: Theme.text
@@ -116,6 +118,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: App.searchState === "running" || App.searchState === "done"
         text: App.searchState === "running"
@@ -133,6 +136,7 @@ ColumnLayout {
         visible: App.searchResults.length > 0
         spacing: 8
         Label {
+            textFormat: Text.PlainText
             text: qsTr("Sort by")
             color: Theme.textMuted
             font.family: Theme.fontUi
@@ -153,6 +157,7 @@ ColumnLayout {
                 border.color: sortBox.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
             }
             contentItem: Label {
+                textFormat: Text.PlainText
                 leftPadding: 12
                 text: sortBox.displayText
                 color: Theme.text
@@ -238,6 +243,7 @@ ColumnLayout {
         }
 
         Label {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             visible: !results.visible && App.searchResults.length > 0
             text: qsTr("None of these have seeds yet. Untick \"Hide ones with no seeds\" to see them.")
@@ -272,6 +278,7 @@ ColumnLayout {
     }
 
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: App.protection.required === true
         text: qsTr("Searches go straight to the sites, like a web browser does. Only the torrents themselves are held to the VPN.")

@@ -26,6 +26,7 @@ Popup {
         anchors.fill: parent
         spacing: 12
         Label {
+            textFormat: Text.PlainText
             text: qsTr("Add magnet links")
             color: Theme.text
             font.family: Theme.fontUi
@@ -33,6 +34,7 @@ Popup {
             font.weight: Font.DemiBold
         }
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: qsTr("Paste magnet: links or links to .torrent files, one per line.")
@@ -60,6 +62,7 @@ Popup {
         }
         RowLayout {
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: field.text.trim() === "" ? "" : dialog.links.length === 0 ? qsTr("No magnet links in that")
                       : dialog.links.length === 1 ? qsTr("1 link") : qsTr("%1 links").arg(dialog.links.length)

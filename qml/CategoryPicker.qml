@@ -30,6 +30,7 @@ ComboBox {
         color: Theme.textMuted
     }
     contentItem: Label {
+        textFormat: Text.PlainText
         leftPadding: 10
         rightPadding: 28
         text: box.displayText
@@ -51,6 +52,7 @@ ComboBox {
         height: 32
         highlighted: box.highlightedIndex === index
         contentItem: Label {
+            textFormat: Text.PlainText
             text: item.modelData
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter

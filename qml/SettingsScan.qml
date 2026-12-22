@@ -36,6 +36,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: page.kind === "" ? qsTr("No virus scanner is installed")
                           : page.kind === "oysterav" ? qsTr("Scanned by oysterAV")
@@ -47,6 +48,7 @@ ColumnLayout {
                     font.weight: Font.DemiBold
                 }
                 Label {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: page.kind === "" ? qsTr("Install oysterAV (or ClamAV) and finished downloads are scanned.")
                           : page.threats > 0 ? (page.threats === 1 ? qsTr("1 download has a threat. Its torrent says which.") : qsTr("%1 downloads have a threat. Each torrent says which.").arg(page.threats))
@@ -85,6 +87,7 @@ ColumnLayout {
         }
     }
     Label {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: qsTr("A torrent's panel shows what its scan said and can scan it again.")
         wrapMode: Text.Wrap

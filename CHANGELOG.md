@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.6 — 2026-12-22
+
+- **A torrent's name can no longer make uQbit contact a web address.** A torrent name, a file name or a tracker's message written as web markup made the window fetch a picture from any address it named, directly and outside the VPN, which showed your real address to whoever wrote it. Every text in the window is now shown exactly as written, and a check keeps it so.
+
 ## 0.13.5 — 2026-12-22
 
 - **Scroll bars are thin and stay where you can see them.** Every list shows a thin scroll bar while there is more than fits, in uQ's colours and with room of its own, so it never covers a row. Settings › Look and layouts › Windows in uQ sets how wide it is and whether it hides until you scroll (uQ 0.3.112 or newer).
