@@ -28,6 +28,7 @@ add_library(uqbit_core STATIC
     src/theme.h src/uqtheme.cpp src/uqtheme.h
     src/uqdiag.cpp src/uqdiag.h
     src/privacy.cpp src/privacy.h
+    src/natpmp.cpp src/natpmp.h src/forward.cpp src/forward.h src/address.cpp src/address.h
     src/guard.cpp src/guard.h
     src/spool.cpp src/spool.h
     src/autostart.cpp src/autostart.h
@@ -48,7 +49,7 @@ qt_add_executable(uqbit
     src/main.cpp
     src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
-    src/adding.cpp src/protect.cpp src/search.cpp src/searchadd.cpp src/manage.cpp src/pending.cpp src/torrentops.cpp
+    src/adding.cpp src/protect.cpp src/app_address.cpp src/search.cpp src/searchadd.cpp src/manage.cpp src/pending.cpp src/torrentops.cpp
     src/single.cpp src/single.h
     src/tray.cpp src/tray.h
 )
@@ -127,7 +128,7 @@ install(FILES packaging/desktop/io.github.asafelobotomy.uqbit.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES packaging/desktop/io.github.asafelobotomy.uqbit.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-install(FILES packaging/systemd/uqbit-engine.service packaging/systemd/uqbit-finished.path
+install(FILES packaging/systemd/uqbit-engine.service packaging/systemd/uqbit-forward.service packaging/systemd/uqbit-finished.path
               packaging/systemd/uqbit-finished.service
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(FILES icons/uqbit.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
@@ -149,6 +150,9 @@ if(UQBIT_TESTS)
     add_executable(tst_privacy tests/core/tst_privacy.cpp)
     target_link_libraries(tst_privacy PRIVATE uqbit_core Qt6::Test)
     add_test(NAME privacy COMMAND tst_privacy)
+    add_executable(tst_vpn tests/core/tst_vpn.cpp)
+    target_link_libraries(tst_vpn PRIVATE uqbit_core Qt6::Test)
+    add_test(NAME vpn COMMAND tst_vpn)
     add_executable(tst_manage tests/core/tst_manage.cpp)
     target_link_libraries(tst_manage PRIVATE uqbit_core Qt6::Test)
     add_test(NAME manage COMMAND tst_manage)

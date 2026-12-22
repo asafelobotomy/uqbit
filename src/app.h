@@ -53,6 +53,9 @@ class App : public QObject {
     /// How private torrenting is right now: {required, interface, up, bound, protected,
     /// encryption, anonymous, blocklist: {on, loaded, updated, updating, error}}.
     Q_PROPERTY(QVariantMap protection READ protection NOTIFY protectionChanged)
+    /// "Check my torrent address": {} before the first check, {busy: true} during one, then
+    /// {level, title, detail, torrent, torrent6, ordinary} (address.h).
+    Q_PROPERTY(QVariantMap address READ address NOTIFY addressChanged)
     /// uQbit has an icon in the tray: closing or minimising the window can hide it there.
     Q_PROPERTY(bool trayShown READ trayShown NOTIFY trayChanged)
     /// Search through the engine's plugins. searchState: "idle", "running", "done", "error"
@@ -108,6 +111,7 @@ public:
         }
     }
     QVariantMap protection() const { return m_protection; }
+    QVariantMap address() const { return m_address; }
     QString searchState() const { return m_searchState; }
     QString searchError() const { return m_searchError; }
     QVariantList searchResults() const { return m_results; }
@@ -169,6 +173,7 @@ public:
     /// Changes one setting (as `uqbit config set` does); returns an error or "".
     Q_INVOKABLE QString setSetting(const QString &key, const QString &value);
     Q_INVOKABLE void updateBlocklist();
+    Q_INVOKABLE void checkAddress();
     /// The category of one of the torrents waiting in the add sheet.
     Q_INVOKABLE void setPendingCategory(int index, const QString &category);
     /// Makes a category or changes its folder ("" = inside the download folder); "" or why not.
@@ -206,6 +211,7 @@ signals:
     void detailsChanged();
     void pendingChanged();
     void protectionChanged();
+    void addressChanged();
     void trayChanged();
     void searchChanged();
     void pluginsChanged();
@@ -273,6 +279,7 @@ private:
     bool m_importing = false;
     QTimer m_protectTimer;
     QVariantMap m_protection;
+    QVariantMap m_address;
     QString m_bound;            // the engine's current_network_interface, as last seen
     bool m_boundKnown = false;
     bool m_binding = false;

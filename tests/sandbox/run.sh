@@ -41,6 +41,15 @@ cat > "$cfg/uqbit-finished.service.d/test.conf" <<CONF
 ExecStart=
 ExecStart=/bin/sh -c 'cat "$state"/finished/*.json > "$HOME/.uqbit-scan-probe"; rm -f "$state"/finished/*.json'
 CONF
+# The port forwarder beside the engine; for the test only: a stand-in for `uqbit forward run`.
+cp "$here/../../packaging/systemd/uqbit-forward.service" "$cfg/"
+mkdir -p "$cfg/uqbit-forward.service.d"
+rm -f "$state/forward.json" "$HOME/.uqbit-forward-wrote"
+cat > "$cfg/uqbit-forward.service.d/test.conf" <<CONF
+[Service]
+ExecStart=
+ExecStart=/bin/sh -c 'echo "{}" > "$state/forward.json"; touch "$HOME/.uqbit-forward-wrote" 2>/dev/null; exec sleep 600'
+CONF
 # What uQbit writes (src/engine.cpp, sandboxDropIn).
 cat > "$cfg/uqbit-engine.service.d/folders.conf" <<CONF
 [Service]
@@ -106,6 +115,11 @@ grep -q probe "$HOME/.uqbit-scan-probe" || fail "the service outside reads the n
 grep -qxF "$dl" "$dl/.records" || fail "uQbit's records can be read inside the sandbox"
 [ "$(cat "$state/folders")" = "$dl" ] || fail "uQbit's records can't be changed from inside the sandbox"
 [ ! -e "$state/tampered" ] || fail "uQbit's state folder is read-only inside the sandbox"
+i=0
+until [ -e "$state/forward.json" ]; do
+    i=$((i + 1)); [ $i -lt 20 ] || fail "the engine brings the port forwarder up, and it can write uQbit's records"; sleep 0.5
+done
+[ ! -e "$HOME/.uqbit-forward-wrote" ] || fail "the port forwarder can't write the rest of the home folder"
 # The engine wrote its own profile (logs, settings) and nothing outside it.
 [ -d "$profile/qBittorrent/data" ] || ls -R "$profile" | head
 props=$(systemctl --user show uqbit-engine -p ProtectSystem -p ProtectHome -p NoNewPrivileges -p MemoryHigh -p Restart)
@@ -120,5 +134,8 @@ sleep 8
 [ "$(systemctl --user show -p MainPID --value uqbit-engine)" != "$pid" ] || fail "a crash restarts it"
 systemctl --user is-active --quiet uqbit-engine || fail "it is running again after the crash"
 
+systemctl --user is-active --quiet uqbit-forward || fail "the port forwarder is still up after the engine's restart"
 systemctl --user stop uqbit-engine
+sleep 1
+! systemctl --user is-active --quiet uqbit-forward || fail "the port forwarder stops with the engine"
 echo "sandbox: all checks passed"

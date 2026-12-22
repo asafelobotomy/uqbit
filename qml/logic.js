@@ -205,6 +205,32 @@ function protection(p) {
              detail: "The engine is moving its traffic to " + p.interface + "." };
 }
 
+/// The line under "A port through the VPN", from App.protection.forward: {text, warn}.
+function forwardLine(f) {
+    f = f || {};
+    if (!f.on)
+        return { text: "Lets peers reach you through the VPN, which finds more of them and seeds better. The VPN has to offer port forwarding (Proton VPN: a P2P server, with NAT-PMP turned on).", warn: false };
+    if (f.port > 0)
+        return { text: "Port " + f.port + " is open through " + (f.interface || "the VPN") + ". It is asked for again every 45 seconds.", warn: false };
+    if (f.error)
+        return { text: "No port yet: " + f.error, warn: true };
+    return { text: "Asking the VPN for a port…", warn: false };
+}
+
+/// The line under "Check my torrent address", from App.address and the site that is asked
+/// for the ordinary address (address_check_url; "" = none): {text, warn}.
+function addressLine(a, site) {
+    a = a || {};
+    if (a.busy)
+        return { text: "Checking…", warn: false };
+    if (a.title)
+        return { text: a.title + ". " + a.detail, warn: a.level === "warn" };
+    const host = String(site || "").replace(/^https:\/\//, "").replace(/[\/?#].*$/, "");
+    return { text: "Shows the address peers get for your torrents, and whether it is the VPN's or your own."
+                   + (host ? " Asks " + host + " which address the rest of this computer shows." : ""),
+             warn: false };
+}
+
 /// A search result's line under its name: "1.4 GB · 120 seeds · 8 leechers" (the source shows beside it).
 function resultLine(r) {
     const parts = [];

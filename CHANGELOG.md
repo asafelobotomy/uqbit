@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 — 2026-12-22
+
+- **A port through the VPN.** New switch in Privacy (and `vpn_port_forward`): uQbit asks the VPN for a port that lets peers reach you through it, keeps asking every 45 seconds as the VPN wants, and has the engine listen on whatever port it is given. That finds more peers and seeds better behind a VPN. It speaks NAT-PMP the way Proton VPN's port forwarding does (a P2P server, with NAT-PMP turned on for the connection); the request can only leave by the VPN's own connection, never by your router. A small service beside the engine does it, so it works with the window closed; `uqbit forward status` shows the port. With a VPN whose gateway isn't the first address of its network, set `vpn_gateway`.
+- **Check my torrent address.** New button in Privacy (and `uqbit address`): shows the address peers and trackers see for your torrents, and says whether that is the VPN's or your own. uQbit remembers, on this computer only, the address your connection has without a VPN, so it can warn when torrents still show it while a VPN is connected. For comparison it asks one site (icanhazip.com; `address_check_url` changes it, empty asks nobody) which address the rest of the computer shows.
+- uQbit no longer names itself to the sites it downloads the blocklist and tracker lists from.
+
 ## 0.13.10 — 2026-12-22
 
 - **Lighter on the processor.** With the window hidden in the tray or minimised, uQbit asks the engine for news every five seconds, not every second, and stops reading the open torrent's details. With the window open, the list repaints only the torrents that changed and is re-sorted only when the order can have changed, and a torrent's file and tracker lists are read less often than its numbers. Measured with 3,000 torrents: about a fifth less work for the list, and about 40% less with a 20,000-file torrent open.

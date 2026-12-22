@@ -135,6 +135,11 @@ label = "VPN connection"
 keywords = ["vpn", "interface", "wg0", "tun0", "network"]
 
 [[setting]]
+id = "vpn_port_forward"
+label = "A port through the VPN"
+keywords = ["vpn", "port forwarding", "nat-pmp", "proton", "open port", "connectable", "seeding"]
+
+[[setting]]
 id = "encryption"
 label = "Connect only to peers that encrypt"
 keywords = ["encryption", "privacy", "isp", "throttling", "secure"]
@@ -288,7 +293,7 @@ id = "config-set"
 argv = ["/usr/bin/uqbit", "config", "set"]
 output = "text"
 timeout_ms = 45000
-args = [{ name = "key", pattern = "^((download|incomplete|watch)_folder|ask_before_adding|start_added|notify_finished|keep_running|(start|launch)_on_login|(slow_)?(download|upload)_limit|seed_(ratio|time)|vpn_(only|interface)|encryption|anonymous_mode|blocklist|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|when_(seeded|threat)|(start_in|close_to|minimize_to)_tray|tracker(s_existing|_lists|_sources)|import_plugins|auto_(management|category)|scan_downloads|slow_(schedule|from|to|days)|skip_files)$" }, { name = "value", pattern = "^(true|false|[0-9]{1,7}|~?/[A-Za-z0-9 ._+@'()/-]{0,300}|require|prefer|allow|original|subfolder|no_subfolder|stop|remove|warn|(ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}( (ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}){0,7}|https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}( https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}){0,9}|([01][0-9]|2[0-3]):[0-5][0-9]|every_day|weekdays|weekends|(mon|tues|wednes|thurs|fri|satur|sun)day|[A-Za-z][A-Za-z0-9_.:@-]{0,14})$" }]
+args = [{ name = "key", pattern = "^((download|incomplete|watch)_folder|ask_before_adding|start_added|notify_finished|keep_running|(start|launch)_on_login|(slow_)?(down|up)load_limit|seed_(ratio|time)|vpn_(only|interface|port_forward)|encryption|anonymous_mode|blocklist|content_layout|incomplete_extension|preallocate|max_active_((down|up)loads|torrents)|when_(seeded|threat)|(start_in|(clos|minimiz)e_to)_tray|tracker(s_existing|_lists|_sources)|import_plugins|auto_(management|category)|scan_downloads|slow_(schedule|from|to|days)|skip_files)$" }, { name = "value", pattern = "^(true|false|[0-9]{1,7}|~?/[A-Za-z0-9 ._+@'()/-]{0,300}|require|prefer|allow|original|subfolder|no_subfolder|stop|remove|warn|(ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}( (ngosang|xiu2|newtrackon|adysec)-[a-z]{2,8}){0,7}|https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}( https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{1,500}){0,9}|([01][0-9]|2[0-3]):[0-5][0-9]|every_day|weekdays|weekends|(mon|tues|wednes|thurs|fri|satur|sun)day|[A-Za-z][A-Za-z0-9_.:@-]{0,14})$" }]
 
 # The skip list has its own command: its value (names with * and ?) is unlike the others.
 [[command]]
@@ -303,7 +308,7 @@ id = "config-reset"
 argv = ["/usr/bin/uqbit", "config", "reset"]
 output = "text"
 timeout_ms = 45000
-args = [{ name = "key", pattern = "^((download|incomplete|watch)_folder|ask_before_adding|start_added|notify_finished|keep_running|(start|launch)_on_login|(slow_)?(download|upload)_limit|seed_(ratio|time)|vpn_(only|interface)|encryption|anonymous_mode|blocklist|content_layout|incomplete_extension|preallocate|max_active_(downloads|uploads|torrents)|when_(seeded|threat)|(start_in|close_to|minimize_to)_tray|tracker(s_existing|_lists|_sources)|import_plugins|auto_(management|category)|scan_downloads|slow_(schedule|from|to|days)|skip_files)$" }]
+args = [{ name = "key", pattern = "^((download|incomplete|watch)_folder|ask_before_adding|start_added|notify_finished|keep_running|(start|launch)_on_login|(slow_)?(down|up)load_limit|seed_(ratio|time)|vpn_(only|interface|port_forward)|encryption|anonymous_mode|blocklist|content_layout|incomplete_extension|preallocate|max_active_((down|up)loads|torrents)|when_(seeded|threat)|(start_in|(clos|minimiz)e_to)_tray|tracker(s_existing|_lists|_sources)|import_plugins|auto_(management|category)|scan_downloads|slow_(schedule|from|to|days)|skip_files)$" }]
 
 # Sets uQbit for application/x-bittorrent and magnet: links in ~/.config/mimeapps.list.
 [[command]]
