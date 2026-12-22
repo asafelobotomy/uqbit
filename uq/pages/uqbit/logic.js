@@ -1,4 +1,5 @@
 .pragma library
+.import "uq-page.js" as UqPage
 // Pure helpers for uQbit's uQ Settings page: no Qt calls, so tests/uq/logic.test.mjs runs them
 // with Node.
 
@@ -271,4 +272,39 @@ function slowLine(values) {
     const days = { every_day: "every day", weekdays: "on weekdays", weekends: "at weekends" };
     const d = days[values.slow_days] || "on " + String(values.slow_days || "").replace(/^./, c => c.toUpperCase()) + "s";
     return "Slow from " + values.slow_from + " to " + values.slow_to + ", " + d + ".";
+}
+
+// The choices as the page names them, and the settings that have no row here.
+var WORDS = {
+    when_threat: [["stop", "warn"], ["On", "Off"]],
+    encryption: [["require", "prefer"], ["On", "Off"]],
+    when_seeded: [["stop", "remove"], ["Stop it", "Remove it from the list"]],
+    content_layout: [["original"], ["As the torrent has them"]],
+    slow_days: [["every_day"], ["Every day"]],
+    tracker_sources: [["ngosang-best"], [""]],
+    download_limit: [["0"], ["No limit"]],
+    upload_limit: [["0"], ["No limit"]]
+};
+var ELSEWHERE = ["webui_port", "blocklist_url", "tracker_lists"];
+
+/// The rows of the page that aren't at their default, {key: the default in words}, from the
+/// settings `config show` lists: Settings marks them.
+function changed(settings) {
+    const all = UqPage.changedFrom(settings, WORDS), value = {}, out = {};
+    for (const s of settings || [])
+        if (s)
+            value[s.key] = s.value;
+    for (const key in all) {
+        // Rows shown only while the switch above them is on.
+        const hidden = (value.slow_schedule !== true && /^slow_(from|to|days)$/.test(key))
+            || (value.vpn_only !== true && key === "vpn_interface");
+        if (!hidden && ELSEWHERE.indexOf(key) < 0)
+            out[key] = all[key];
+    }
+    return out;
+}
+
+/// The default of `key` as `setKey` takes it.
+function defaultArg(settings, key) {
+    return UqPage.defaultArg(settings, key);
 }

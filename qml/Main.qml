@@ -344,39 +344,13 @@ ApplicationWindow {
         }
     }
 
-    DropArea {
+    DropToAdd {
         anchors.fill: parent
-        keys: ["text/uri-list", "text/plain"]
-        onEntered: drag => { dropHint.visible = Logic.torrentInputs(drag.urls.map(u => u.toString()).concat([drag.text || ""])).length > 0; }
-        onExited: dropHint.visible = false
-        onDropped: drop => {
-            dropHint.visible = false;
-            const items = Logic.torrentInputs(drop.urls.map(u => u.toString()).concat([drop.text || ""]));
-            if (items.length > 0)
-                App.openInputs(items);
-            else
-                toast.show(qsTr("That's not a torrent file or a magnet link"));
-        }
-    }
-    Rectangle {
-        id: dropHint
-        anchors.fill: parent
-        anchors.margins: 10
-        visible: false
-        radius: Theme.radius + 4
-        color: Qt.alpha(Theme.accent, 0.08)
-        border.color: Theme.accent
-        border.width: 2
-        Label {
-            anchors.centerIn: parent
-            text: qsTr("Drop to add")
-            color: Theme.accent
-            font.family: Theme.fontUi
-            font.pointSize: Theme.headingSize
-        }
+        onRefused: toast.show(qsTr("That's not a torrent file or a magnet link"))
     }
 
     // ---- keys
+
     Shortcut { sequences: [StandardKey.Open]; enabled: win.ready; onActivated: fileDialog.get().open() }
     Shortcut { sequence: "Ctrl+L"; enabled: win.ready; onActivated: linkDialog.get().open() }
     Shortcut {

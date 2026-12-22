@@ -198,3 +198,16 @@ test("cleanClock, cleanPatterns, slowLine", () => {
   assert.equal(L.slowLine({ slow_schedule: true, slow_from: "01:00", slow_to: "07:00", slow_days: "sunday" }),
                "Slow from 01:00 to 07:00, on Sundays.");
 });
+
+test("changed names the default of each row that isn't at it", () => {
+  const settings = [
+    { key: "encryption", value: "prefer", default: "require" },
+    { key: "webui_port", value: "x", default: "y" },
+    { key: "slow_schedule", value: false, default: false },
+    { key: "slow_from", value: "09:00", default: "08:00" },
+    { key: "download_limit", value: 5, default: 0 },
+    { key: "other", value: true, default: true },
+  ];
+  assert.deepEqual({ ...L.changed(settings) }, { encryption: "On", download_limit: "No limit" });
+  assert.deepEqual({ ...L.changed([]) }, {});
+});

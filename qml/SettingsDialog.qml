@@ -125,7 +125,9 @@ Popup {
 
             StackLayout {
                 id: pages
-                width: scroll.width - 12
+                // Room for the bar and tint of a changed setting.
+                x: 8
+                width: scroll.width - 28
                 currentIndex: sheet.tabs.findIndex(t => t.id === sheet.tab)
                 onCurrentIndexChanged: scroll.contentY = 0
                 SettingsDownloads { onChanged: (key, value) => sheet.set(key, value) }

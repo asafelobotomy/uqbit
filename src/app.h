@@ -31,6 +31,8 @@ class App : public QObject {
     Q_PROPERTY(uqbit::TorrentModel *torrents READ torrents CONSTANT)
     Q_PROPERTY(uqtheme::Watcher *theme READ theme CONSTANT)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
+    /// Each setting's default: the settings window marks the ones that differ.
+    Q_PROPERTY(QVariantMap defaults READ defaults CONSTANT)
     /// "starting", "ready", "missing" (no qbittorrent-nox) or "error".
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusChanged)
@@ -84,6 +86,7 @@ public:
     TorrentModel *torrents() { return &m_torrents; }
     uqtheme::Watcher *theme() { return &m_theme; }
     QVariantMap settings() const { return m_settings; }
+    QVariantMap defaults() const;
     QString status() const { return m_status; }
     QString statusText() const { return m_statusText; }
     QString engineVersion() const { return m_engineVersion; }
