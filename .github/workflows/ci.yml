@@ -68,6 +68,10 @@ jobs:
           useradd -m tester
           chown -R tester .
           su tester -c "LANG=C.UTF-8 sh tests/gui/smoke.sh build shots"
+      # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
+      # The torrent engine it starts counts too, so there is time for it to come up and some room.
+      - name: Opens fast, rests, quits
+        run: su tester -c "python3 scripts/check-uq-speed.py --settle 10 --cpu 8 --wakeups 80 -- build/uqbit"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
