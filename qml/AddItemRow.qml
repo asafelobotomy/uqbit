@@ -123,6 +123,7 @@ Rectangle {
         IconButton {
             objectName: "renameItem"
             tint: entry.current ? Theme.selectText : Theme.text
+            ring: entry.current ? Theme.selectText : Theme.accent
             visible: entry.modelData.ok && !rename.visible
             size: 30
             iconName: "edit"
@@ -143,6 +144,7 @@ Rectangle {
         IconButton {
             objectName: "dropItem"
             tint: entry.current ? Theme.selectText : Theme.text
+            ring: entry.current ? Theme.selectText : Theme.accent
             size: 30
             iconName: "close"
             tip: qsTr("Leave this one out")

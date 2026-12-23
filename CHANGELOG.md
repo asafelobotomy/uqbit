@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1 — 2026-12-23
+
+- **Icon buttons can be reached with the keyboard.** Tab stops at them, a ring shows where you are, and Enter or Space presses one.
+
 ## 0.16.0 — 2026-12-23
 
 The download window (the sheet that opens when you add a torrent), after an audit of it and of what people ask of the add dialog in other clients.
