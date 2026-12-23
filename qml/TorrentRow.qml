@@ -149,6 +149,8 @@ AbstractButton {
         IconButton {
             Layout.rightMargin: 8
             size: 36
+            // One Tab stop for the list, not one per row: Space starts and stops the picked one.
+            focusPolicy: Qt.NoFocus
             iconName: Logic.isRunning(row.group) ? "pause" : "play"
             tip: Logic.isRunning(row.group) ? qsTr("Stop") : qsTr("Start")
             onClicked: App.setRunning([row.hash], !Logic.isRunning(row.group))

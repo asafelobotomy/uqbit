@@ -26,7 +26,7 @@ version = "1.0.0"
 files = ["src/uqwheel.h", "src/uqwheel_quick.cpp"]
 
 [uq-qml]
-version = "1.1.1"
+version = "1.2.0"
 files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml", "qml/UqScrollBar.qml", "qml/UqScrollView.qml"]
 
 [uq-handoff]
