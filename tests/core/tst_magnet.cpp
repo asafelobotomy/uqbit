@@ -123,6 +123,8 @@ private slots:
         how.topOfQueue = true;
         how.sequential = true;
         how.firstLast = true;
+        how.rename = "My name";
+        how.layout = "Subfolder";
         bool got = false;
         c.add({"magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10"}, {}, how,
               [&](const Reply &) { got = true; });
@@ -138,6 +140,8 @@ private slots:
         QCOMPARE(field("sequentialDownload"), QByteArray("true"));
         QCOMPARE(field("firstLastPiecePrio"), QByteArray("true"));
         QCOMPARE(field("savepath"), QByteArray("/data"));
+        QCOMPARE(field("rename"), QByteArray("My name"));
+        QCOMPARE(field("contentLayout"), QByteArray("Subfolder"));
         QTRY_VERIFY_WITH_TIMEOUT(got, 5000);
     }
 };

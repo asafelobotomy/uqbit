@@ -19,8 +19,10 @@ on 127.0.0.1, so you get qBittorrent's engine with a window that looks like the 
   search result's page is fetched by the engine, through the plugin that found it.
 - **Add sheet**: the torrent's name, size, seeds and leeches (from a search), its folders and
   files with a tick and a priority each (Skip, Normal, High, Maximum; a magnet's files come from
-  peers first), where it saves (`~/Downloads` by default) and the free space there, its place in
-  the queue, in-order or first-and-last-pieces-first downloading, and whether it starts now.
+  peers first; chips tick or skip a whole kind of file, and the list sorts largest first), another
+  name for it in your list, where it saves (`~/Downloads` by default, with the folders used
+  before) and the free space there, its place in the queue, a folder of its own or none,
+  in-order or first-and-last-pieces-first downloading, and whether it starts now.
   Turn it off to add straight away.
 - **List**: progress, speed and time left for each torrent, filtered by All, Downloading,
   Seeding, Finished, Stopped and Errors, with search. Totals and free space at the bottom left.

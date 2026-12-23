@@ -32,6 +32,14 @@ QString sourceOf(const QVariantMap &item)
     return item.value("kind") == "file" ? QString() : item.value("input").toString();
 }
 
+/// The engine's word for where a torrent's files go: its own folder or none ("" = as set).
+QString layoutName(const QString &asked)
+{
+    return asked == "folder" ? QStringLiteral("Subfolder")
+           : asked == "loose" ? QStringLiteral("NoSubfolder")
+           : asked == "original" ? QStringLiteral("Original") : QString();
+}
+
 /// A hash the engine wrote, "" when it is all zeros (no such version of the torrent).
 QString realHash(const QString &h)
 {
@@ -268,7 +276,7 @@ void App::sendPending(const QString &folder, bool start, const QVariantMap &opti
         return;
     }
     struct One {
-        QString magnet, input, kind, category;
+        QString magnet, input, kind, category, rename;
         QByteArray torrent;
         QList<int> priorities;
     };
@@ -279,7 +287,8 @@ void App::sendPending(const QString &folder, bool start, const QVariantMap &opti
         if (!item.value("ok").toBool())
             continue;
         One one{item.value("magnet").toString(), item.value("input").toString(),
-                item.value("kind").toString(), item.value("category").toString(), {}, {}};
+                item.value("kind").toString(), item.value("category").toString(),
+                item.value("rename").toString(), {}, {}};
         if (one.kind == "file") {
             QFile f(one.input);
             if (!f.open(QIODevice::ReadOnly))
@@ -317,7 +326,8 @@ void App::sendPending(const QString &folder, bool start, const QVariantMap &opti
         for (const One &one : std::as_const(*list)) {
             AddOptions how{folder, start, one.category, manage, one.priorities,
                            options.value("top").toBool(), options.value("sequential").toBool(),
-                           options.value("firstLast").toBool()};
+                           options.value("firstLast").toBool(), one.rename,
+                           layoutName(options.value("layout").toString())};
             auto done = [this, n, folder, manage, left, failed, category = one.category](const Reply &r) {
                 const QJsonObject j = QJsonDocument::fromJson(r.body).object();
                 if (!r.ok())

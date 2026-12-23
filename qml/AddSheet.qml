@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
+import QtCore
 import Uqbit
 import "logic.js" as Logic
 import "filetree.js" as Tree
@@ -19,7 +20,7 @@ Popup {
     modal: true
     focus: true
     anchors.centerIn: Overlay.overlay
-    width: Math.min(780, parent ? parent.width - 40 : 780)
+    width: Math.min(820, parent ? parent.width - 40 : 820)
     height: Math.min(implicitHeight, parent ? parent.height - 40 : implicitHeight)
     padding: 20
     closePolicy: Popup.CloseOnEscape
@@ -27,9 +28,7 @@ Popup {
     onOpened: {
         folder.text = App.prettyFolder(App.downloadFolder());
         start.checked = App.settings.start_added !== false;
-        queue.currentIndex = 0;
-        sequential.checked = false;
-        firstLast.checked = false;
+        how.reset();
         current = 0;
         addButton.forceActiveFocus();
     }
@@ -59,6 +58,21 @@ Popup {
         running: sheet.opened && sheet.items.some(i => i.meta === "fetching")
         onTriggered: sheet.now = Date.now() / 1000
     }
+
+    Settings {
+        id: prefs
+        // ~/.config/uqbit/window.conf: how the window was left, not a setting of uQbit's own.
+        location: StandardPaths.writableLocation(StandardPaths.AppConfigLocation) + "/window.conf"
+        category: "add"
+        property string folders: "[]"
+    }
+    /// The folders torrents were last saved in, newest first.
+    property var recent: {
+        try { const l = JSON.parse(prefs.folders); return Array.isArray(l) ? l.filter(f => typeof f === "string") : []; }
+        catch (e) { return []; }
+    }
+    /// Recent folders other than the one in the box.
+    readonly property var otherFolders: recent.filter(f => f !== folder.text.trim())
 
     background: Rectangle {
         color: Theme.surface
@@ -132,6 +146,7 @@ Popup {
         ContentPicker {
             objectName: "contentPicker"
             Layout.fillWidth: true
+            Layout.fillHeight: true
             visible: sheet.item.ok === true && sheet.item.meta === "ready" && (sheet.item.files || []).length > 0
             item: sheet.item
             itemIndex: Math.min(sheet.current, sheet.items.length - 1)
@@ -188,10 +203,34 @@ Popup {
                     border.color: folder.activeFocus ? Theme.accent : Theme.border
                 }
             }
+            IconButton {
+                id: recentButton
+                objectName: "recentFolders"
+                visible: sheet.otherFolders.length > 0
+                size: 36
+                iconName: "chevron"
+                tip: qsTr("Folders used before")
+                onClicked: recentMenu.popup(folder, 0, folder.height + 4)
+            }
             PillButton {
                 iconName: "folder"
                 text: qsTr("Choose…")
                 onClicked: picker.open()
+            }
+            Menu {
+                id: recentMenu
+                objectName: "recentMenu"
+                width: folder.width
+                Instantiator {
+                    model: sheet.otherFolders
+                    delegate: UqMenuItem {
+                        required property string modelData
+                        text: modelData
+                        onTriggered: folder.text = modelData
+                    }
+                    onObjectAdded: (i, o) => recentMenu.insertItem(i, o)
+                    onObjectRemoved: (i, o) => recentMenu.removeItem(o)
+                }
             }
         }
 
@@ -233,59 +272,9 @@ Popup {
             }
         }
 
-        // How they download: their place in the queue, pieces in order, first and last first.
-        Flow {
-            objectName: "addOptions"
+        AddHow {
+            id: how
             Layout.fillWidth: true
-            spacing: 14
-            RowLayout {
-                spacing: 8
-                Label {
-                    textFormat: Text.PlainText
-                    text: qsTr("Queue")
-                    color: Theme.textMuted
-                    font.family: Theme.fontUi
-                    font.pointSize: Theme.smallSize
-                }
-                UqCombo {
-                    id: queue
-                    objectName: "queueBox"
-                    implicitHeight: 30
-                    Layout.preferredWidth: 170
-                    font.family: Theme.fontUi
-                    font.pointSize: Theme.smallSize
-                    model: [qsTr("After the others"), qsTr("First in line")]
-                    Accessible.name: qsTr("Place in the download queue")
-                    background: Rectangle {
-                        color: Theme.bg
-                        radius: Theme.radius
-                        border.color: queue.visualFocus ? Theme.accent : Qt.alpha(Theme.border, 0.6)
-                    }
-                    contentItem: Label {
-                        textFormat: Text.PlainText
-                        leftPadding: 10
-                        text: queue.displayText
-                        color: Theme.text
-                        font: queue.font
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                }
-            }
-            ThemedCheck {
-                id: sequential
-                objectName: "sequential"
-                text: qsTr("In order, to play while it downloads")
-                font.pointSize: Theme.smallSize
-            }
-            ThemedCheck {
-                id: firstLast
-                objectName: "firstLast"
-                text: qsTr("First and last pieces first")
-                font.pointSize: Theme.smallSize
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Lets most players show a video's length and a preview early")
-            }
         }
 
         RowLayout {
@@ -305,8 +294,10 @@ Popup {
                 text: qsTr("Add")
                 enabled: sheet.good > 0 && !sheet.nothingPicked && folder.text.trim() !== ""
                 onClicked: {
+                    sheet.recent = Tree.rememberFolder(sheet.recent, folder.text);
+                    prefs.folders = JSON.stringify(sheet.recent);
                     App.addPending(folder.text.trim(), start.checked,
-                                   { top: queue.currentIndex === 1, sequential: sequential.checked, firstLast: firstLast.checked });
+                                   { top: how.first, sequential: how.sequential, firstLast: how.firstLast, layout: how.layout });
                     sheet.close();
                 }
                 Keys.onReturnPressed: clicked()
