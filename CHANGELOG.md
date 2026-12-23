@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.0 — 2026-12-23
+
+The download window (the sheet that opens when you add a torrent), after an audit of it and of what people ask of the add dialog in other clients.
+
+- **The file list uses the window.** It stopped at six or seven rows however tall the window was. It now grows to fill the room there is.
+- **Tick by kind.** A chip for each kind of file in the torrent (Video, Audio, Subtitles, Pictures, Documents, Archives, Other) with how many and how big: one click skips or brings back all of that kind.
+- **Largest first.** A button switches the file list between by name and largest first.
+- **Folders used before.** The arrow beside "Save in" lists the last eight folders you saved to. Kept on this computer only.
+- **Another name.** The pencil on a torrent gives it another name in your list. Its files and folders keep theirs.
+- **A folder of its own, or none.** "Folder" chooses whether the files go in as the torrent has them, always in a folder named after it (for a torrent of one loose file), or loose with the torrent's own folder left out.
+- Fixed: the icon of the picked torrent vanished when two or more were being added (accent on accent).
+
 ## 0.15.0 — 2026-12-22
 
 Search, after an audit of the page and of what people ask of search in qBittorrent and its web interfaces.

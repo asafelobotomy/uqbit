@@ -105,8 +105,8 @@ function isOpen(node, depth, open, small) {
 
 /// The rows to show: folders (open or closed) and files, each {key, name, depth, dir, open,
 /// size, chosenSize, state: 0 none / 1 some / 2 all, prio (-1 mixed), files: [indexes]}.
-/// With `filter`, only the files whose path has it, flat.
-function rows(files, prios, open, filter) {
+/// With `filter`, only the files whose path has it, flat. `bySize`: the largest first.
+function rows(files, prios, open, filter, bySize) {
     const list = files || [];
     const byIndex = {};
     for (const f of list)
@@ -122,11 +122,13 @@ function rows(files, prios, open, filter) {
         for (const f of list)
             if (String(f.path).toLowerCase().indexOf(needle) >= 0)
                 out.push(row({ name: f.path, path: f.path, size: Math.max(0, Number(f.size) || 0), files: [f.index] }, 0, false, false));
+        if (bySize)
+            out.sort((a, b) => b.size - a.size);
         return out;
     }
     const small = list.length <= 40;
     const walk = (node, depth) => {
-        const kids = node.children.slice().sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+        const kids = node.children.slice().sort((a, b) => (b.dir - a.dir) || (bySize ? b.size - a.size : 0) || a.name.localeCompare(b.name));
         for (const k of kids) {
             if (!k.dir) {
                 out.push(row(k, depth, false, false));
@@ -140,6 +142,50 @@ function rows(files, prios, open, filter) {
     };
     walk(tree(list), 0);
     return out;
+}
+
+/// The kinds of file the picker can tick or untick together, by the end of the name.
+var kinds = [
+    { id: "video", label: "Video", ext: "mkv mp4 avi mov wmv m4v webm ts m2ts mpg mpeg flv vob" },
+    { id: "audio", label: "Audio", ext: "mp3 flac ogg opus m4a aac wav wma ape alac mka" },
+    { id: "subs", label: "Subtitles", ext: "srt ass ssa sub idx vtt sup" },
+    { id: "picture", label: "Pictures", ext: "jpg jpeg png gif webp bmp tif tiff svg" },
+    { id: "text", label: "Documents", ext: "txt nfo pdf epub mobi azw3 doc docx md cbz cbr djvu" },
+    { id: "archive", label: "Archives", ext: "zip rar 7z tar gz xz bz2 zst iso" },
+    { id: "other", label: "Other", ext: "" }
+];
+
+function kindOf(path) {
+    const name = String(path || "").split("/").pop().toLowerCase();
+    const dot = name.lastIndexOf(".");
+    const ext = dot > 0 ? name.slice(dot + 1) : "";
+    for (const k of kinds)
+        if (ext !== "" && (" " + k.ext + " ").indexOf(" " + ext + " ") >= 0)
+            return k.id;
+    return "other";
+}
+
+/// The kinds a torrent holds, in the order above: {id, label, count, size, state (0 none,
+/// 1 some, 2 all picked), files: [indexes]}.
+function kindList(files, prios) {
+    const by = {};
+    for (const f of files || []) {
+        const id = kindOf(f.path);
+        const k = by[id] || (by[id] = { count: 0, size: 0, files: [] });
+        ++k.count;
+        k.size += Math.max(0, Number(f.size) || 0);
+        k.files.push(f.index);
+    }
+    return kinds.filter(k => by[k.id]).map(k => ({ id: k.id, label: k.label, count: by[k.id].count, size: by[k.id].size,
+                                                    state: stateOf(by[k.id].files, prios), files: by[k.id].files }));
+}
+
+/// A folder kept for later: the newest first, no repeats, eight at most.
+function rememberFolder(list, folder) {
+    const f = String(folder || "").trim();
+    if (f === "")
+        return list || [];
+    return [f].concat((list || []).filter(x => x !== f)).slice(0, 8);
 }
 
 /// What a priority picked for some files does to all of them: the new list.

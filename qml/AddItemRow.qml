@@ -49,7 +49,7 @@ Rectangle {
                 visible: !busy.running
                 source: "qrc:/qt/qml/Uqbit/icons/" + (entry.modelData.ok ? "magnet" : "error") + ".svg"
                 sourceSize: Qt.size(20, 20)
-                color: entry.modelData.ok ? Theme.accent : Theme.error
+                color: !entry.modelData.ok ? Theme.error : entry.current ? Theme.selectText : Theme.accent
             }
             Spinner {
                 id: busy
@@ -63,12 +63,28 @@ Rectangle {
             spacing: 2
             Label {
                 Layout.fillWidth: true
-                text: entry.modelData.name || (entry.modelData.kind === "magnet" ? qsTr("Magnet link") : entry.modelData.input)
+                visible: !rename.visible
+                text: entry.modelData.rename || entry.modelData.name || (entry.modelData.kind === "magnet" ? qsTr("Magnet link") : entry.modelData.input)
                 textFormat: Text.PlainText
                 elide: Text.ElideMiddle
                 color: entry.current ? Theme.selectText : Theme.text
                 font.family: Theme.fontUi
                 font.pointSize: Theme.bodySize
+            }
+            ThemedField {
+                id: rename
+                objectName: "renameField"
+                Layout.fillWidth: true
+                visible: false
+                Accessible.name: qsTr("Name in your list")
+                function done(keep) {
+                    if (keep)
+                        App.setPendingName(entry.index, text);
+                    visible = false;
+                }
+                onAccepted: done(true)
+                Keys.onEscapePressed: done(false)
+                onActiveFocusChanged: if (!activeFocus && visible) done(true)
             }
             Label {
                 objectName: "itemLine"
@@ -104,6 +120,20 @@ Rectangle {
             objectName: "itemCopy"
             copyText: entry.modelData.ok ? "" : (entry.modelData.name || entry.modelData.input || "") + ": " + entry.modelData.error
         }
+        IconButton {
+            objectName: "renameItem"
+            tint: entry.current ? Theme.selectText : Theme.text
+            visible: entry.modelData.ok && !rename.visible
+            size: 30
+            iconName: "edit"
+            tip: qsTr("Call it something else in your list (its files keep their names)")
+            onClicked: {
+                rename.text = entry.modelData.rename || entry.modelData.name || "";
+                rename.visible = true;
+                rename.forceActiveFocus();
+                rename.selectAll();
+            }
+        }
         CategoryPicker {
             visible: entry.modelData.ok
             implicitWidth: 140
@@ -112,6 +142,7 @@ Rectangle {
         }
         IconButton {
             objectName: "dropItem"
+            tint: entry.current ? Theme.selectText : Theme.text
             size: 30
             iconName: "close"
             tip: qsTr("Leave this one out")

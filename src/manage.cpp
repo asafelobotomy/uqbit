@@ -88,6 +88,21 @@ void App::setCategory(const QStringList &hashes, const QString &category)
         });
 }
 
+void App::setPendingName(int index, const QString &name)
+{
+    if (index < 0 || index >= m_pending.size())
+        return;
+    QVariantMap item = m_pending.at(index).toMap();
+    // What the list will call it; the files and folders keep their names.
+    const QString n = name.simplified().left(200);
+    if (n.isEmpty() || n == item.value("name").toString())
+        item.remove("rename");
+    else
+        item.insert("rename", n);
+    m_pending[index] = item;
+    emit pendingChanged();
+}
+
 void App::setPendingCategory(int index, const QString &category)
 {
     if (index < 0 || index >= m_pending.size())

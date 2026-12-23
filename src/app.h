@@ -177,6 +177,7 @@ public:
     Q_INVOKABLE void checkAddress();
     /// The category of one of the torrents waiting in the add sheet.
     Q_INVOKABLE void setPendingCategory(int index, const QString &category);
+    Q_INVOKABLE void setPendingName(int index, const QString &name);
     /// Makes a category or changes its folder ("" = inside the download folder); "" or why not.
     Q_INVOKABLE QString saveCategory(const QString &name, const QString &folder);
     Q_INVOKABLE void removeCategory(const QString &name);

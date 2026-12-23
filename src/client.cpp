@@ -203,6 +203,10 @@ void Client::add(const QStringList &urls, const QList<Upload> &files, const AddO
         form.addQueryItem(QStringLiteral("sequentialDownload"), QStringLiteral("true"));
     if (how.firstLast)
         form.addQueryItem(QStringLiteral("firstLastPiecePrio"), QStringLiteral("true"));
+    if (!how.rename.isEmpty() && urls.size() + files.size() == 1)
+        form.addQueryItem(QStringLiteral("rename"), how.rename);
+    if (!how.layout.isEmpty())
+        form.addQueryItem(QStringLiteral("contentLayout"), how.layout);
     if (!how.filePriorities.isEmpty() && files.isEmpty() && urls.size() == 1) {
         QStringList p;
         for (int v : how.filePriorities)

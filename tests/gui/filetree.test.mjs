@@ -77,3 +77,26 @@ test("swarm and metadata lines", () => {
   assert.equal(T.metaLine({ ok: false, error: "Already in your list" }, 0), "Already in your list");
   assert.equal(T.metaLine({ ok: true, meta: "ready" }, 0), "");
 });
+
+test("rows: the largest first, folders still above files", () => {
+  const r = T.rows(files, [1, 1, 1, 1], {}, "", true);
+  assert.deepEqual(r.map((x) => x.name), ["Show", "S01", "e02.mkv", "e01.mkv", "extras", "sample.mkv", "readme.txt"]);
+  assert.deepEqual(T.rows(files, [1, 1, 1, 1], {}, "mkv", true).map((x) => x.size), [800, 700, 50]);
+});
+
+test("kinds: files grouped by what they are, with what is picked", () => {
+  assert.equal(T.kindOf("A/b/Film.MKV"), "video");
+  assert.equal(T.kindOf("a/subs.en.srt"), "subs");
+  assert.equal(T.kindOf("noext"), "other");
+  assert.equal(T.kindOf(".hidden"), "other");
+  const k = T.kindList(files, [1, 0, 0, 1]);
+  assert.deepEqual(k.map((x) => [x.id, x.count, x.size, x.state]), [["video", 3, 1550, 1], ["text", 1, 1, 2]]);
+  assert.deepEqual(k[0].files, [0, 1, 2]);
+  assert.deepEqual(T.kindList([], []), []);
+});
+
+test("folders used before: newest first, no repeats, eight at most", () => {
+  assert.deepEqual(T.rememberFolder(["~/a", "~/b"], " ~/b "), ["~/b", "~/a"]);
+  assert.deepEqual(T.rememberFolder(["~/a"], ""), ["~/a"]);
+  assert.equal(T.rememberFolder(["1", "2", "3", "4", "5", "6", "7", "8"], "9").length, 8);
+});

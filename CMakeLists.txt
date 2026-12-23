@@ -81,7 +81,7 @@ qt_add_qml_module(uqbit
         qml/TorrentRow.qml
         qml/DetailsPanel.qml
         qml/AddSheet.qml
-        qml/AddItemRow.qml
+        qml/AddItemRow.qml qml/AddHow.qml
         qml/ContentPicker.qml
         qml/RemoveDialog.qml
         qml/LimitsDialog.qml
@@ -118,7 +118,7 @@ qt_add_qml_module(uqbit
         icons/play.svg icons/pause.svg icons/remove.svg icons/folder.svg icons/magnet.svg
         icons/down.svg icons/up.svg icons/all.svg icons/check.svg icons/seed.svg
         icons/stop.svg icons/error.svg icons/search.svg icons/refresh.svg icons/file.svg
-        icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg icons/slow.svg icons/top.svg icons/bottom.svg
+        icons/shield.svg icons/shield-off.svg icons/plugin.svg icons/globe.svg icons/slow.svg icons/top.svg icons/bottom.svg icons/edit.svg
         icons/settings.svg icons/tag.svg icons/chevron.svg icons/tray.svg
 )
 

@@ -42,6 +42,8 @@ struct AddOptions {
     bool topOfQueue = false;  // first in the download queue
     bool sequential = false;  // pieces in order (to play while it downloads)
     bool firstLast = false;   // the first and last pieces first (previews)
+    QString rename;           // another name for the torrent in the list (one torrent only)
+    QString layout;           // "" as the engine is set, else Original, Subfolder or NoSubfolder
 };
 
 class Client : public QObject {
