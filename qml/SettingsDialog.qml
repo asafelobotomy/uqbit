@@ -17,6 +17,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onOpened: App.findScanner()
 
+    signal showKeys()
     /// "downloads", "categories", "scanning" or "trackers".
     property string tab: "downloads"
     readonly property var tabs: [
@@ -51,6 +52,10 @@ Popup {
                 font.family: Theme.fontUi
                 font.pointSize: Theme.bodySize + 3
                 font.weight: Font.DemiBold
+            }
+            PillButton {
+                text: qsTr("Keyboard shortcuts")
+                onClicked: { sheet.close(); sheet.showKeys(); }
             }
             IconButton {
                 size: 32

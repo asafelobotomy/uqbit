@@ -90,6 +90,7 @@ qt_add_qml_module(uqbit
         qml/LinkDialog.qml
         qml/EmptyState.qml
         qml/IconButton.qml
+        qml/KeysHelp.qml
         qml/PillButton.qml
         qml/ProgressLine.qml
         qml/Toast.qml
