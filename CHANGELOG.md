@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.3 — 2026-12-26
+
+- The files that build and check uQbit are updated. Nothing changes in how it looks or works.
+
 ## 0.16.2 — 2026-12-26
 
 - **A list of keyboard shortcuts.** F1, or Keyboard shortcuts at the top of the settings, shows every key uQbit has.
