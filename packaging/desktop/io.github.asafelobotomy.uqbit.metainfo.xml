@@ -22,6 +22,9 @@
     <mediatype>x-scheme-handler/magnet</mediatype>
   </provides>
   <releases>
+    <release version="0.16.2" date="2026-12-26">
+      <description><p>F1 lists the keyboard shortcuts.</p></description>
+    </release>
     <release version="0.16.1" date="2026-12-23">
       <description><p>Every button can be reached with the keyboard.</p></description>
     </release>

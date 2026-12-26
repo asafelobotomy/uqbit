@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.2 — 2026-12-26
+
+- **A list of keyboard shortcuts.** F1, or Keyboard shortcuts at the top of the settings, shows every key uQbit has.
+
 ## 0.16.1 — 2026-12-23
 
 - **Icon buttons can be reached with the keyboard.** Tab stops at them, a ring shows where you are, and Enter or Space presses one.

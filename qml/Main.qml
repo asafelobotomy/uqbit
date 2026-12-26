@@ -331,7 +331,11 @@ ApplicationWindow {
     }
     Lazy {
         id: settingsDialog
-        SettingsDialog {}
+        SettingsDialog { onShowKeys: keysHelp.get().open() }
+    }
+    Lazy {
+        id: keysHelp
+        KeysHelp {}
     }
 
     Lazy {
@@ -384,5 +388,6 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+3"]; onActivated: { App.torrents.filter = "seeding"; win.view = "torrents"; } }
     Shortcut { sequences: ["Ctrl+4"]; onActivated: { App.torrents.filter = "finished"; win.view = "torrents"; } }
     Shortcut { sequence: "Ctrl+,"; onActivated: settingsDialog.get().open() }
+    Shortcut { sequence: "F1"; onActivated: keysHelp.get().open() }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
 }
