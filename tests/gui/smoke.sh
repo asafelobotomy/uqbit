@@ -67,7 +67,7 @@ json() { "$build/uqbit" "$@" --json; }
 json engine status | grep -q '"installed":true' || fail "qbittorrent-nox is installed"
 json engine status | grep -q '"running":false' || fail "the engine is stopped before the window opens"
 
-Xvfb :96 -screen 0 1180x720x24 >/dev/null 2>&1 &
+Xvfb :96 -noreset -screen 0 1180x720x24 >/dev/null 2>&1 &
 sleep 1
 eval "$(dbus-launch --sh-syntax)"
 "$build/uqbit" "$work/t/smoke.torrent" >"$work/log" 2>&1 &
